@@ -76,6 +76,7 @@ void bootblock_mainboard_init(void)
 
 	setup_chromeos_gpios();
 
-	if (board_id() + CONFIG_BOARD_ID_ADJUSTMENT < 4)
+	if (!(CONFIG(BOARD_GOOGLE_OAK) && board_id() >= 4) &&
+	    !((CONFIG(BOARD_GOOGLE_ELM) || CONFIG(BOARD_GOOGLE_HANA)) && board_id() <= 4))
 		mt6391_enable_reset_when_ap_resets();
 }

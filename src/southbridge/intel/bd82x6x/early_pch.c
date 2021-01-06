@@ -19,41 +19,6 @@
 #define SOUTHBRIDGE PCI_DEV(0, 0x1f, 0)
 #define PCI_DEVICE_ID_INTEL_UM77 0x1e58
 
-static void wait_iobp(void)
-{
-	while (RCBA8(IOBPS) & 1)
-		; // implement timeout?
-}
-
-static u32 read_iobp(u32 address)
-{
-	u32 ret;
-
-	RCBA32(IOBPIRI) = address;
-	RCBA16(IOBPS) = (RCBA16(IOBPS) & 0x1ff) | 0x600;
-	wait_iobp();
-	ret = RCBA32(IOBPD);
-	wait_iobp();
-	RCBA8(IOBPS); // call wait_iobp() instead here?
-	return ret;
-}
-
-static void write_iobp(u32 address, u32 val)
-{
-	/* this function was probably pch_iobp_update with the andvalue
-	 * being 0. So either the IOBP read can be removed or this function
-	 * and the pch_iobp_update function in ramstage could be merged */
-	read_iobp(address);
-	RCBA16(IOBPS) = (RCBA16(IOBPS) & 0x1ff) | 0x600;
-	wait_iobp();
-
-	RCBA32(IOBPD) = val;
-	wait_iobp();
-	RCBA16(IOBPS) = (RCBA16(IOBPS) & 0x1ff) | 0x600;
-
-	RCBA8(IOBPS); // call wait_iobp() instead here?
-}
-
 void early_pch_init_native_dmi_pre(void)
 {
 	/* Link Capabilities Register */
@@ -170,6 +135,12 @@ static void pch_assign_pcie_lane_mapping(void)
 	}
 }
 
+struct iobp_config {
+	uint32_t address;
+	uint32_t mask;
+	uint32_t val;
+};
+
 void early_pch_init_native(void)
 {
 	const u16 dev_id = pci_read_config16(PCH_LPC_DEV, PCI_DEVICE_ID);
@@ -192,67 +163,84 @@ void early_pch_init_native(void)
 
 	pch_assign_pcie_lane_mapping();
 
-	write_iobp(0xea007f62, 0x00590133);
-	write_iobp(0xec007f62, 0x00590133);
-	write_iobp(0xec007f64, 0x59555588);
-	write_iobp(0xea0040b9, 0x0001051c);
-	write_iobp(0xeb0040a1, 0x800084ff);
-	write_iobp(0xec0040a1, 0x800084ff);
-	write_iobp(0xea004001, 0x00008400);
-	write_iobp(0xeb004002, 0x40201758);
-	write_iobp(0xec004002, 0x40201758);
-	write_iobp(0xea004002, 0x00601758);
-	write_iobp(0xea0040a1, 0x810084ff);
-	write_iobp(0xeb0040b1, 0x0001c598);
-	write_iobp(0xec0040b1, 0x0001c598);
-	write_iobp(0xeb0040b6, 0x0001c598);
-	write_iobp(0xea0000a9, 0x80ff969f);
-	write_iobp(0xea0001a9, 0x80ff969f);
-	write_iobp(0xeb0040b2, 0x0001c396);
-	write_iobp(0xeb0040b3, 0x0001c396);
-	write_iobp(0xec0040b2, 0x0001c396);
-	write_iobp(0xea0001a9, 0x80ff94ff);
-	write_iobp(SATA_IOBP_SP0G3IR, 0x0088037f);
-	write_iobp(0xea0000a9, 0x80ff94ff);
-	write_iobp(SATA_IOBP_SP1G3IR, 0x0088037f);
+	static const struct iobp_config cfg[] = {
+		{0xea007f62, ~(0xff << 16), 0x59 << 16},
+		{0xec007f62, ~(0xff << 16), 0x59 << 16},
+		{0xec007f64, ~(0xf << 24), 0x9 << 24},
+		{0xea0040b9, ~0xffff, 0x051c},
+		{0xeb0040a1, ~(0x3ff << 3), 0x9f << 3},
+		{0xec0040a1, ~(0x3ff << 3), 0x9f << 3},
 
-	write_iobp(0xea007f05, 0x00010642);
-	write_iobp(0xea0040b7, 0x0001c91c);
-	write_iobp(0xea0040b8, 0x0001c91c);
-	write_iobp(0xeb0040a1, 0x820084ff);
-	write_iobp(0xec0040a1, 0x820084ff);
-	write_iobp(0xea007f0a, 0xc2480000);
+		/* Some CPT-only writes go here */
 
-	write_iobp(0xec00404d, 0x1ff177f);
-	write_iobp(0xec000084, 0x5a600000);
-	write_iobp(0xec000184, 0x5a600000);
-	write_iobp(0xec000284, 0x5a600000);
-	write_iobp(0xec000384, 0x5a600000);
-	write_iobp(0xec000094, 0x000f0501);
-	write_iobp(0xec000194, 0x000f0501);
-	write_iobp(0xec000294, 0x000f0501);
-	write_iobp(0xec000394, 0x000f0501);
-	write_iobp(0xec000096, 0x00000001);
-	write_iobp(0xec000196, 0x00000001);
-	write_iobp(0xec000296, 0x00000001);
-	write_iobp(0xec000396, 0x00000001);
-	write_iobp(0xec000001, 0x00008c08);
-	write_iobp(0xec000101, 0x00008c08);
-	write_iobp(0xec000201, 0x00008c08);
-	write_iobp(0xec000301, 0x00008c08);
-	write_iobp(0xec0040b5, 0x0001c518);
-	write_iobp(0xec000087, 0x06077597);
-	write_iobp(0xec000187, 0x06077597);
-	write_iobp(0xec000287, 0x06077597);
-	write_iobp(0xec000387, 0x06077597);
-	write_iobp(0xea000050, 0x00bb0157);
-	write_iobp(0xea000150, 0x00bb0157);
-	write_iobp(0xec007f60, 0x77777d77);
-	write_iobp(0xea00008d, 0x01320000);
-	write_iobp(0xea00018d, 0x01320000);
-	write_iobp(0xec0007b2, 0x04514b5e);
-	write_iobp(0xec00078c, 0x40000200);
-	write_iobp(0xec000780, 0x02000020);
+		{0xea004001, ~(3 << 10), 1 << 10},
+		{0xeb004002, ~0, 1 << 30 | 1 << 21},
+		{0xec004002, ~0, 1 << 30 | 1 << 21},
+		{0xea004002, ~0, 1 << 22 | 1 << 21},
+		{0xea0040a1, ~0, 1 << 24},
+		{0xeb0040b1, ~0xffff, 0xc598},
+		{0xec0040b1, ~0xffff, 0xc598},
+		{0xeb0040b6, ~0xffff, 0xc598},
+		{0xea0000a9, ~(3 << 14), 2 << 14},
+		{0xea0001a9, ~(3 << 14), 2 << 14},
+		{0xeb0040b2, ~0xffff, 0xc396},
+		{0xeb0040b3, ~0xffff, 0xc396},
+		{0xec0040b2, ~0xffff, 0xc396},
+
+		/* Assumes SATA direct connect, trace length <= 3.5" */
+		{0xea0001a9, ~(0x3ff << 3), 0x29f << 3},
+		{SATA_IOBP_SP0G3IR, ~(0xff << 16 | 0x3f << 8), 0x88 << 16 | 3 << 8},
+		{0xea0000a9, ~(0x3ff << 3), 0x29f << 3},
+		{SATA_IOBP_SP1G3IR, ~(0xff << 16 | 0x3f << 8), 0x88 << 16 | 3 << 8},
+
+		/* TODO: Needs special handling */
+		{0xea007f05, 0, 0x00010642},
+
+		{0xea0040b7, ~0xffff, 0xc91c},
+		{0xea0040b8, ~0xffff, 0xc91c},
+		{0xeb0040a1, ~0, 1 << 25},
+		{0xec0040a1, ~0, 1 << 25},
+		{0xea007f0a, ~0, 3 << 30},
+
+		/* PPT A0 resume-only xHCI workaround goes here */
+
+		/* TODO: This section is PPT-only */
+		{0xec00404d, ~(0xff3f << 8), 0xff17 << 8},
+		{0xec000084, ~(1 << 31), 0},
+		{0xec000184, ~(1 << 31), 0},
+		{0xec000284, ~(1 << 31), 0},
+		{0xec000384, ~(1 << 31), 0},
+		{0xec000094, ~0, 0xf << 16},
+		{0xec000194, ~0, 0xf << 16},
+		{0xec000294, ~0, 0xf << 16},
+		{0xec000394, ~0, 0xf << 16},
+		{0xec000096, ~0x3ff, 1},
+		{0xec000196, ~0x3ff, 1},
+		{0xec000296, ~0x3ff, 1},
+		{0xec000396, ~0x3ff, 1},
+		{0xec000001, ~0, 3 << 10 | 1 << 3},
+		{0xec000101, ~0, 3 << 10 | 1 << 3},
+		{0xec000201, ~0, 3 << 10 | 1 << 3},
+		{0xec000301, ~0, 3 << 10 | 1 << 3},
+		{0xec0040b5, ~0xffff, 0xc518},
+		{0xec000087, ~(0xf << 8), 5 << 8},
+		{0xec000187, ~(0xf << 8), 5 << 8},
+		{0xec000287, ~(0xf << 8), 5 << 8},
+		{0xec000387, ~(0xf << 8), 5 << 8},
+		{0xea000050, ~(0xff << 16), 0xbb << 16},
+		{0xea000150, ~(0xff << 16), 0xbb << 16},
+		{0xec007f60, ~(0xf << 8), 0xd << 8},
+		{0xea00008d, ~0, 3 << 20},
+		{0xea00018d, ~0, 3 << 20},
+
+		/* TODO: Figure out what these writes mean */
+		{0xec0007b2, 0, 0x04514b5e},
+		{0xec00078c, 0, 0x40000200},
+		{0xec000780, 0, 0x02000020},
+	};
+
+	for (int i = 0; i < ARRAY_SIZE(cfg); i++)
+		pch_iobp_update(cfg[i].address, cfg[i].mask, cfg[i].val);
 }
 
 static void pch_enable_bars(void)

@@ -138,6 +138,38 @@ void early_pch_init_native_dmi_post(void)
 		;
 }
 
+static void pch_assign_pcie_lane_mapping(void)
+{
+	const u32 rpc = RCBA32(RPC);
+
+	for (unsigned int group = 0; group < 2; group++) {
+		const u32 group_base = 0xec000403 + 0x400 * group;
+		const unsigned int group_offset = 22 - 2 * group;
+
+		switch (rpc >> (2 * group) & 3) {
+		case 3:	/* x4 */
+			RCBA32_AND_OR(0x2310, ~(3 << group_offset), 2 << group_offset);
+
+			pch_iobp_update(group_base + 0x100, ~(0x1f << 27), (1 << 2 | 1) << 27);
+			pch_iobp_update(group_base + 0x200, ~(0x1f << 27), (2 << 2 | 1) << 27);
+			pch_iobp_update(group_base + 0x300, ~(0x1f << 27), (3 << 2 | 1) << 27);
+			break;
+
+		case 2:	/* x2, x2 */
+			RCBA32_AND_OR(0x2310, ~(3 << group_offset), 1 << group_offset);
+
+			pch_iobp_update(group_base + 0x100, ~(0x1f << 27), (1 << 2 | 1) << 27);
+			pch_iobp_update(group_base + 0x300, ~(0x1f << 27), (1 << 2 | 1) << 27);
+			break;
+
+		case 1:	/* x2, x1, x1 */
+		case 0:	/* x1, x1, x1, x1 */
+		default:
+			RCBA32_AND_OR(0x2310, ~(3 << group_offset), 0);
+		}
+	}
+}
+
 void early_pch_init_native(void)
 {
 	const u16 dev_id = pci_read_config16(PCH_LPC_DEV, PCI_DEVICE_ID);
@@ -158,9 +190,7 @@ void early_pch_init_native(void)
 	RCBA32_AND_OR(0x2310, ~(3 << 29), 1 << 29);
 	RCBA32(DMC2) = 0x00854c74;
 
-	/* TODO: Handle non-zero cases */
-	RCBA32_AND_OR(0x2310, ~(3 << 22), 0);
-	RCBA32_AND_OR(0x2310, ~(3 << 20), 0);
+	pch_assign_pcie_lane_mapping();
 
 	write_iobp(0xea007f62, 0x00590133);
 	write_iobp(0xec007f62, 0x00590133);

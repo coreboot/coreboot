@@ -163,16 +163,22 @@ void early_pch_init_native(void)
 
 	pch_assign_pcie_lane_mapping();
 
-	static const struct iobp_config cfg[] = {
+	static const struct iobp_config cfg_generic0[] = {
 		{0xea007f62, ~(0xff << 16), 0x59 << 16},
 		{0xec007f62, ~(0xff << 16), 0x59 << 16},
 		{0xec007f64, ~(0xf << 24), 0x9 << 24},
 		{0xea0040b9, ~0xffff, 0x051c},
 		{0xeb0040a1, ~(0x3ff << 3), 0x9f << 3},
 		{0xec0040a1, ~(0x3ff << 3), 0x9f << 3},
+	};
 
-		/* Some CPT-only writes go here */
+	/* CPT-only writes */
+	static const struct iobp_config cfg_cpt[] = {
+		{0xec004086, ~0, 1 << 30},
+		{0xec004086, ~0, 1 << 31},
+	};
 
+	static const struct iobp_config cfg_generic1[] = {
 		{0xea004001, ~(3 << 10), 1 << 10},
 		{0xeb004002, ~0, 1 << 30 | 1 << 21},
 		{0xec004002, ~0, 1 << 30 | 1 << 21},
@@ -201,10 +207,12 @@ void early_pch_init_native(void)
 		{0xeb0040a1, ~0, 1 << 25},
 		{0xec0040a1, ~0, 1 << 25},
 		{0xea007f0a, ~0, 3 << 30},
+	};
 
-		/* PPT A0 resume-only xHCI workaround goes here */
+	/* PPT A0 resume-only xHCI workaround goes here */
 
-		/* TODO: This section is PPT-only */
+	/* PPT-only */
+	static const struct iobp_config cfg_ppt[] = {
 		{0xec00404d, ~(0xff3f << 8), 0xff17 << 8},
 		{0xec000084, ~(1 << 31), 0},
 		{0xec000184, ~(1 << 31), 0},
@@ -232,15 +240,44 @@ void early_pch_init_native(void)
 		{0xec007f60, ~(0xf << 8), 0xd << 8},
 		{0xea00008d, ~0, 3 << 20},
 		{0xea00018d, ~0, 3 << 20},
-
-		/* TODO: Figure out what these writes mean */
-		{0xec0007b2, 0, 0x04514b5e},
-		{0xec00078c, 0, 0x40000200},
-		{0xec000780, 0, 0x02000020},
 	};
 
-	for (int i = 0; i < ARRAY_SIZE(cfg); i++)
-		pch_iobp_update(cfg[i].address, cfg[i].mask, cfg[i].val);
+	for (int i = 0; i < ARRAY_SIZE(cfg_generic0); i++)
+		pch_iobp_update(cfg_generic0[i].address,
+				cfg_generic0[i].mask,
+				cfg_generic0[i].val);
+
+	if (pch_silicon_type() == PCH_TYPE_CPT) {
+		for (int i = 0; i < ARRAY_SIZE(cfg_cpt); i++)
+			pch_iobp_update(cfg_cpt[i].address,
+					cfg_cpt[i].mask,
+					cfg_cpt[i].val);
+	}
+
+	for (int i = 0; i < ARRAY_SIZE(cfg_generic1); i++)
+		pch_iobp_update(cfg_generic1[i].address,
+				cfg_generic1[i].mask,
+				cfg_generic1[i].val);
+
+	if (pch_silicon_type() == PCH_TYPE_PPT) {
+		for (int i = 0; i < ARRAY_SIZE(cfg_ppt); i++)
+			pch_iobp_update(cfg_ppt[i].address,
+					cfg_ppt[i].mask,
+					cfg_ppt[i].val);
+	}
+
+	const uint32_t rpc = RCBA32(RPC);
+	/* GBE over PCIe root port enabled? */
+	if (rpc & BIT(11)) {
+		const uint32_t gbepcierpsel = (rpc & 0x700);
+
+		/* Set PCIe PHY IOBPs used by GBE */
+		pch_iobp_update(0xec0004b2 + gbepcierpsel, 0, 0x04514b5e);
+		pch_iobp_update(0xec00048c + gbepcierpsel, 0, 0x40000200);
+
+		if (pch_silicon_type() == PCH_TYPE_PPT)
+			pch_iobp_update(0xec000480 + gbepcierpsel, 0, 0x02000020);
+	}
 }
 
 static void pch_enable_bars(void)

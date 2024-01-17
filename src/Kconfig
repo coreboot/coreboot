@@ -106,6 +106,8 @@ config ANY_TOOLCHAIN
 	  unusual linker features. Unless developers explicitly request it,
 	  we'll have to assume that they use their distro compiler by mistake.
 	  Make sure that using patched compilers is a conscious decision.
+	  If a suitable toolchain exists in util/crossgcc/xgcc that one will
+	  always be used no matter how this option is set.
 
 config CCACHE
 	bool "Use ccache to speed up (re)compilation"

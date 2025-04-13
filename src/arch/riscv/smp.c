@@ -35,6 +35,7 @@ int boot_cpu(void)
 }
 #endif
 
+// effectively only executed on harts that are not the working hart
 void smp_pause(int working_hartid)
 {
 	int hartid = read_csr(mhartid);
@@ -71,6 +72,7 @@ void smp_resume(void (*fn)(void *), void *arg)
 	}
 
 	int working_hartid = read_csr(mhartid);
+	printk(BIOS_DEBUG, "working_hartid: %d\n", working_hartid);
 
 	int hart_count = CONFIG_MAX_CPUS;
 	if (CONFIG(RISCV_GET_HART_COUNT_AT_RUNTIME))
@@ -78,7 +80,7 @@ void smp_resume(void (*fn)(void *), void *arg)
 
 	assert(hart_count <= CONFIG_MAX_CPUS);
 
-	// check that all harts are present
+	// wake up all harts
 
 	u32 count_awake_harts = 0;
 	for (int i = 0; i < hart_count; i++) {
@@ -106,22 +108,21 @@ void smp_resume(void (*fn)(void *), void *arg)
 		}
 	}
 
-	printk(BIOS_DEBUG, "waiting for all harts to wake up...\n");
-	// confirm that all harts are wake
+	printk(BIOS_SPEW, "waiting for all harts to wake up...\n");
+
 	for (int i = 0; i < hart_count; i++) {
 		// The working hart never sleeps. It is a hard working hart.
 		if (i == working_hartid || !OTHER_HLS(i)->enabled)
 			continue;
 
-		// wait for hart to publish its waking state
+		printk(BIOS_SPEW, "waiting for hart %d\n", i);
 		while (atomic_read(&OTHER_HLS(i)->entry.sync_a) != HART_AWAKE)
-			;
+			; //TODO add timeout
 
 		// signal to hart that we noticed it woke up
 		atomic_set(&OTHER_HLS(i)->entry.sync_b, HART_AWAKE);
 		count_awake_harts++;
 	}
-	printk(BIOS_DEBUG, "all harts up and running...\n");
 
 	if ((hart_count - 1) != count_awake_harts) { // exclude working hart
 		/*
@@ -130,6 +131,8 @@ void smp_resume(void (*fn)(void *), void *arg)
 		 * need a timeout of sorts to make sure we get all harts resumed.
 		 */
 		printk(BIOS_ERR, "some harts were too slow and could not resume\n");
+	} else {
+		printk(BIOS_DEBUG, "all harts up and running...\n");
 	}
 	fn(arg); // jump to fn with working hart
 }

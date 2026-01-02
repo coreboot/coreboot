@@ -110,5 +110,6 @@ void dptx_hal_set_color_format(const struct mtk_dp *mtk_dp, u8 color_format);
 void dptx_hal_set_txrate(const struct mtk_dp *mtk_dp, u8 value);
 void dptx_hal_analog_power_en(const struct mtk_dp *mtk_dp, bool enable);
 void dptx_hal_phy_init(const struct mtk_dp *mtk_dp);
+bool dptx_hal_power_on_panel(const struct mtk_dp *mtk_dp);
 
 #endif /* SOC_MEDIATEK_COMMON_DP_DPTX_HAL_COMMON_H */

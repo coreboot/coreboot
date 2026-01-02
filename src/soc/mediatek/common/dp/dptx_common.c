@@ -423,9 +423,7 @@ static void dptx_check_sinkcap(struct mtk_dp *mtk_dp)
 	stopwatch_init(&sw);
 	memset(buffer, 0x0, sizeof(buffer));
 
-	buffer[0] = 0x1;
-	dptx_auxwrite_dpcd(mtk_dp, DP_AUX_NATIVE_WRITE,
-			   DPCD_00600, 0x1, buffer);
+	dptx_hal_power_on_panel(mtk_dp);
 
 	mdelay(2);
 
@@ -490,11 +488,8 @@ static void dptx_check_sinkcap(struct mtk_dp *mtk_dp)
 
 	dptx_auxread_dpcd(mtk_dp, DP_AUX_NATIVE_READ,
 			  DPCD_00600, 0x1, buffer);
-	if (buffer[0] != 0x1) {
-		buffer[0] = 0x1;
-		dptx_auxwrite_dpcd(mtk_dp, DP_AUX_NATIVE_WRITE,
-				   DPCD_00600, 0x1, buffer);
-	}
+	if (buffer[0] != 0x1)
+		dptx_hal_power_on_panel(mtk_dp);
 
 	dptx_auxread_dpcd(mtk_dp, DP_AUX_NATIVE_READ,
 			  DPCD_00200, 0x2, buffer);

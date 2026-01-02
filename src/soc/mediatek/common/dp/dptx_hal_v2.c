@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-2.0-only OR MIT */
 
 #include <assert.h>
+#include <commonlib/bsd/helpers.h>
 #include <console/console.h>
 #include <device/mmio.h>
 #include <delay.h>
@@ -348,4 +349,30 @@ void dptx_hal_phyd_reset(const struct mtk_dp *mtk_dp)
 	mtk_dp_phy_mask(mtk_dp, DP_PHY_DIG_SW_RST, BIT(0), BIT(0));
 
 	dptx_hal_reset_swing_preemphasis(mtk_dp);
+}
+
+static bool power_on_panel_once(const struct mtk_dp *mtk_dp)
+{
+	const u8 buffer = 1;
+
+	return dptx_auxwrite_dpcd(mtk_dp, DP_AUX_NATIVE_WRITE,
+				  DPCD_00600, sizeof(buffer), &buffer);
+}
+
+static void reset_aux_ck_output(const struct mtk_dp *mtk_dp)
+{
+	mtk_dp_mask(mtk_dp, TOP_SW2_RESET, AUX_CK_OUTPUT_SW_RESET,
+		    AUX_CK_OUTPUT_SW_RESET);
+	udelay(50);
+	mtk_dp_mask(mtk_dp, TOP_SW2_RESET, 0, AUX_CK_OUTPUT_SW_RESET);
+}
+
+bool dptx_hal_power_on_panel(const struct mtk_dp *mtk_dp)
+{
+	if (retry(WAIT_AUX_READY_RETRY_TIMES, power_on_panel_once(mtk_dp),
+		  reset_aux_ck_output(mtk_dp)))
+		return true;
+
+	printk(BIOS_ERR, "%s: failed\n", __func__);
+	return false;
 }

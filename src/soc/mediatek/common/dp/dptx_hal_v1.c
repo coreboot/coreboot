@@ -263,3 +263,11 @@ void dptx_hal_set_txrate(const struct mtk_dp *mtk_dp, u8 value)
 	/* Power on BandGap, TPLL and Lane */
 	mtk_dp_write(mtk_dp, 0x2000, 0x3);
 }
+
+bool dptx_hal_power_on_panel(const struct mtk_dp *mtk_dp)
+{
+	const u8 buffer = 1;
+
+	return dptx_auxwrite_dpcd(mtk_dp, DP_AUX_NATIVE_WRITE,
+				  DPCD_00600, sizeof(buffer), &buffer);
+}

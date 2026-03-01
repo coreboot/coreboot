@@ -19,22 +19,29 @@
  * P5 -> [132-136]
  */
 
+/* Sync with MPIO_ENGINE_TYPE */
 enum mpio_type {
-	IFTYPE_UNUSED,
-	IFTYPE_PCIE,
-	IFTYPE_SATA,
+	IFTYPE_UNUSED,			// Unused descriptor
+	IFTYPE_PCIE,			// PCIe port
+	RES1,				// N/A
+	RES2,				// N/A
+	IFTYPE_USB4,			// PCIe over USB4 (aka "Thunderbolt")
+	IFTYPE_UBM_HFC,			// UBM HFC Connector
+	IFTYPE_OCP3,			// OCP3 Bifurcatable Connector
+	IFTYPE_U3,			// U.3 Multiprotocol Connector
+	IFTYPE_DDI,			// DP (iGPU DDI links)
 };
 
 /* Sync with PCIE_HOTPLUG_TYPE */
 enum mpio_hotplug {
-	HotplugDisabled,                             ///< Hotplug disable
-	Basic,                                       ///< Basic Hotplug
-	ServerExpress,                               ///< Server Hotplug Express Module
-	Enhanced,                                    ///< Enhanced
-	Inboard,                                     ///< Inboard
-	ServerEntSSD,                                ///< Server Hotplug Enterprise SSD
-	UBM,                                         ///< UBM Backplane
-	OCP,                                         ///< OCP NIC 3.0
+	HotplugDisabled,		// Hotplug disable
+	Basic,				// Basic Hotplug
+	ServerExpress,			// Server Hotplug Express Module
+	Enhanced,			// Enhanced
+	Inboard,			// Inboard
+	ServerEntSSD,			// Server Hotplug Enterprise SSD
+	UBM,				// UBM Backplane
+	OCP,				// OCP NIC 3.0
 };
 
 enum pcie_link_speed {
@@ -54,6 +61,17 @@ enum pcie_aspm {
 	L0sL1,
 };
 
+enum cpm_clk_req {
+	CLK_DISABLE = 0x00,
+	CLK_REQ0,
+	CLK_REQ1,
+	CLK_REQ2,
+	CLK_REQ3,
+	CLK_REQ4,
+	CLK_REQ5,
+	CLK_REQ6,
+};
+
 struct drivers_amd_opensil_mpio_config {
 	enum mpio_type type;
 	uint8_t start_lane;
@@ -65,6 +83,7 @@ struct drivers_amd_opensil_mpio_config {
 	uint8_t aspm_l1_1 : 1;
 	uint8_t aspm_l1_2 : 1;
 	uint8_t clock_pm : 1;
+	enum cpm_clk_req clk_req;
 	uint8_t bmc : 1;
 };
 

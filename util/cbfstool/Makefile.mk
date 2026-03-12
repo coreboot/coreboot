@@ -54,6 +54,7 @@ cbfsobj += partitioned_file.o
 cbfsobj += platform_fixups.o
 # COMMONLIB
 cbfsobj += cbfs_private.o
+cbfsobj += cbfs_mcache.o
 cbfsobj += fsp_relocate.o
 # FMAP
 cbfsobj += fmap.o

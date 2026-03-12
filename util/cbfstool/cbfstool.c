@@ -825,6 +825,11 @@ static int cbfs_add_master_header(void)
 	size_t size;
 	void *h_loc;
 
+	if (param.ecbfs_image_file) {
+		ERROR("Cannot add master header to external CBFS.\n");
+		return 1;
+	}
+
 	if (cbfs_image_from_buffer(&image, param.image_region,
 		param.headeroffset)) {
 		ERROR("Selected image region is not a CBFS.\n");
@@ -942,6 +947,28 @@ static int add_topswap_bootblock(struct buffer *buffer, uint32_t *offset)
 	return convert_region_offset(buffer_size(buffer), offset);
 }
 
+/*
+ * Extended CBFS is currently only supported in libpayload (payload stage).
+ * Therefore, disallow structural/unverifiable types as well as stages and
+ * early firmware components that are accessed by hardware or coreboot prior
+ * to the payload.
+ */
+static bool is_valid_ecbfs_type(enum cbfs_type type)
+{
+	switch (type) {
+	case CBFS_TYPE_SELF:
+	case CBFS_TYPE_FIT_PAYLOAD:
+	case CBFS_TYPE_OPTIONROM:
+	case CBFS_TYPE_BOOTSPLASH:
+	case CBFS_TYPE_RAW:
+	case CBFS_TYPE_EFI:
+	case CBFS_TYPE_STRUCT:
+		return true;
+	default:
+		return false;
+	}
+}
+
 static int cbfs_add_component(const char *filename,
 			      const char *name,
 			      uint32_t headeroffset,
@@ -990,6 +1017,18 @@ static int cbfs_add_component(const char *filename,
 	if (param.type == 0) {
 		ERROR("You need to specify a valid -t/--type.\n");
 		return 1;
+	}
+
+	if (param.ecbfs_image_file) {
+		if (!is_valid_ecbfs_type(param.type)) {
+			ERROR("File type 0x%x is not supported in external CBFS.\n",
+			      param.type);
+			return 1;
+		}
+		if (param.stage_xip) {
+			ERROR("Cannot specify XIP for external CBFS.\n");
+			return 1;
+		}
 	}
 
 	struct cbfs_image image;
@@ -1615,6 +1654,150 @@ static int cbfs_layout(void)
 	return 0;
 }
 
+static int generate_ecbfs_mcache(struct buffer *mcache_buf,
+				 struct cbfs_image *ecbfs)
+{
+	size_t mcache_max_size = 64 * KiB;
+	if (buffer_create(mcache_buf, mcache_max_size,
+			  ECBFS_MCACHE_FILENAME) != 0)
+		return -1;
+
+	enum cb_err err = cbfs_mcache_build(ecbfs, buffer_get(mcache_buf),
+					    buffer_size(mcache_buf), NULL);
+	if (err != CB_SUCCESS) {
+		ERROR("Failed to build mcache (maybe too many files?): error %d\n", err);
+		buffer_delete(mcache_buf);
+		return -1;
+	}
+
+	size_t real_size = cbfs_mcache_real_size(buffer_get(mcache_buf),
+						 buffer_size(mcache_buf));
+	buffer_set_size(mcache_buf, real_size);
+
+	return 0;
+}
+
+static int add_ecbfs_mcache_to_main_cbfs(struct cbfs_image *cbfs,
+					 struct buffer *mcache_buf,
+					 const char *name)
+{
+	struct cbfs_file *header =
+		cbfs_create_file_header(CBFS_TYPE_ECBFS_MCACHE, buffer_size(mcache_buf),
+					name);
+	if (!header)
+		return -1;
+
+	if (param.hash != VB2_HASH_INVALID &&
+	    cbfs_add_file_hash(header, mcache_buf, param.hash)) {
+		ERROR("Failed to add hash to mcache header\n");
+		free(header);
+		return -1;
+	}
+
+	if (cbfs_add_entry(cbfs, mcache_buf, 0, header, 0) != 0) {
+		ERROR("Failed to add mcache entry\n");
+		free(header);
+		return -1;
+	}
+
+	free(header);
+	return 0;
+}
+
+static int update_ecbfs_mcache_in_main_cbfs(void)
+{
+	struct cbfs_image ecbfs;
+	if (cbfs_image_from_buffer(&ecbfs, param.image_region, 0) != 0) {
+		ERROR("Failed to build CBFS image from external region buffer\n");
+		return -1;
+	}
+
+	const char *main_region_name = ecbfs_parent_region(param.region_name);
+	struct buffer main_region_buf;
+	if (!partitioned_file_read_region(&main_region_buf, param.image_file,
+					  main_region_name)) {
+		ERROR("Cannot find main CBFS region corresponding to %s.\n",
+		      param.region_name);
+		return -1;
+	}
+
+	struct cbfs_image main_cbfs;
+	if (cbfs_image_from_buffer(&main_cbfs, &main_region_buf, 0) != 0) {
+		ERROR("Main region %s is not a valid CBFS\n", main_region_name);
+		return -1;
+	}
+
+	struct buffer mcache_buf;
+	if (generate_ecbfs_mcache(&mcache_buf, &ecbfs) != 0)
+		return -1;
+
+	const char *mcache_file_name = ECBFS_MCACHE_FILENAME;
+
+	if (cbfs_get_entry(&main_cbfs, mcache_file_name)) {
+		if (cbfs_remove_entry(&main_cbfs, mcache_file_name) != 0) {
+			ERROR("Failed to remove old mcache from %s\n",
+			      main_region_name);
+			buffer_delete(&mcache_buf);
+			return -1;
+		}
+	}
+
+	/*
+	 * Only add ecbfs_mcache if there is at least one file in the extended CBFS.
+	 * An empty mcache is only 4 bytes (MCACHE_MAGIC_END).
+	 */
+	if (buffer_size(&mcache_buf) > sizeof(uint32_t)) {
+		if (add_ecbfs_mcache_to_main_cbfs(&main_cbfs, &mcache_buf,
+						  mcache_file_name) != 0) {
+			buffer_delete(&mcache_buf);
+			return -1;
+		}
+	}
+
+	buffer_delete(&mcache_buf);
+
+	if (!partitioned_file_write_region(param.image_file, &main_region_buf)) {
+		ERROR("Failed to write main region %s back\n", main_region_name);
+		return -1;
+	}
+
+	return 0;
+}
+
+static int verify_ecbfs_mcache(struct cbfs_image *ecbfs)
+{
+	const char *main_region_name = ecbfs_parent_region(param.region_name);
+	struct buffer main_region_buf;
+
+	if (!partitioned_file_read_region(&main_region_buf, param.image_file,
+					  main_region_name)) {
+		ERROR("Cannot find main CBFS region corresponding to %s.\n",
+		      param.region_name);
+		return -1;
+	}
+
+	struct cbfs_image main_cbfs;
+	if (cbfs_image_from_buffer(&main_cbfs, &main_region_buf, 0) != 0) {
+		ERROR("Main region %s is not a valid CBFS\n", main_region_name);
+		return -1;
+	}
+
+	struct buffer mcache_buf;
+	if (generate_ecbfs_mcache(&mcache_buf, ecbfs) != 0)
+		return -1;
+
+	struct cbfs_file *entry = cbfs_get_entry(&main_cbfs, ECBFS_MCACHE_FILENAME);
+	int ret = 0;
+
+	if (!entry || be32toh(entry->len) != buffer_size(&mcache_buf) ||
+	    memcmp(CBFS_SUBHEADER(entry), buffer_get(&mcache_buf),
+		   buffer_size(&mcache_buf)) != 0)
+		ret = -1;
+
+	buffer_delete(&mcache_buf);
+	return ret;
+}
+
 static enum cb_err verify_walker(__always_unused cbfs_dev_t dev, size_t offset,
 				 const union cbfs_mdata *mdata, size_t already_read, void *arg)
 {
@@ -1664,18 +1847,26 @@ static int cbfs_print(void)
 			verification_state = "missing file hashes";
 		char *hash_str = bintohex(real_hash.raw,
 				vb2_digest_size(real_hash.algo));
-		printf("[METADATA HASH]\t%s:%s",
-		       vb2_get_hash_algorithm_name(real_hash.algo), hash_str);
+		const char *mhash_state = "";
 		if (is_main_cbfs_region(param.region_name)) {
 			if (!memcmp(mha.cbfs_hash.raw, real_hash.raw,
 				    vb2_digest_size(real_hash.algo))) {
-				printf(":valid");
+				mhash_state = ":valid";
 			} else {
-				printf(":invalid");
+				mhash_state = ":invalid";
 				verification_state = "invalid metadata hash";
 			}
+		} else if (param.ecbfs_image_file) {
+			if (!verify_ecbfs_mcache(&image)) {
+				mhash_state = ":valid";
+			} else {
+				mhash_state = ":invalid";
+				verification_state = "invalid ecbfs_mcache";
+			}
 		}
-		printf("\n");
+		printf("[METADATA HASH]\t%s:%s%s\n",
+		       vb2_get_hash_algorithm_name(real_hash.algo), hash_str,
+		       mhash_state);
 		printf("[CBFS VERIFICATION (%s)]\t%s\n", param.region_name, verification_state);
 		free(hash_str);
 	}
@@ -1872,6 +2063,14 @@ static bool command_adds_entry(const struct command *cmd)
 	       cmd->function == cbfs_add_payload ||
 	       cmd->function == cbfs_add_stage ||
 	       cmd->function == cbfs_add_integer;
+}
+
+static bool command_modifies_ecbfs(const struct command *cmd)
+{
+	return param.ecbfs_image_file &&
+	       (command_adds_entry(cmd) ||
+		cmd->function == cbfs_remove ||
+		cmd->function == cbfs_compact);
 }
 
 static ssize_t get_additional_data_size(const struct command *cmd)
@@ -2229,7 +2428,9 @@ static int dispatch_command(struct command command)
 
 			if (command.function != cbfs_create &&
 			    !may_add_new_mh_anchor &&
-			    setup_mh_anchor(&mha, command_adds_entry(&command)))
+			    setup_mh_anchor(&mha,
+					    command_adds_entry(&command) ||
+					    command_modifies_ecbfs(&command)))
 				return 1;
 		}
 
@@ -2251,6 +2452,9 @@ static int dispatch_command(struct command command)
 	}
 
 	if (command.modifies_region && command.function != cbfs_create) {
+		if (command_modifies_ecbfs(&command) &&
+		    update_ecbfs_mcache_in_main_cbfs() != 0)
+			return 1;
 		if (may_add_new_mh_anchor && setup_mh_anchor(&mha, false))
 			return 1;
 		if (mha.kind != MHA_NONE && update_mh_anchor(&mha))

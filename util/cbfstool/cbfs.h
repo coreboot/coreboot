@@ -55,6 +55,7 @@ static struct typedesc_t filetypes[] unused = {
 	{CBFS_TYPE_DELETED, "deleted"},
 	{CBFS_TYPE_NULL, "null"},
 	{CBFS_TYPE_AMDFW, "amdfw"},
+	{CBFS_TYPE_ECBFS_MCACHE, ECBFS_MCACHE_FILENAME},
 	{0, NULL}
 };
 

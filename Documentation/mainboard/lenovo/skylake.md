@@ -1,7 +1,7 @@
-# Lenovo ThinkPad T470s/T480/T480s/T580/X280/X380 Yoga
+# Lenovo ThinkPad T470s/T480/T480s/T560/T580/X280/X380 Yoga
 
 This page describes how to run coreboot on the Lenovo [Thinkpad T470s], [ThinkPad T480],
-[Thinkpad T480s], [Thinkpad T580], [Thinkpad X280], and [ThinkPad X380 Yoga].
+[Thinkpad T480s], [ThinkPad T560], [Thinkpad T580], [Thinkpad X280], and [ThinkPad X380 Yoga].
 
 ## Important Notes
 
@@ -221,6 +221,7 @@ binaries if only flashing the `bios` region.
 [Thinkpad T470s]: https://pcsupport.lenovo.com/us/en/products/laptops-and-netbooks/thinkpad-t-series-laptops/thinkpad-t470s/
 [ThinkPad T480]: https://pcsupport.lenovo.com/us/en/products/laptops-and-netbooks/thinkpad-t-series-laptops/thinkpad-t480-type-20l5-20l6/
 [ThinkPad T480s]: https://pcsupport.lenovo.com/us/en/products/laptops-and-netbooks/thinkpad-t-series-laptops/thinkpad-t480s-type-20l7-20l8/
+[ThinkPad T560]: https://pcsupport.lenovo.com/us/en/products/laptops-and-netbooks/thinkpad-t-series-laptops/thinkpad-t560-type-20fh-20fj/
 [Thinkpad T580]: https://pcsupport.lenovo.com/us/en/products/laptops-and-netbooks/thinkpad-t-series-laptops/thinkpad-t580-type-20l9-20la/
 [Thinkpad X280]: https://pcsupport.lenovo.com/us/en/products/laptops-and-netbooks/thinkpad-x-series-laptops/thinkpad-x280-type-20kf-20ke/
 [ThinkPad X380 Yoga]: https://pcsupport.lenovo.com/us/en/products/laptops-and-netbooks/thinkpad-x-series-laptops/thinkpad-x380-yoga/

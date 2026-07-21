@@ -3,15 +3,14 @@ package main
 import (
 	"fmt"
 	"sort"
+	"strings"
 )
 
 type azalia struct {
 }
 
 func (i azalia) Scan(ctx Context, addr PCIDevData) {
-	/* FIXME: Rework to output new verb table format, or better
-	   yet use hda-decoder to avoid duplicating functionality */
-	KconfigSelect["AZALIA_USE_LEGACY_VERB_TABLE"] = ""
+	/* FIXME: extend with hda-decoder verbs */
 
 	az := Create(ctx, "hda_verb.c")
 	defer az.Close()
@@ -20,16 +19,11 @@ func (i azalia) Scan(ctx Context, addr PCIDevData) {
 	az.WriteString(
 		`#include <device/azalia_device.h>
 
-const u32 cim_verb_data[] = {
 `)
 
 	for _, codec := range ctx.InfoSource.GetAzaliaCodecs() {
-		fmt.Fprintf(az, "\t0x%08x,\t/* Codec Vendor / Device ID: %s */\n",
-			codec.VendorID, codec.Name)
-		fmt.Fprintf(az, "\t0x%08x,\t/* Subsystem ID */\n",
-			codec.SubsystemID)
-		fmt.Fprintf(az, "\t%d,\t\t/* Number of 4 dword sets */\n",
-			len(codec.PinConfig)+1)
+		fmt.Fprintf(az, "static const u32 %s_verbs[] = {\t\n",
+			codec.Verbs)
 		fmt.Fprintf(az, "\tAZALIA_SUBVENDOR(%d, 0x%08x),\n",
 			codec.CodecNo, codec.SubsystemID)
 
@@ -44,13 +38,32 @@ const u32 cim_verb_data[] = {
 			fmt.Fprintf(az, "\tAZALIA_PIN_CFG(%d, 0x%02x, 0x%08x),\n",
 				codec.CodecNo, nid, codec.PinConfig[nid])
 		}
-		az.WriteString("\n");
+		az.WriteString("};\n\n");
 	}
 
-	az.WriteString(
-		`};
+	az.WriteString(`const u32 pc_beep_verbs[] = {};
 
-const u32 pc_beep_verbs[0] = {};
+static struct azalia_codec mainboard_azalia_codecs[] = {
+`)
+
+	for _, codec := range ctx.InfoSource.GetAzaliaCodecs() {
+		az.WriteString("\t{\n")
+		fmt.Fprintf(az, "\t\t.name         = \"%s\",\n",
+			    strings.Replace(codec.Name, "_", " ", -1))
+		fmt.Fprintf(az, "\t\t.vendor_id    = 0x%08x,\n",
+			    codec.VendorID)
+		fmt.Fprintf(az, "\t\t.subsystem_id = 0x%08x,\n",
+			    codec.SubsystemID)
+		fmt.Fprintf(az, "\t\t.address      = %d,\n",
+			    codec.CodecNo)
+		fmt.Fprintf(az, "\t\t.verbs        = %s_verbs,\n",
+			    codec.Verbs)
+		fmt.Fprintf(az, "\t\t.verb_count   = ARRAY_SIZE(%s_verbs),\n",
+			    codec.Verbs)
+		az.WriteString("\t},\n");
+	}
+
+	az.WriteString(`};
 
 AZALIA_ARRAY_SIZES;
 `)

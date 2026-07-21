@@ -48,6 +48,7 @@ type DMIData struct {
 
 type AzaliaCodec struct {
 	Name        string
+	Verbs       string
 	VendorID    uint32
 	SubsystemID uint32
 	CodecNo     int

@@ -296,7 +296,11 @@ func (l *LogDevReader) GetAzaliaCodecs() (ret []AzaliaCodec) {
 		for scanner.Scan() {
 			line := scanner.Text()
 			if strings.HasPrefix(line, "Codec:") {
-				fmt.Sscanf(line, "Codec: %s", &cur.Name)
+				linereplacespace := strings.ReplaceAll(line, " ", "_")
+				linenodash := strings.ReplaceAll(linereplacespace, "-", "_")
+				linelowercase := strings.ToLower(linenodash)
+				fmt.Sscanf(linereplacespace, "Codec:_%s", &cur.Name)
+				fmt.Sscanf(linelowercase, "codec:_%s", &cur.Verbs)
 				continue
 			}
 			if strings.HasPrefix(line, "Vendor Id:") {

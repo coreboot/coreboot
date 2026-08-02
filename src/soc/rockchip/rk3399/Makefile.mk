@@ -67,9 +67,14 @@ BL31_MAKEARGS += PLAT=rk3399 M0_CROSS_COMPILE="$(CROSS_COMPILE_arm)"
 CPPFLAGS_common += -Isrc/soc/rockchip/rk3399/include
 CPPFLAGS_common += -Isrc/soc/rockchip/common/include
 
+IDBTOOL_ARGS += --chip=RK33
+ifeq ($(CONFIG_BOOT_DEVICE_SPI_FLASH),y)
+IDBTOOL_ARGS += --enable-align
+endif
+
 $(objcbfs)/bootblock.bin: $(objcbfs)/bootblock.raw.bin
 	@printf "Generating: $(subst $(obj)/,,$(@))\n"
 	$(Q)mkdir -p $(dir $@)
-	$(Q)$(IDBTOOL) --from=$< --to=$@ --enable-align --chip=RK33
+	$(Q)$(IDBTOOL) --from=$< --to=$@ $(IDBTOOL_ARGS)
 
 endif

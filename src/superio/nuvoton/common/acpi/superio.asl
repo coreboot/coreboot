@@ -12,6 +12,7 @@
  * NCT677x_SP1		Implemented, untested
  * NCT677x_SP2		Implemented, untested
  * NCT677x_KBC		Implemented, untested
+ * NCT677X_CIR		Implemented, tested
  * 0x308 GPIO		Implemented, untested
  * 0xb HWM		Implemented, untested
  *
@@ -31,6 +32,7 @@
  * NCT677X_SHOW_KBC	Keyboard controller
  * NCT677X_SHOW_GPIO	GPIO by I/O support
  * NCT677X_SHOW_HWM	Hardware monitor
+ * NCT677X_SHOW_CIR	Consumer IR receiver
  */
 #include <superio/nuvoton/common/nuvoton.h>
 
@@ -198,6 +200,39 @@ Device(SUPERIO_DEV) {
 	#define SUPERIO_PNP_IO1 0x08, 0x08
 	#define SUPERIO_PNP_IRQ0
 	#include <superio/acpi/pnp_generic.asl>
+#endif
+
+#ifdef NCT677X_SHOW_CIR
+	Device (CIR0) {
+		Name (_HID, EisaId ("NTN0530"))
+		Name (_UID, SUPERIO_UID(CIR, NCT677X_CIR))
+
+		Method (_STA)
+		{
+			PNP_GENERIC_STA(NCT677X_CIR)
+		}
+
+		Method (_PSC) {
+			PNP_DEFAULT_PSC
+		}
+
+		Method (_CRS, 0, Serialized)
+		{
+			Name (CRS, ResourceTemplate () {
+				IO (Decode16, 0x0000, 0x0000, 0x08, 0x10, IO0)
+				IRQ (Edge, ActiveHigh, Shared, IR0) {}
+				IO (Decode16, 0x0000, 0x0000, 0x08, 0x10, IO1)
+			})
+			ENTER_CONFIG_MODE (NCT677X_CIR)
+				PNP_READ_IO(PNP_IO0, CRS, IO0)
+				PNP_READ_IRQ(PNP_IRQ0, CRS, IR0)
+			EXIT_CONFIG_MODE ()
+			ENTER_CONFIG_MODE (NCT677X_CIRWKUP)
+				PNP_READ_IO(PNP_IO0, CRS, IO1)
+			EXIT_CONFIG_MODE ()
+			Return (CRS)
+		}
+	}
 #endif
 
 #ifdef NCT677X_SHOW_GPIO

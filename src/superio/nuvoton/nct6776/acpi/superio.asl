@@ -26,5 +26,8 @@
 #ifdef NCT6776_SHOW_GPIO
 #define NCT677X_SHOW_GPIO
 #endif
+#ifdef NCT6776_SHOW_CIR
+#define NCT677X_SHOW_CIR
+#endif
 
 #include <superio/nuvoton/common/acpi/superio.asl>

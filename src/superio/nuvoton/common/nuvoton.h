@@ -62,7 +62,9 @@ enum e_ps2role {
 #define NCT677X_SP1		2 /* COM1 */
 #define NCT677X_SP2		3 /* COM2 & IR */
 #define NCT677X_KBC		5 /* PS/2 keyboard and mouse */
+#define NCT677X_CIR		6 /* Consumer IR */
 #define NCT677X_ACPI		10 /* ACPI */
+#define NCT677X_CIRWKUP		14 /* Consumer IR wake-up (0x0e) */
 #define NCT677X_HWM_FPLED	11 /* Hardware monitor & front LED */
 #define NCT677X_MAXLDN		22 /* The highest known LDN of these chips (0x16) */
 

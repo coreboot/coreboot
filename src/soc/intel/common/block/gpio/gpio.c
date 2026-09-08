@@ -554,6 +554,29 @@ int gpio_tx_get(gpio_t gpio_num)
 	return !!(reg & PAD_CFG0_TX_STATE);
 }
 
+static int
+gpio_pad_config_lock_verify(const struct gpio_lock_config *pad_info,
+	uint8_t pid, uint16_t offset, const uint32_t bit_mask)
+{
+	int ret = 0;
+
+	if ((pad_info->lock_action & GPIO_LOCK_CONFIG) == GPIO_LOCK_CONFIG &&
+	    !(pcr_read32(pid, offset) & bit_mask)) {
+		printk(BIOS_ERR, "%s: Error: pad %d configuration still unlocked!\n",
+				__func__, pad_info->pad);
+		ret = -1;
+	}
+
+	if ((pad_info->lock_action & GPIO_LOCK_TX) == GPIO_LOCK_TX &&
+	    !(pcr_read32(pid, offset + sizeof(uint32_t)) & bit_mask)) {
+		printk(BIOS_ERR, "%s: Error: pad %d Tx state still unlocked!\n",
+				__func__, pad_info->pad);
+		ret = -1;
+	}
+
+	return ret;
+}
+
 static void
 gpio_pad_config_lock_using_sbi(const struct gpio_lock_config *pad_info,
 	uint8_t pid, uint16_t offset, const uint32_t bit_mask)
@@ -570,12 +593,6 @@ gpio_pad_config_lock_using_sbi(const struct gpio_lock_config *pad_info,
 		.bar = 0,
 		.fid = 0,
 	};
-
-	if (!(pad_info->lock_action & GPIO_LOCK_FULL)) {
-		printk(BIOS_ERR, "%s: Error: no lock_action specified for pad %d!\n",
-				__func__, pad_info->pad);
-		return;
-	}
 
 	if ((pad_info->lock_action & GPIO_LOCK_CONFIG) == GPIO_LOCK_CONFIG) {
 		if (CONFIG(DEBUG_GPIO))
@@ -630,6 +647,12 @@ static int gpio_pad_config_lock(const struct gpio_lock_config *pad_info)
 	uint16_t offset;
 	size_t rel_pad;
 
+	if (!(pad_info->lock_action & GPIO_LOCK_FULL)) {
+		printk(BIOS_ERR, "%s: Error: no lock_action specified for pad %d!\n",
+				__func__, pad_info->pad);
+		return -1;
+	}
+
 	rel_pad = relative_pad_in_comm(comm, pad_info->pad);
 	offset = comm->pad_cfg_lock_offset;
 	if (!offset) {
@@ -653,13 +676,16 @@ static int gpio_pad_config_lock(const struct gpio_lock_config *pad_info)
 	} else {
 		printk(BIOS_ERR, "%s: Error: No pad configuration lock method is selected!\n",
 						__func__);
+		return -1;
 	}
 
-	return 0;
+	return gpio_pad_config_lock_verify(pad_info, comm->port, offset, bit_mask);
 }
 
 int gpio_lock_pads(const struct gpio_lock_config *pad_list, const size_t count)
 {
+	int ret = 0;
+
 	if (!CONFIG(SOC_INTEL_COMMON_BLOCK_SMM_LOCK_GPIO_PADS))
 		return -1;
 
@@ -684,14 +710,16 @@ int gpio_lock_pads(const struct gpio_lock_config *pad_list, const size_t count)
 	    p2sb_unhide() != CB_SUCCESS)
 		return -1;
 
-	for (int x = 0; x < count; x++)
-		gpio_pad_config_lock(&pad_list[x]);
+	for (int x = 0; x < count; x++) {
+		if (gpio_pad_config_lock(&pad_list[x]))
+			ret = -1;
+	}
 
 	if (CONFIG(SOC_INTEL_COMMON_BLOCK_GPIO_LOCK_USING_SBI) &&
 	    p2sb_hide() != CB_SUCCESS)
 		return -1;
 
-	return 0;
+	return ret;
 }
 
 static int gpio_non_smm_lock_pad(const struct gpio_lock_config *pad_info)

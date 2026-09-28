@@ -217,4 +217,12 @@ config QC_SOCCP_ENABLE
 	  When enabled, soccp and soccp_dtb is a configuration image which will be loaded
 	  during the ROM stage of system execution.
 
+config QC_ENABLE_CESTA
+	bool
+	default n
+	help
+	  Enable CESTA (Clock Engine for Subsystem Timing Architecture) support.
+	  Programs the CRMC hardware to autonomously manage PCIe clock power
+	  state transitions during L1SS entry/exit without CPU involvement.
+
 endif

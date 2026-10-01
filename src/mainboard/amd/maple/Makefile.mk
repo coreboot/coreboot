@@ -11,7 +11,11 @@ romstage-y += port_descriptors.c
 ramstage-y += gpio.c
 ramstage-y += port_descriptors.c
 
-APCB_SOURCES_RECOVERY = $(src)/mainboard/$(MAINBOARDDIR)/APCB/APCB_FP11_LPDDR5_DefaultRecovery.apcb
+ifneq ($(wildcard $(MAINBOARD_BLOBS_DIR)/APCB_FP11_LPDDR5_DefaultRecovery.apcb),)
+APCB_SOURCES_RECOVERY = $(MAINBOARD_BLOBS_DIR)/APCB_FP11_LPDDR5_DefaultRecovery.apcb
+else
+show_notices:: die_no_apcb
+endif
 
 ifeq ($(CONFIG_MAPLE_HAVE_MCHP_FW),y)
 subdirs-y += ../../../../util/mec152x

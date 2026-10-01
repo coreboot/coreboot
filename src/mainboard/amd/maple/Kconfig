@@ -34,6 +34,9 @@ config MAPLE_HAVE_MCHP_FW
 	bool "Have Microchip EC firmware?"
 	default n
 
+config APCB_BLOBS_DIR
+	default "src/mainboard/\$(MAINBOARDDIR)/APCB"
+
 config AMD_SOC_CONSOLE_UART
 	default y if !SOC_AMD_COMMON_BLOCK_SIMNOW_BUILD
 

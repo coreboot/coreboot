@@ -1,0 +1,13 @@
+## SPDX-License-Identifier: GPL-2.0-only
+
+config BOARD_INTEL_D54250WYK
+	bool "Intel NUC D54250WYK"
+
+config BOARD_INTEL_D54250WYKH
+	bool "Intel NUC D54250WYKH"
+
+config BOARD_INTEL_D34010WYK
+	bool "Intel NUC D34010WYK"
+
+config BOARD_INTEL_D34010WYKH
+	bool "Intel NUC D34010WYKH"

@@ -1,5 +1,16 @@
 chip northbridge/intel/haswell
 	device domain 0 on
 		subsystemid 0x103c 0x1998 inherit
+		chip southbridge/intel/lynxpoint
+			device pci 1f.0 on
+				chip superio/common
+					device pnp 2e.ff on
+						chip superio/nuvoton/npcd378
+							device pnp 2e.8 on end	# HWM
+						end
+					end
+				end
+			end
+		end
 	end
 end

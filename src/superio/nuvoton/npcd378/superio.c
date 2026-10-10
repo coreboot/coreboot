@@ -10,6 +10,7 @@
 #include <acpi/acpi.h>
 #include <acpi/acpigen.h>
 #include <superio/common/ssdt.h>
+#include <timer.h>
 
 #include "npcd378.h"
 
@@ -46,6 +47,52 @@ void npcd378_hwm_write_finished(const uint16_t iobase)
 	npcd378_hwm_write(iobase, NPCD837_HWM_WRITE_LOCK_CTRL, reg8);
 }
 
+__weak const struct npcd378_hwm_config *mainboard_npcd378_hwm_config(void)
+{
+	return NULL;
+}
+
+static void npcd378_hwm_write_regs(const uint16_t iobase,
+				   const struct npcd378_hwm_reg *regs, size_t count)
+{
+	for (size_t i = 0; i < count; i++)
+		npcd378_hwm_write(iobase, regs[i].reg, regs[i].val);
+}
+
+/* Load the HWM configuration the same way the vendor firmware does. */
+static bool npcd378_hwm_load_config(const uint16_t iobase,
+				    const struct npcd378_hwm_config *config)
+{
+	struct stopwatch sw;
+	uint8_t reg8;
+
+	npcd378_hwm_write(iobase, NPCD378_HWM_INIT_CTRL, NPCD378_HWM_INIT_START);
+	stopwatch_init_msecs_expire(&sw, 100);
+	while (npcd378_hwm_read(iobase, NPCD378_HWM_INIT_CTRL) & NPCD378_HWM_INIT_START) {
+		if (stopwatch_expired(&sw)) {
+			printk(BIOS_ERR, "NPCD378: HWM firmware didn't start\n");
+			return false;
+		}
+	}
+
+	npcd378_hwm_write_regs(iobase, config->init, config->init_count);
+
+	/* Unknown purpose, done by the vendor firmware */
+	reg8 = npcd378_hwm_read(iobase, NPCD837_HWM_WRITE_LOCK_CTRL);
+	if ((reg8 & NPCD837_HWM_WRITE_LOCK_BIT) && !(npcd378_hwm_read(iobase, 0x21) & 1))
+		npcd378_hwm_write(iobase, 0x21, 1);
+
+	npcd378_hwm_write_start(iobase);
+	npcd378_hwm_write(iobase, 0x10, 0xff);
+	npcd378_hwm_write(iobase, 0x138, 0x01);
+	npcd378_hwm_write_regs(iobase, config->post, config->post_count);
+	npcd378_hwm_write_finished(iobase);
+
+	printk(BIOS_INFO, "NPCD378: HWM configured (%zu registers)\n",
+	       config->init_count + config->post_count);
+	return true;
+}
+
 static void npcd378_init(struct device *dev)
 {
 	struct resource *res;
@@ -64,6 +111,10 @@ static void npcd378_init(struct device *dev)
 			printk(BIOS_ERR, "NPCD378: LDN%u IOBASE not set.\n", NPCD378_HWM);
 			break;
 		}
+
+		const struct npcd378_hwm_config *config = mainboard_npcd378_hwm_config();
+		if (config && npcd378_hwm_load_config(res->base, config))
+			break;
 
 		npcd378_hwm_write_start(res->base);
 

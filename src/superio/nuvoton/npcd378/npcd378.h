@@ -3,6 +3,7 @@
 #ifndef SUPERIO_NUVOTON_NPCD378_H
 #define SUPERIO_NUVOTON_NPCD378_H
 
+#include <stddef.h>
 #include <stdint.h>
 
 /* HWM at LDN8 */
@@ -12,6 +13,35 @@
 #define NPCD378_HWM_PSU_FAN_MIN 0x17
 #define NPCD378_HWM_PSU_FAN_MAX 0xf8
 #define NPCD378_HWM_PSU_FAN_PWM_CTRL 0x198
+
+/* Set to (re)start the HWM firmware, cleared by the SuperIO when done */
+#define NPCD378_HWM_INIT_CTRL 0x6d4
+#define NPCD378_HWM_INIT_START 0x08
+
+struct npcd378_hwm_reg {
+	uint16_t reg;	/* MSB is page, LSB is the offset in the page */
+	uint8_t val;
+};
+
+/*
+ * HWM configuration as loaded by the vendor firmware on every boot. Without
+ * it the HWM doesn't monitor any temperatures and its fan control stays
+ * inactive.
+ */
+struct npcd378_hwm_config {
+	/* Written after (re)starting the HWM firmware */
+	const struct npcd378_hwm_reg *init;
+	size_t init_count;
+	/* Written last, right before the changes are applied */
+	const struct npcd378_hwm_reg *post;
+	size_t post_count;
+};
+
+/*
+ * Return the board specific HWM configuration, or NULL to only set the PSU
+ * fan from the psu_fan_lvl option.
+ */
+const struct npcd378_hwm_config *mainboard_npcd378_hwm_config(void);
 
 /*
  * Read HWM register at specific page and offset.

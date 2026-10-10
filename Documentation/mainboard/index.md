@@ -164,6 +164,7 @@ Compaq 8200 Elite SFF <hp/compaq_8200_sff.md>
 Compaq 8300 Elite SFF <hp/compaq_8300_sff.md>
 Compaq Elite 8300 USDT <hp/compaq_8300_usdt.md>
 Compaq Pro 6300 Series Microtower/SFF <hp/compaq_pro_6300_series.md>
+EliteDesk 800 G1 SFF <hp/elitedesk_800_g1_sff.md>
 Pro 3x00 Series <hp/pro_3x00_series.md>
 Z220 Workstation SFF <hp/z220_sff.md>
 ```

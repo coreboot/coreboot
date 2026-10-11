@@ -1,6 +1,8 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
 
+#include "chip.h"
 #include "hob.h"
+#include "pcie.h"
 #include <cbmem.h>
 #include <console/console.h>
 #include <device/device.h>
@@ -60,6 +62,12 @@ static void ac01_enable_dev(struct device *dev)
 	}
 }
 
+static void ac01_init(void *chip_info)
+{
+	ac01_pcie_init(chip_info);
+}
+
 struct chip_operations soc_ampere_altra_ops = {
+	.init = ac01_init,
 	.enable_dev = ac01_enable_dev,
 };

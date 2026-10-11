@@ -12,6 +12,9 @@ bootblock-y += cbmem.c
 
 ramstage-y += hob.c
 ramstage-y += nvparam.c
+ramstage-y += pcie.c
+ramstage-y += pcie_core.c
+ramstage-y += pcie_phy.c
 ramstage-y += smpro.c
 ramstage-y += soc.c
 ramstage-y += watchdog.c

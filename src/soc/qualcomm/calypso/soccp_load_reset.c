@@ -42,4 +42,29 @@ void soccp_fw_load(void)
 
 	dcache_clean_by_mva(_dram_soccp_dtb, REGION_SIZE(dram_soccp_dtb));
 	mmu_config_range((void *)_dram_soccp_dtb, REGION_SIZE(dram_soccp_dtb), DEV_MEM);
+
+	if (CONFIG(QC_RAMDUMP_ENABLE)) {
+		mmu_config_range((void *)_soccp_rvcp_crash_debug_ram,
+			REGION_SIZE(soccp_rvcp_crash_debug_ram), CACHED_RAM);
+
+		struct prog soccp_sdi_fw_prog =
+			PROG_INIT(PROG_PAYLOAD, CONFIG_CBFS_PREFIX "/sdi");
+
+		if (!selfload(&soccp_sdi_fw_prog))
+			die("SOC image: SDI load failed");
+
+		struct prog soccp_dcd_fw_prog =
+			PROG_INIT(PROG_PAYLOAD, CONFIG_CBFS_PREFIX "/dcd");
+
+		if (!selfload(&soccp_dcd_fw_prog))
+			die("SOC image: DCD load failed");
+
+		dcache_clean_by_mva(_dram_sdi, REGION_SIZE(dram_sdi));
+		mmu_config_range((void *)_dram_sdi, REGION_SIZE(dram_sdi), DEV_MEM);
+
+		dcache_clean_by_mva(_soccp_rvcp_crash_debug_ram,
+			REGION_SIZE(soccp_rvcp_crash_debug_ram));
+		mmu_config_range((void *)_soccp_rvcp_crash_debug_ram,
+			REGION_SIZE(soccp_rvcp_crash_debug_ram), DEV_MEM);
+	}
 }

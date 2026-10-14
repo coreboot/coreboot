@@ -536,6 +536,51 @@ endif # ifeq ($(CONFIG_QC_APDP_ENABLE),y)
 ################################################################################
 ifeq ($(CONFIG_QC_RAMDUMP_ENABLE),y)
 
+DCD_FILE := $(CALYPSO_BLOB)/$(BLOB_VARIANT)/soccp/dcd.mbn
+DCD_CBFS := $(CONFIG_CBFS_PREFIX)/dcd
+$(DCD_CBFS)-file := $(DCD_FILE)
+$(DCD_CBFS)-type := payload
+$(DCD_CBFS)-compression := $(CBFS_COMPRESS_FLAG)
+cbfs-files-y += $(DCD_CBFS)
+
+################################################################################
+# Rule to create dcd_meta from dcd.mbn
+# This rule depends on dcd.mbn built and the extractor script existing.
+$(obj)/mainboard/$(MAINBOARDDIR)/dcd_meta: $(CALYPSO_BLOB)/$(BLOB_VARIANT)/soccp/dcd.mbn util/qualcomm/elf_segment_extractor.py
+	@echo "Extracting ELF headers and hash table segment from $< to $@"
+	@util/qualcomm/elf_segment_extractor.py --eh --pht --hashtable $< $@
+
+DCD_META_FILE := $(obj)/mainboard/$(MAINBOARDDIR)/dcd_meta
+DCD_META_CBFS := $(CONFIG_CBFS_PREFIX)/dcd_meta
+$(DCD_META_CBFS)-file := $(DCD_META_FILE)
+$(DCD_META_CBFS)-type := raw
+$(DCD_META_CBFS)-compression := $(CBFS_COMPRESS_FLAG)
+cbfs-files-y += $(DCD_META_CBFS)
+
+################################################################################
+SDI_FILE := $(CALYPSO_BLOB)/$(BLOB_VARIANT)/soccp/sdi.mbn
+SDI_CBFS := $(CONFIG_CBFS_PREFIX)/sdi
+$(SDI_CBFS)-file := $(SDI_FILE)
+$(SDI_CBFS)-type := payload
+$(SDI_CBFS)-compression := $(CBFS_COMPRESS_FLAG)
+cbfs-files-y += $(SDI_CBFS)
+
+################################################################################
+# Rule to create sdi_meta from sdi.mbn
+# This rule depends on sdi.mbn built and the extractor script existing.
+$(obj)/mainboard/$(MAINBOARDDIR)/sdi_meta: $(CALYPSO_BLOB)/$(BLOB_VARIANT)/soccp/sdi.mbn util/qualcomm/elf_segment_extractor.py
+	@echo "Extracting ELF headers and hash table segment from $< to $@"
+	@util/qualcomm/elf_segment_extractor.py --eh --pht --hashtable $< $@
+
+SDI_META_FILE := $(obj)/mainboard/$(MAINBOARDDIR)/sdi_meta
+SDI_META_CBFS := $(CONFIG_CBFS_PREFIX)/sdi_meta
+$(SDI_META_CBFS)-file := $(SDI_META_FILE)
+$(SDI_META_CBFS)-type := raw
+$(SDI_META_CBFS)-compression := $(CBFS_COMPRESS_FLAG)
+cbfs-files-y += $(SDI_META_CBFS)
+
+################################################################################
+
 RAMDUMP_FILE := $(CALYPSO_BLOB)/boot/XblRamdump.elf
 RAMDUMP_CBFS := $(CONFIG_CBFS_PREFIX)/ramdump
 $(RAMDUMP_CBFS)-file := $(RAMDUMP_FILE)

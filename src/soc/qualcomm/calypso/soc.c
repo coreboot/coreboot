@@ -108,6 +108,7 @@ static void soc_read_resources(struct device *dev)
 	reserved_ram_range(dev, index++, (uintptr_t)_dram_spss, REGION_SIZE(dram_spss));
 	reserved_ram_range(dev, index++, (uintptr_t)_dram_soccp, REGION_SIZE(dram_soccp));
 	reserved_ram_range(dev, index++, (uintptr_t)_dram_soccp_dtb, REGION_SIZE(dram_soccp_dtb));
+	reserved_ram_range(dev, index++, (uintptr_t)_dram_sdi, REGION_SIZE(dram_sdi));
 	reserved_ram_range(dev, index++, (uintptr_t)_dram_pil, REGION_SIZE(dram_pil));
 	reserved_ram_range(dev, index++, (uintptr_t)_dram_ta, REGION_SIZE(dram_ta));
 	reserved_ram_range(dev, index++, (uintptr_t)_dram_llcc_lpi, REGION_SIZE(dram_llcc_lpi));

@@ -37,6 +37,8 @@
 #define QCLIB_TE_HYP_AC_META_SETTINGS	"hyp_ac_metadata"
 #define QCLIB_TE_SOCCP_META_SETTINGS	"soccp_metadata"
 #define QCLIB_TE_SOCCP_DTB_META_SETTINGS	"soccp_dtb_metadata"
+#define QCLIB_TE_SDI_META_SETTINGS	"sdi_metadata"
+#define QCLIB_TE_DCD_META_SETTINGS	"dcd_metadata"
 
 /* BA_BMASK_VALUES (blob_attributes bit mask values) */
 #define QCLIB_BA_SAVE_TO_STORAGE 0x00000001
@@ -57,6 +59,8 @@ enum qclib_cbfs_file {
 	QCLIB_CBFS_HYP_AC_META,
 	QCLIB_CBFS_SOCCP_META,
 	QCLIB_CBFS_SOCCP_DTB_META,
+	QCLIB_CBFS_SDI_META,
+	QCLIB_CBFS_DCD_META,
 	QCLIB_CBFS_MAX
 };
 

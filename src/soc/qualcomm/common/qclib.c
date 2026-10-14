@@ -222,6 +222,10 @@ const char *qclib_file_default(enum qclib_cbfs_file file)
 		return CONFIG_CBFS_PREFIX "/soccp_meta";
 	case QCLIB_CBFS_SOCCP_DTB_META:
 		return CONFIG_CBFS_PREFIX "/soccp_dtb_meta";
+	case QCLIB_CBFS_SDI_META:
+		return CONFIG_CBFS_PREFIX "/sdi_meta";
+	case QCLIB_CBFS_DCD_META:
+		return CONFIG_CBFS_PREFIX "/dcd_meta";
 	default:
 		die("unknown QcLib file %d", file);
 	}
@@ -620,7 +624,29 @@ void qclib_rerun(void)
 
 			qclib_add_if_table_entry(QCLIB_TE_SOCCP_DTB_META_SETTINGS, _dram_soccp_dtb_meta, data_size, 0);
 
+			if (CONFIG(QC_RAMDUMP_ENABLE)) {
+				/* Attempt to load sdi_meta Blob. */
+				data_size = cbfs_load(qclib_file(QCLIB_CBFS_SDI_META),
+						_dram_sdi_meta, REGION_SIZE(dram_sdi_meta));
+				if (!data_size) {
+					printk(BIOS_ERR, "[%s] /dram_sdi_meta failed\n", __func__);
+					goto fail;
+				}
+
+				qclib_add_if_table_entry(QCLIB_TE_SDI_META_SETTINGS, _dram_sdi_meta, data_size, 0);
+
+				/* Attempt to load dcd_meta Blob. */
+				data_size = cbfs_load(qclib_file(QCLIB_CBFS_DCD_META),
+						_dram_dcd_meta, REGION_SIZE(dram_dcd_meta));
+				if (!data_size) {
+					printk(BIOS_ERR, "[%s] /dram_dcd_meta failed\n", __func__);
+					goto fail;
+				}
+
+				qclib_add_if_table_entry(QCLIB_TE_DCD_META_SETTINGS, _dram_dcd_meta, data_size, 0);
+			}
 		}
+
 	}
 
 	if (CONFIG(QC_RAMDUMP_ENABLE) && qc_soc_debug_enabled() && qclib_check_dload_mode()) {

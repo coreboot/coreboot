@@ -96,10 +96,6 @@
  *               |                   dram_tz_static                         |      |        |
  * 0x82700000    +----------------------------------------------------------+      |        |
  *               |                ... Usable memory ...                     |      |        |
- * 0x823E0000    +----------------------------------------------------------+      |        |
- *               |                     dram_soccp_sdi                       |      |        |
- * 0x823A0000    +----------------------------------------------------------+      |        |
- *               |                ... Usable memory ...                     |      |        |
  * 0x82200000    +----------------------------------------------------------+      |        |
  *               |                      dram_acpi_ta                        |      |        |
  * 0x82000000    +----------------------------------------------------------+      |        |
@@ -189,31 +185,31 @@
  * 0x14A5F000    +----------------------------------------------------------+      |
  *               |                     TIMESTAMP                            |      |
  * 0x14A5E000    +----------------------------------------------------------+      |
+ *               |                dcb (DDR Config Block)                    |      |
+ * 0x14A50000    +----------------------------------------------------------+      |
  *               |                    qc_blob_meta_1                        |      |
- * 0x14A5A000    +----------------------------------------------------------+      |
+ * 0x14A4C000    +----------------------------------------------------------+      |
  *               |                    qc_blob_meta                          |      |
- * 0x14A56000    +----------------------------------------------------------+      |
- *               |                 PRERAM_CBMEM_CONSOLE                     |      |
- * 0x14A50000    +----------------------------------------------------------+    BSRAM
+ * 0x14A48000    +----------------------------------------------------------+    BSRAM
  *               |                       qclib                              |      |
  * 0x148A0000    +----------------------------------------------------------+      |
  *               |                    ddr_training                          |      |
  * 0x14880000    +----------------------------------------------------------+      |
- *               |                dcb (DDR Config Block)                    |      |
- * 0x14872000    +----------------------------------------------------------+      |
+ *               |                 PRERAM_CBMEM_CONSOLE                     |      |
+ * 0x1487A000    +----------------------------------------------------------+      |
  *               |                    PRERAM_STACK                          |      |
- * 0x1486E000    +----------------------------------------------------------+      |
+ * 0x14876000    +----------------------------------------------------------+      |
  *               |                 PRERAM_CBFS_CACHE                        |      |
- * 0x14852000    +----------------------------------------------------------+      |
+ * 0x1485A000    +----------------------------------------------------------+      |
  *               |                    cdt_data (optional)                   |      |
- * 0x14851000    +----------------------------------------------------------+      |
+ * 0x14859000    +----------------------------------------------------------+      |
  *               |                    cpr_settings                          |      |
- * 0x14850000    +----------------------------------------------------------+      |
+ * 0x14858000    +----------------------------------------------------------+      |
  *               |                  apdp_ramdump_meta                       |      |
- * 0x1484F000    +----------------------------------------------------------+      |
+ * 0x14857000    +----------------------------------------------------------+      |
  *               |         OVERLAP_DECOMPRESSOR_VERSTAGE_ROMSTAGE           |      |
- * 0x14828000    +----------------------------------------------------------+      |
- *               |                     BOOTBLOCK                            |      |
+ * 0x14830000    +----------------------------------------------------------+      |
+ *               |              BOOTBLOCK / dtb (shared region)             |      |
  * 0x14819000    +----------------------------------------------------------+      |
  *               |                   pbl_timestamps                         |      v
  * 0x14800000    +----------------------------------------------------------+ <---------
@@ -225,7 +221,9 @@
  * 0x146ABFE8    +----------------------------------------------------------+      |
  *               |                      aop_imem                            |      |
  * 0x146A7000    +----------------------------------------------------------+    SSRAM
- *               |               dtb (Device Tree Blob)                     |      |
+ *               |                      qsee_imem                           |      |
+ * 0x14693000    +----------------------------------------------------------+      |
+ *               |                      soccp_sdi                           |      |
  * 0x1468F000    +----------------------------------------------------------+      |
  *               |                      aop_sdi                             |      |
  * 0x14686000    +----------------------------------------------------------+      |
@@ -266,16 +264,8 @@ SECTIONS
 	REGION(shared_imem, 0x14680000, 4K, 4K)
 	REGION(qdss_usb_trace, 0x14681000, 8K, 4K)
 	REGION(aop_sdi, 0x14686000, 36K, 4K)
-/*
- * Fixme - QSEE (80KB) and SOCCP SDI (16KB) falls in this region (0x1468F000--0x146A7000)
- * QSEE region would be loaded at ramstage and so usage at romstage has no impact in
- * normal boot flow. SOCCP SDI is needed at QcLib second entry (in ramdump flow) and usage
- * at romstage during QcLib first entry also has no impact. But in ramdump flow, these
- * regions would be overwritten by DTB loading and so QSEE/SOCCP-SDI region related
- * use-case would be corrupted. After boot-IMEM optimization, this has to be moved to
- * BSRAM region
- */
-	REGION(dtb, 0x1468F000, 96K, 4K)
+	REGION(soccp_sdi, 0x1468F000, 16K, 4K)
+	REGION(qsee_imem, 0x14693000, 80K, 4K)
 	REGION(aop_imem, 0x146A7000, 16K, 4K)
 	REGION(ddr_information, 0x146ABFE8, 16, 8)
 	WATCHDOG_TOMBSTONE(0x146ABFFC, 4)
@@ -283,21 +273,26 @@ SECTIONS
 
 	BSRAM_START(0x14800000)
 	REGION(pbl_timestamps, 0x14800000, 84K, 4K)
+#if ENV_BOOTBLOCK || ENV_DECOMPRESSOR
 	BOOTBLOCK(0x14819000, 60K)
-	OVERLAP_DECOMPRESSOR_VERSTAGE_ROMSTAGE(0x14828000, 156K)
-	REGION(apdp_ramdump_meta, 0x1484F000, 4K, 4K)
-	REGION(cpr_settings, 0x14850000, 4K, 4K)
-#if CONFIG(SOC_QUALCOMM_CDT)
-	REGION(cdt_data, 0x14851000, 4K, 4K)
+	REGION(bootblock_reserved, 0x14828000, 32K, 4K)
+#else
+	REGION(dtb, 0x14819000, 92K, 4K)
 #endif
-	PRERAM_CBFS_CACHE(0x14852000, 112K)
-	PRERAM_STACK(0x1486E000, 16K)
-	REGION(dcb, 0x14872000, 56K, 4K)
+	OVERLAP_DECOMPRESSOR_VERSTAGE_ROMSTAGE(0x14830000, 156K)
+	REGION(apdp_ramdump_meta, 0x14857000, 4K, 4K)
+	REGION(cpr_settings, 0x14858000, 4K, 4K)
+#if CONFIG(SOC_QUALCOMM_CDT)
+	REGION(cdt_data, 0x14859000, 4K, 4K)
+#endif
+	PRERAM_CBFS_CACHE(0x1485A000, 112K)
+	PRERAM_STACK(0x14876000, 16K)
+	PRERAM_CBMEM_CONSOLE(0x1487A000, 24K)
 	REGION(ddr_training, 0x14880000, 128K, 4K)
-	REGION(qclib, 0x148A0000, 1728K, 4K)
-	PRERAM_CBMEM_CONSOLE(0x14A50000, 24K)
-	REGION(qc_blob_meta, 0x14A56000, 16K, 4K)
-	REGION(qc_blob_meta_1, 0x14A5A000, 16K, 4K)
+	REGION(qclib, 0x148A0000, 1696K, 4K)
+	REGION(qc_blob_meta, 0x14A48000, 16K, 4K)
+	REGION(qc_blob_meta_1, 0x14A4C000, 16K, 4K)
+	REGION(dcb, 0x14A50000, 56K, 4K)
 	TIMESTAMP(0x14A5E000, 4K)
 	REGION(qclib_serial_log, 0x14A5F000, 4K, 4K)
 

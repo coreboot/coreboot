@@ -28,4 +28,11 @@ config CBFS_VERIFICATION
 	help
 	  This option enables hash verification of CBFS files in RO (COREBOOT) and RW regions.
 
+config ECBFS
+	bool "Enable extending CBFS to a secondary boot media"
+	help
+	  This option enables extending the CBFS to a secondary boot media,
+	  e.g. a block storage device, while still leveraging the chain of
+	  CBFS verification if enabled.
+
 endif

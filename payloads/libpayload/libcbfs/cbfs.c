@@ -7,6 +7,7 @@
 #include <cbfs_glue.h>
 #include <commonlib/bsd/cbfs_private.h>
 #include <commonlib/bsd/fmap_serialized.h>
+#include <ecbfs.h>
 #include <libpayload.h>
 #include <lp_vboot.h>
 #include <lz4.h>
@@ -59,6 +60,14 @@ ssize_t _cbfs_boot_lookup(const char *name, bool force_ro, union cbfs_mdata *mda
 
 	if (err == CB_CBFS_CACHE_FULL)
 		err = cbfs_lookup(&cbd->dev, name, mdata, &data_offset, NULL);
+
+	/* Extended CBFS lookup. */
+	if (CONFIG(LP_ECBFS) && err == CB_CBFS_NOT_FOUND) {
+		err = ecbfs_lookup(force_ro ? "COREBOOT" : NULL, name, mdata,
+				   &data_offset, dev_out);
+		if (err == CB_SUCCESS)
+			return data_offset;
+	}
 
 	/* Fallback to RO if possible. */
 	if (CONFIG(LP_ENABLE_CBFS_FALLBACK) && !force_ro && err == CB_CBFS_NOT_FOUND) {
@@ -223,8 +232,10 @@ void *_cbfs_unverified_area_load(const char *area, const char *name, void *buf,
 				 size_t *size_inout)
 {
 	struct cbfs_dev dev;
+	cbfs_dev_t target_dev = &dev;
 	union cbfs_mdata mdata;
 	size_t data_offset;
+	enum cb_err err;
 
 	DEBUG("%s(area='%s', name='%s', buf=%p)\n", __func__, area, name, buf);
 
@@ -233,12 +244,16 @@ void *_cbfs_unverified_area_load(const char *area, const char *name, void *buf,
 
 	dev.read = boot_device_read;
 
-	if (cbfs_lookup(&dev, name, &mdata, &data_offset, NULL)) {
+	err = cbfs_lookup(&dev, name, &mdata, &data_offset, NULL);
+	if (CONFIG(LP_ECBFS) && err == CB_CBFS_NOT_FOUND)
+		err = ecbfs_lookup(area, name, &mdata, &data_offset, &target_dev);
+
+	if (err) {
 		ERROR("'%s' not found in '%s'\n", name, area);
 		return NULL;
 	}
 
-	return do_load(&dev, &mdata, data_offset, buf, size_inout, true);
+	return do_load(target_dev, &mdata, data_offset, buf, size_inout, true);
 }
 
 /* This should be overridden by payloads that want to enforce more explicit

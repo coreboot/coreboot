@@ -32,3 +32,5 @@ ifeq ($(CONFIG_LP_CBFS),y)
 libcbfs-srcs += $(coreboottop)/src/commonlib/bsd/cbfs_private.c
 libcbfs-srcs += $(coreboottop)/src/commonlib/bsd/cbfs_mcache.c
 endif
+
+libcbfs-$(CONFIG_LP_ECBFS) += ecbfs.c

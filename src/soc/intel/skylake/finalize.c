@@ -44,8 +44,10 @@ enum cb_err soc_disable_heci1_using_pcr(void)
 	return p2sb_disable_sideband_access();
 }
 
-static void pch_finalize_script(struct device *dev)
+static enum cb_err pch_finalize_script(struct device *dev)
 {
+	enum cb_err ret = CB_SUCCESS;
+
 	tco_lockdown();
 
 	/* Display me status before we hide it */
@@ -61,12 +63,15 @@ static void pch_finalize_script(struct device *dev)
 	pch_thermal_configuration();
 
 	if (soc_disable_heci1_at_pre_boot())
-		heci1_disable();
+		ret = heci1_disable();
 
 	/* Hide p2sb device as the OS must not change BAR0. */
-	p2sb_hide();
+	if (p2sb_hide() != CB_SUCCESS)
+		ret = CB_ERR;
 
 	pmc_clear_pmcon_sts();
+
+	return ret;
 }
 
 static void soc_lockdown(struct device *dev)
@@ -94,6 +99,7 @@ static void soc_lockdown(struct device *dev)
 static void soc_finalize(void *unused)
 {
 	struct device *dev;
+	enum cb_err ret;
 
 	dev = PCH_DEV_PMC;
 
@@ -103,10 +109,18 @@ static void soc_finalize(void *unused)
 
 	printk(BIOS_DEBUG, "Finalizing chipset.\n");
 
-	pch_finalize_script(dev);
+	ret = pch_finalize_script(dev);
 
 	soc_lockdown(dev);
-	apm_control(APM_CNT_FINALIZE);
+	if (apm_control(APM_CNT_FINALIZE) != CB_SUCCESS)
+		ret = CB_ERR;
+
+	if (ret) {
+		printk(BIOS_ERR, "Chipset finalization failed.\n");
+		if (CONFIG(SECURITY_FAIL_CLOSED))
+			die("Chipset finalization failed\n");
+		printk(BIOS_ERR, "Continuing because fail-closed policy is disabled.\n");
+	}
 
 	/* Indicate finalize step with post code */
 	post_code(POSTCODE_OS_BOOT);

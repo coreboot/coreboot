@@ -142,8 +142,6 @@ enum cb_err p2sb_disable_sideband_access(void)
 	return CB_SUCCESS;
 
 fail:
-	if (CONFIG(SECURITY_FAIL_CLOSED))
-		die("P2SB endpoint lockdown failed\n");
 	return CB_ERR;
 }
 

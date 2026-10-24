@@ -70,8 +70,14 @@ enumeration. Configure the payload's console policy if it replaces the
 installed kernel arguments.
 
 The System Resource Affinity Table (SRAT) and System Locality
-Information Table (SLIT) are not generated, so Linux reports one NUMA
-node. SDXI devices are not described. Detailed SMBIOS records for
+Information Table (SLIT) describe CPU and memory affinity using the
+topology and NPS policy reported by openSIL. This addition has been
+build-tested on Purico; its hardware validation used Titanite with NPS1.
+PCI-root proximity domains are not described with `_PXM`. HMAT is not
+generated; no measured memory bandwidth or latency attributes are
+supplied.
+
+SDXI devices are not described. Detailed SMBIOS records for
 individual DIMMs are not generated. Universal Backplane Management (UBM)
 backplanes are not configured. USB3 links are limited to Gen1. Live
 hotplug, CXL, other DIMM configurations and complete RAS coverage

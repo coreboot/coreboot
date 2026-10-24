@@ -10,6 +10,7 @@
 #include <amdblocks/cpu.h>
 #include <device/device.h>
 #include <drivers/amd/opensil/opensil.h>
+#include <soc/acpi.h>
 #include <xPRF-api.h>
 
 void acpi_fill_fadt(acpi_fadt_t *fadt)
@@ -59,6 +60,7 @@ unsigned long soc_acpi_write_tables(const struct device *device, unsigned long c
 	/* IVRS */
 	printk(BIOS_DEBUG, "ACPI:   * IVRS\n");
 	current = acpi_add_ivrs_table(current, rsdp);
+	current = turin_acpi_write_numa_tables(current, rsdp);
 
 	return current;
 }

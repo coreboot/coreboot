@@ -146,6 +146,20 @@ config MAX_SOCKET
 	  remains one. Describing a second socket does not by itself provide
 	  the SoC device tree, resource access or ACPI support required for 2P.
 
+config TURIN_MAX_NUMA_DOMAINS
+	int
+	default 64
+	help
+	  Bound storage for fabric proximity domains and the SLIT matrix.
+	  Larger discoveries omit NUMA tables without truncating the topology.
+
+config TURIN_MAX_MEMORY_RANGES
+	int
+	default 1024
+	help
+	  Bound storage for fabric memory-affinity and capacity tuples,
+	  including ranges split among CCXs and hoisted address windows.
+
 config PSP_APOB_DRAM_ADDRESS
 	hex
 	default 0x7010000

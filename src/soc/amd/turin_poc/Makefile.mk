@@ -13,6 +13,7 @@ smm-y		+= lpc.c
 bootblock-y	+= early_fch.c
 
 ramstage-y	+= acpi.c
+ramstage-y	+= numa.c
 ramstage-y	+= chip.c
 ramstage-y	+= cpu.c
 ramstage-y	+= domain.c

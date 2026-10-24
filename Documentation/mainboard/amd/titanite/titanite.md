@@ -75,8 +75,12 @@ enumeration. Configure the payload's console policy if it replaces the
 installed kernel arguments.
 
 The System Resource Affinity Table (SRAT) and System Locality
-Information Table (SLIT) are not generated, so Linux reports one NUMA
-node. SDXI devices are not described. Detailed SMBIOS records for
+Information Table (SLIT) describe CPU and memory affinity using the
+topology and NPS policy reported by openSIL. PCI-root proximity domains
+are not described with `_PXM`. HMAT is not generated; no measured memory
+bandwidth or latency attributes are supplied.
+
+SDXI devices are not described. Detailed SMBIOS records for
 individual DIMMs are not generated. USB3 links are limited to Gen1. Live
 hotplug, CXL, other DIMM configurations and complete RAS coverage
 require further validation.
@@ -94,16 +98,18 @@ interface. Post-boot physical readback matched the firmware outside the
 writable memory-training cache, RW_MRC_CACHE. Two complete 32 MiB
 reads agreed; the cache entries passed framing and bounds checks.
 
-PCI root resources and usable-memory ranges passed consistency checks.
-CBMEM recorded successful DF_LOCK, SMM_LOCK and
-BOOT_DONE responses with PSP debug unlock disabled and the upstream
-mailbox writer. Each response had mailbox status zero.
+With NPS1, RHEL reports two NUMA nodes, each containing the 24 cores and
+48 threads of one socket. Usable memory is 755.901 GiB on node 0 and
+755.880 GiB on node 1, totaling 1511.781 GiB. SLIT distances are 10
+within a node and 28 between sockets. SRAT describes all 96 enabled
+CPUs and covers every Linux System RAM range. NPS0, NPS2 and NPS4 have
+host-test coverage but have not been boot-tested on this configuration.
 
-Boot testing used a build with an additional PCI-root `_SEG`
-declaration. It reached Linux, but ACPICA reported duplicate names.
-The redundant declaration has since been removed. That correction
-passed the PCI-root regression test and builds; the corrected image has
-not been boot-tested.
+PCI root resources and usable-memory ranges passed consistency checks.
+CBMEM recorded successful DF_LOCK, SMM_LOCK and POST-completion
+notifications with PSP debug unlock disabled and the upstream mailbox
+writer. The redundant PCI-root `_SEG` declaration is removed; the
+tested image booted without the earlier ACPICA duplicate-name errors.
 
 These checks apply to the configuration above. Warm and cold reboot
 tests have not been run with this version.

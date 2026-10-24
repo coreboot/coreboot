@@ -2,6 +2,22 @@
 
 turin_fabric_opensil ?= src/vendorcode/amd/opensil/turin_poc/opensil
 
+ifneq ($(wildcard $(turin_fabric_opensil)/Include/xPrfFabricAcpi.h),)
+tests-y += turin-numa-1p-test turin-numa-2p-test
+turin-numa-1p-test-srcs += tests/soc/amd/turin_poc/numa-test.c src/soc/amd/turin_poc/numa.c
+turin-numa-1p-test-srcs += src/acpi/acpi.c src/acpi/acpi_apic.c
+turin-numa-1p-test-srcs += src/device/device_util.c
+turin-numa-1p-test-mocks += check_acpi_tables_write_limit
+turin-numa-1p-test-cflags += -Isrc/soc/amd/turin_poc/include -Isrc/soc/amd/common/block/include
+turin-numa-1p-test-cflags += -I$(turin_fabric_opensil)/Include
+turin-numa-1p-test-cflags += -Wno-address-of-packed-member
+turin-numa-1p-test-config += CONFIG_MAX_SOCKET=1 CONFIG_MAX_CPUS=384
+turin-numa-1p-test-config += CONFIG_TURIN_MAX_NUMA_DOMAINS=64 CONFIG_TURIN_MAX_MEMORY_RANGES=1024
+$(call copy-test,turin-numa-1p-test,turin-numa-2p-test)
+turin-numa-2p-test-config := CONFIG_MAX_SOCKET=2 CONFIG_MAX_CPUS=768
+turin-numa-2p-test-config += CONFIG_TURIN_MAX_NUMA_DOMAINS=64 CONFIG_TURIN_MAX_MEMORY_RANGES=1024
+endif
+
 ifneq ($(wildcard $(turin_fabric_opensil)/Include/xPrfFabric.h),)
 tests-y += turin-fabric-1p-test turin-fabric-2p-test
 

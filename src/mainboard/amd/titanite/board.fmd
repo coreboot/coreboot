@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: GPL-2.0-only
+#
+# Development image for the lower 16MiB boot mapping in a 32MiB image.
+# Titanite has selectable 32MiB/64MiB devices. This file does not establish
+# the fitted part, active mux route, or placement on the 64MiB device.
+# Confirm those against the target before writing this image.
+FLASH 32M {
+	TURIN 16M {
+		COREBOOT(CBFS)
+		FMAP 4K
+		PSP_SEV_NVRAM 32K
+		PSP_RPMC_NVRAM(PRESERVE) 256K
+		SMMSTORE(PRESERVE) 512K
+		RW_MRC_CACHE 0xD0000
+	}
+}

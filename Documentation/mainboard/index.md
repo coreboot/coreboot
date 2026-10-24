@@ -25,6 +25,7 @@ TravelMate P633 series <acer/travelmate_p633_series.md>
 
 pademelon <amd/pademelon/pademelon.md>
 Purico <amd/purico/purico.md>
+Titanite <amd/titanite/titanite.md>
 ```
 
 ## ASRock

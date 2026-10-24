@@ -27,6 +27,15 @@ config SOC_AMD_OPENSIL_TURIN_POC
 	  Select this on SoCs that use the Turin proof of concept version of
 	  openSIL.
 
+config OPENSIL_MAX_HOLES
+	int
+	default 35 if SOC_AMD_OPENSIL_GENOA_POC
+	default 18 if SOC_AMD_OPENSIL_PHOENIX_POC || SOC_AMD_OPENSIL_TURIN_POC
+	default 0
+	help
+	  Number of memory-hole descriptors in the platform's APOB memory map,
+	  including the additional descriptors following the system map.
+
 config AMD_OPENSIL_PATH
 	string "Path to openSIL source"
 	depends on !SOC_AMD_OPENSIL_STUB

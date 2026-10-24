@@ -9,7 +9,7 @@
 #include "opensil.h"
 
 /*
- * This structure definition must align exactly with the MEMORY_HOLE_TYPES structure
+ * This structure definition must align exactly with the MEMORY_HOLE_DESCRIPTOR structure
  * defined in openSIL to ensure accurate casting.
  */
 typedef struct {
@@ -19,7 +19,24 @@ typedef struct {
 	uint32_t reserved;
 } HOLE_INFO;
 
-/* This assumes holes are allocated */
+enum memory_kind {
+	USABLE_RAM,
+	RESERVED_RAM,
+	MMIO,
+};
+
+static void publish_interval(struct device *dev, unsigned long *idx, uint64_t start,
+			     uint64_t end, enum memory_kind kind)
+{
+	if (kind == MMIO)
+		mmio_range(dev, (*idx)++, start, end - start);
+	else if (kind == RESERVED_RAM)
+		reserved_ram_range(dev, (*idx)++, start, end - start);
+	else
+		ram_from_to(dev, (*idx)++, start, end);
+}
+
+/* Publish upper DRAM as RAM/reserved/MMIO intervals derived from the openSIL hole map. */
 void amd_opensil_add_memmap(struct device *dev, unsigned long *idx)
 {
 	uint64_t top_of_mem = 0;
@@ -33,36 +50,66 @@ void amd_opensil_add_memmap(struct device *dev, unsigned long *idx)
 		reserved_ram_from_to(dev, (*idx)++, mem_usable, top_mem);
 
 	/* Holes in upper DRAM */
-	/* This assumes all the holes in upper DRAM are continuous */
 	opensil_get_hole_info(&n_holes, &top_of_mem, &hole_info);
-	if (hole_info == NULL)
+	if (n_holes > CONFIG_OPENSIL_MAX_HOLES || (hole_info == NULL && n_holes)) {
+		printk(BIOS_ERR, "OpenSIL: invalid memory hole map; omitting upper DRAM\n");
 		return;
+	}
 
 	/* Check if we're done */
 	if (top_of_mem <= 4ULL * GiB)
 		return;
 
-	HOLE_INFO *holes = (HOLE_INFO *)hole_info;
+	const HOLE_INFO *holes = hole_info;
 
-	uint64_t lowest_upper_hole_base = top_of_mem;
-	uint64_t highest_upper_hole_end = 4ULL * GiB;
+	/* Reject wrapping extents before advertising any upper memory as usable. */
 	for (size_t hole = 0; hole < n_holes; hole++) {
-		if (!strcmp(opensil_get_hole_info_type(holes[hole].type), "MMIO"))
-			continue;
-		if (holes[hole].base < 4ULL * GiB)
-			continue;
-		lowest_upper_hole_base = MIN(lowest_upper_hole_base, holes[hole].base);
-		highest_upper_hole_end = MAX(highest_upper_hole_end, holes[hole].base + holes[hole].size);
-		if (!strcmp(opensil_get_hole_info_type(holes[hole].type), "UMA"))
-			mmio_range(dev, (*idx)++, holes[hole].base, holes[hole].size);
-		else
-			reserved_ram_range(dev, (*idx)++, holes[hole].base, holes[hole].size);
+		if (holes[hole].size > UINT64_MAX - holes[hole].base) {
+			printk(BIOS_ERR, "OpenSIL: memory hole wraps; omitting upper DRAM\n");
+			return;
+		}
 	}
 
-	ram_from_to(dev, (*idx)++, 4ULL * GiB, lowest_upper_hole_base);
+	/*
+	 * Sweep the hole boundaries without modifying openSIL's array.
+	 * Splitting at every boundary handles unsorted and overlapping holes;
+	 * MMIO takes precedence over reserved RAM where their extents overlap.
+	 * Bound every emitted interval to installed memory above 4 GiB.
+	 */
+	uint64_t cursor = 4ULL * GiB;
+	uint64_t start = cursor;
+	enum memory_kind previous = USABLE_RAM;
+	while (cursor < top_of_mem) {
+		uint64_t next = top_of_mem;
+		bool reserved = false, mmio = false;
 
-	if (top_of_mem > highest_upper_hole_end)
-		ram_from_to(dev, (*idx)++, highest_upper_hole_end, top_of_mem);
+		for (size_t hole = 0; hole < n_holes; hole++) {
+			const uint64_t base = holes[hole].base;
+			const uint64_t end = base + holes[hole].size;
+
+			if (!holes[hole].size || end <= cursor || base >= top_of_mem)
+				continue;
+			if (base > cursor) {
+				next = MIN(next, base);
+				continue;
+			}
+			next = MIN(next, end);
+			reserved = true;
+			const char *type = opensil_get_hole_info_type(holes[hole].type);
+			if (!strcmp(type, "MMIO") || !strcmp(type, "UMA"))
+				mmio = true;
+		}
+
+		const enum memory_kind kind = mmio ? MMIO : reserved ? RESERVED_RAM : USABLE_RAM;
+
+		if (kind != previous && cursor > start) {
+			publish_interval(dev, idx, start, cursor, previous);
+			start = cursor;
+		}
+		previous = kind;
+		cursor = next;
+	}
+	publish_interval(dev, idx, start, cursor, previous);
 }
 
 static void print_memory_holes(void *unused)
@@ -72,7 +119,7 @@ static void print_memory_holes(void *unused)
 	void *hole_info = NULL;
 
 	opensil_get_hole_info(&n_holes, &top_of_mem, &hole_info);
-	if (hole_info == NULL)
+	if (n_holes > CONFIG_OPENSIL_MAX_HOLES || (hole_info == NULL && n_holes))
 		return;
 
 	HOLE_INFO *holes = (HOLE_INFO *)hole_info;

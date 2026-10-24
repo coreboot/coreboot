@@ -661,9 +661,39 @@ static void test_madt_power_sparse_two_sockets(void **state)
 }
 #endif
 
+static void test_started_topology_accessor(void **state)
+{
+	const uint32_t order[] = {0, 2, 1, 3};
+
+	assert_null(turin_get_cpu_topology(0));
+	set_cpu_list(4, 0);
+	assert_int_equal(turin_cpu_topology_init(), CB_SUCCESS);
+	assert_null(turin_get_cpu_topology(0));
+	started_cpus(opensil_count);
+	assert_int_equal(turin_cpu_topology_validate_cpus(), CB_SUCCESS);
+	for (unsigned int uid = 0; uid < ARRAY_SIZE(order); uid++) {
+		const XPRF_CPU_TOPOLOGY *cpu = turin_get_cpu_topology(uid);
+		assert_non_null(cpu);
+		assert_int_equal(cpu->ApicId, order[uid]);
+		assert_int_equal(cpu->Core, order[uid] / 2);
+		assert_int_equal(cpu->Thread, order[uid] % 2);
+	}
+	assert_null(turin_get_cpu_topology(ARRAY_SIZE(order)));
+	/* Arrival order is reversed: this removes APIC 3 from the started set. */
+	cpus[0].enabled = false;
+	assert_int_equal(turin_cpu_topology_validate_cpus(), CB_SUCCESS);
+	assert_int_equal(soc_get_cpu_count(), 3);
+	assert_null(turin_get_cpu_topology(3));
+	assert_int_equal(turin_get_cpu_topology(2)->ApicId, 1);
+	cpus[1].path.apic.apic_id = 0xdead;
+	assert_int_equal(turin_cpu_topology_validate_cpus(), CB_ERR);
+	assert_null(turin_get_cpu_topology(0));
+}
+
 int main(void)
 {
 	const struct CMUnitTest tests[] = {
+		cmocka_unit_test_setup(test_started_topology_accessor, setup),
 		cmocka_unit_test_setup(test_uninitialized, setup),
 		cmocka_unit_test_setup(test_one_socket, setup),
 		cmocka_unit_test_setup(test_configured_capacity, setup),

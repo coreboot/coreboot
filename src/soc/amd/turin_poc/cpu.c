@@ -19,6 +19,7 @@
 
 static XPRF_CPU_TOPOLOGY cpu_topology[CONFIG_MAX_CPUS];
 static unsigned int cpu_count;
+static bool topology_verified;
 static bool startup_complete;
 static size_t started_count;
 static uint32_t started_apics[CONFIG_MAX_CPUS];
@@ -38,6 +39,7 @@ enum cb_err turin_cpu_topology_init(void)
 	cpu_count = 0;
 	started_count = 0;
 	startup_complete = false;
+	topology_verified = false;
 	if (!sockets || sockets > CONFIG_MAX_SOCKET)
 		return CB_ERR;
 
@@ -126,6 +128,7 @@ static enum cb_err validate_cpu_devices(void)
 
 enum cb_err turin_cpu_topology_validate_cpus(void)
 {
+	topology_verified = false;
 	const enum cb_err status = cpu_count ? validate_cpu_devices() : CB_ERR;
 	const size_t enabled_count = dev_count_cpu();
 
@@ -138,7 +141,15 @@ enum cb_err turin_cpu_topology_validate_cpus(void)
 		printk(BIOS_WARNING, "Turin: %zu of %u CPUs completed startup\n",
 		       started_count, cpu_count);
 
+	topology_verified = true;
 	return CB_SUCCESS;
+}
+
+const XPRF_CPU_TOPOLOGY *turin_get_cpu_topology(unsigned int cpu_uid)
+{
+	if (!topology_verified || cpu_uid >= started_count)
+		return NULL;
+	return cpu_topology_by_apic_id(started_apics[cpu_uid]);
 }
 
 static void verify_started_cpus(void *unused)

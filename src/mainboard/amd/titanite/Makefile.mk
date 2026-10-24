@@ -9,3 +9,5 @@ APCB_SOURCES1 = $(src)/mainboard/$(MAINBOARDDIR)/data1.apcb
 APCB_SOURCES_RECOVERY = $(src)/mainboard/$(MAINBOARDDIR)/data_rec.apcb
 APCB_SOURCES_RECOVERY1 = $(src)/mainboard/$(MAINBOARDDIR)/data_rec1.apcb
 APCB_SOURCES_RECOVERY2 = $(src)/mainboard/$(MAINBOARDDIR)/data_rec2.apcb
+
+ramstage-y += board_id.c backplane.c

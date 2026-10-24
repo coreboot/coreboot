@@ -29,6 +29,18 @@ chip soc/amd/turin_poc
 
 
 	device domain 0 on
+		chip drivers/amd/opensil/mpio
+			register "type" = "IFTYPE_UNUSED"
+			device generic 3 alias hfc_s0_0 off end
+		end
+		chip drivers/amd/opensil/mpio
+			register "type" = "IFTYPE_UNUSED"
+			device generic 4 alias hfc_s0_1 off end
+		end
+		chip drivers/amd/opensil/mpio
+			register "type" = "IFTYPE_UNUSED"
+			device generic 5 alias hfc_s0_2 off end
+		end
 		device ref iommu_0 on end
 		device ref rcec_0 on end
 		chip drivers/amd/opensil/mpio
@@ -211,6 +223,22 @@ chip soc/amd/turin_poc
 
 
 	device domain 8 on
+		chip drivers/amd/opensil/mpio
+			register "type" = "IFTYPE_UNUSED"
+			device generic 3 alias hfc_s1_0 off end
+		end
+		chip drivers/amd/opensil/mpio
+			register "type" = "IFTYPE_UNUSED"
+			device generic 4 alias hfc_s1_1 off end
+		end
+		chip drivers/amd/opensil/mpio
+			register "type" = "IFTYPE_UNUSED"
+			device generic 5 alias hfc_s1_2 off end
+		end
+		chip drivers/amd/opensil/mpio
+			register "type" = "IFTYPE_UNUSED"
+			device generic 6 alias hfc_s1_3 off end
+		end
 		device ref iommu_0_s1 on end
 		device ref rcec_0_s1 on end
 		chip drivers/amd/opensil/mpio

@@ -60,3 +60,18 @@ $(call copy-test,turin-mpio-1p-test,turin-mpio-2p-test)
 turin-mpio-2p-test-config := $(filter-out CONFIG_MAX_SOCKET=1,$(turin-mpio-2p-test-config))
 turin-mpio-2p-test-config += CONFIG_MAX_SOCKET=2
 endif
+
+ifneq ($(wildcard $(turin_test_opensil)/xUSL/APOB/Common/ApobCmn.h),)
+tests-y += turin-apob-memory-test
+turin-apob-memory-test-srcs += tests/vendorcode/amd/opensil/turin-apob-memory-test.c
+turin-apob-memory-test-srcs += src/vendorcode/amd/opensil/turin_poc/memmap.c
+turin-apob-memory-test-srcs += tests/stubs/console.c
+turin-apob-memory-test-config += CONFIG_OPENSIL_MAX_HOLES=18
+turin-apob-memory-test-cflags += -Itests/vendorcode/amd/opensil/include
+turin-apob-memory-test-cflags += -I$(turin_test_opensil)/Include
+turin-apob-memory-test-cflags += -I$(turin_test_opensil)/xUSL
+turin-apob-memory-test-cflags += -I$(turin_test_opensil)/xUSL/Include
+turin-apob-memory-test-cflags += -I$(turin_test_opensil)/xSIM
+turin-apob-memory-test-cflags += -D_MSC_EXTENSIONS=0 -Wno-unknown-pragmas
+turin-apob-memory-test-cflags += -DCONFIG_SOC_F1AM00=1 -DCONFIG_PLAT_NUMBER_SOCKETS=2
+endif

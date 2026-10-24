@@ -465,14 +465,140 @@ static void test_repeated_walk_clears_topology(void **state)
 	assert_int_equal(errors, 0);
 }
 
+static void test_discovered_ports_preserve_scan_policy(void **state)
+{
+	for (size_t domain = 0; domain < DOMAIN_COUNT; domain++) {
+		for (size_t enabled = 0; enabled < 2; enabled++) {
+			size_t index = device_count;
+			struct device *dev = add_port(domain, 0, 0, false);
+			configs[index].type = IFTYPE_DISCOVERED;
+			dev->enabled = enabled;
+		}
+	}
+	configure_mpio();
+	check_complexes();
+	for (size_t i = 0; i < device_count; i++)
+		assert_int_equal(devices[i].enabled, i % 2);
+	for (size_t socket = 0; socket < CONFIG_MAX_SOCKET; socket++)
+		check_list(socket, NULL, 0);
+	assert_false(mpio.input.DiscoverUbm);
+	assert_int_equal(errors, 0);
+	assert_int_equal(warnings, 0);
+}
 
+static void test_ubm_interleaved_connectors(void **state)
+{
+	/* Traverse connectors across sockets before returning to the next HFC. */
+	for (size_t hfc = 0; hfc < 2; hfc++) {
+		for (size_t socket = 0; socket < CONFIG_MAX_SOCKET; socket++) {
+			size_t index = device_count;
+			struct device *dev = add_port(socket * PROJ_MAX_RBS_PER_SOCKET,
+						     hfc ? 16 : 32, 10 + socket * 8 + hfc * 4,
+						     false);
+			dev->path.type = DEVICE_PATH_GENERIC;
+			configs[index].type = IFTYPE_UBM_HFC;
+			configs[index].end_lane = hfc ? 31 : 47;
+			configs[index].ubm_switch_address[0] = 0x72;
+			configs[index].ubm_switch_address[1] = 0x70;
+			configs[index].ubm_switch_select[0] = 1;
+			configs[index].ubm_switch_select[1] = socket * 2 + hfc;
+		}
+	}
+	configure_mpio();
+	check_complexes();
+	assert_true(mpio.input.DiscoverUbm);
+	for (size_t socket = 0; socket < CONFIG_MAX_SOCKET; socket++) {
+		const uint8_t lanes[] = {32, 16};
+		check_list(socket, lanes, ARRAY_SIZE(lanes));
+		MPIO_PORT_DESCRIPTOR *list = socket_list(socket);
+		assert_ptr_equal(list, &mpio.input.PcieTopologyData.PortList[socket * 2]);
+		for (size_t hfc = 0; hfc < 2; hfc++) {
+			assert_int_equal(list[hfc].EngineData.EngineType, MpioUBMHFCEngine);
+			assert_int_equal(list[hfc].Port.DeviceNumber, 0);
+			assert_int_equal(list[hfc].Port.FunctionNumber, 0);
+			assert_int_equal(list[hfc].Port.SlotNum, 10 + socket * 8 + hfc * 4);
+			assert_int_equal(list[hfc].Port.AlwaysExpose, 0);
+			assert_int_equal(list[hfc].PortParams.PhyParam[5].ParamValue,
+					 socket * 2 + hfc);
+		}
+	}
+	assert_int_equal(errors, 0);
+}
 
+static void test_ubm_parameters_and_rejection(void **state)
+{
+	struct device *dev = add_port(0, 32, 10, false);
+	dev->path.type = DEVICE_PATH_GENERIC;
+	configs[0].type = IFTYPE_UBM_HFC;
+	configs[0].end_lane = 47;
+	configs[0].ubm_switch_address[0] = 0x72;
+	configs[0].ubm_switch_address[1] = 0x70;
+	configs[0].ubm_switch_select[0] = 1;
+	configure_mpio();
+	assert_true(mpio.input.DiscoverUbm);
+	assert_int_equal(socket_list(0)[0].EngineData.EngineType, MpioUBMHFCEngine);
+	assert_int_equal(socket_list(0)[0].Port.DeviceNumber, 0);
+	assert_int_equal(socket_list(0)[0].Port.FunctionNumber, 0);
+	assert_int_equal(socket_list(0)[0].PortParams.PhyParam[1].ParamValue, 0x72);
+	assert_int_equal(socket_list(0)[0].PortParams.PhyParam[4].ParamValue, 0x70);
+	assert_int_equal(socket_list(0)[0].PortParams.PhyParam[7].ParamType, 0);
+	dev->enabled = false;
+	configure_mpio();
+	assert_false(mpio.input.DiscoverUbm);
+	assert_null(socket_list(0));
+	dev->enabled = true;
+	/* A standard x4 HFC lacks NPEM; keep its capability and enable clear. */
+	configs[0].ubm_switch_select[1] = 0;
+	configs[0].ubm_disable_npem = true;
+	configure_mpio();
+	assert_int_equal(mpio.input.PcieTopologyData.PortList[0].Port.NpemEnable, 0);
+	assert_int_equal(mpio.input.PcieTopologyData.PortList[0].Port.NpemCapability, 0);
+	configs[0].ubm_switch_select[1] = 4;
+	configure_mpio();
+	assert_false(mpio.input.DiscoverUbm);
+	assert_null(socket_list(0));
+	assert_int_equal(errors, 1);
+}
 
+static void test_ocp_parameters_and_rejection(void **state)
+{
+	struct device *dev = add_port(0, 48, 50, false);
+	dev->path.type = DEVICE_PATH_GENERIC;
+	configs[0].type = IFTYPE_OCP3;
+	configs[0].end_lane = 63;
+	configs[0].ubm_switch_address[0] = 0x72;
+	configs[0].ocp_expander_address = 0x20;
+	configs[0].ocp_expander_type = 1;
+	configs[0].ocp_present_start = 11;
+	configs[0].ocp_default_valid = 1;
+	configs[0].ocp_default_primary = 4;
+	configs[0].ocp_default_secondary = 15;
+	configure_mpio();
+	assert_true(mpio.input.DiscoverUbm);
+	const MPIO_PORT_DESCRIPTOR *port = socket_list(0);
+	assert_int_equal(port->EngineData.EngineType, MpioOCP3Engine);
+	assert_int_equal(port->Port.SlotNum, 50);
+	assert_int_equal(port->Port.AlwaysExpose, 0);
+	assert_int_equal(port->Port.LinkHotplug, OCP);
+	assert_int_equal(port->PortParams.PhyParam[7].ParamType, MPIO_PP_I2C_EXPANDER_ADDRESS);
+	assert_int_equal(port->PortParams.PhyParam[7].ParamValue, 0x20);
+	assert_int_equal(port->PortParams.PhyParam[17].ParamValue, 15);
+	assert_int_equal(port->PortParams.PhyParam[18].ParamType, 0);
+	configs[0].ocp_expander_address = 0;
+	configure_mpio();
+	assert_false(mpio.input.DiscoverUbm);
+	assert_null(socket_list(0));
+	assert_int_equal(errors, 1);
+}
 
 int main(void)
 {
 	const struct CMUnitTest tests[] = {
 		cmocka_unit_test_setup_teardown(test_sata_ignores_pcie_settings, setup, teardown),
+		cmocka_unit_test_setup_teardown(test_discovered_ports_preserve_scan_policy, setup, teardown),
+		cmocka_unit_test_setup_teardown(test_ocp_parameters_and_rejection, setup, teardown),
+		cmocka_unit_test_setup_teardown(test_ubm_interleaved_connectors, setup, teardown),
+		cmocka_unit_test_setup_teardown(test_ubm_parameters_and_rejection, setup, teardown),
 		cmocka_unit_test_setup_teardown(test_empty_socket_lists, setup, teardown),
 		cmocka_unit_test_setup_teardown(test_single_socket_ports, setup, teardown),
 		cmocka_unit_test_setup_teardown(test_target_link_speed, setup, teardown),

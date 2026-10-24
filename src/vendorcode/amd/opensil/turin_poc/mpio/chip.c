@@ -16,6 +16,14 @@
 
 #include "chip.h"
 
+/* openSIL currently supports single-host, single-socket OCP connectors. */
+#define OCP_CONNECTOR_HOSTS 1
+#define OCP_CONNECTOR_SOCKETS 1
+
+#define PCA9545_ADDRESS_MIN 0x70
+#define PCA9545_ADDRESS_MAX 0x77
+#define I2C_7BIT_ADDRESS_MAX 0x7f
+
 _Static_assert(CONFIG_MAX_SOCKET > 0 && CONFIG_MAX_SOCKET <= PROJ_MAX_SOCKETS_SUPPORTED,
 	       "The Turin MPIO topology exceeds openSIL's maximum socket count");
 _Static_assert(CONFIG_MAX_SOCKET == CONFIG_PLAT_NUMBER_SOCKETS,
@@ -112,6 +120,7 @@ static void mpio_params_config(void)
 
 	/* Empty socket lists are NULL, as accepted by MpioGetTopologyForSocket(). */
 	memset(&mpio_data->PcieTopologyData, 0, sizeof(mpio_data->PcieTopologyData));
+	mpio_data->DiscoverUbm = false;
 	for (size_t socket = 0; socket < CONFIG_MAX_SOCKET; socket++) {
 		MPIO_COMPLEX_DESCRIPTOR *complex_desc =
 			&mpio_data->PcieTopologyData.PlatformData[socket];
@@ -247,6 +256,14 @@ void opensil_mpio_per_device_config(struct device *dev)
 		printk(BIOS_DEBUG, "Setting MPIO connector for domain 0x%x\n",
 		       domain);
 
+	/* Keep the board's PCI scan policy without creating a second silicon
+	 * topology entry. UBM/OCP discovery supplies the lane/endpoint descriptors.
+	 * Inherited IFTYPE_UNUSED nodes otherwise suppress resource/ACPI setup
+	 * even after openSIL has successfully trained the discovered links.
+	 */
+	if (config->type == IFTYPE_DISCOVERED)
+		return;
+
 	if (config->type == IFTYPE_UNUSED) {
 		if (is_dev_enabled(dev)) {
 			printk(BIOS_WARNING, "Unused MPIO chip, disabling PCI device.\n");
@@ -257,10 +274,40 @@ void opensil_mpio_per_device_config(struct device *dev)
 		return;
 	}
 
-	if (config->type != IFTYPE_PCIE && config->type != IFTYPE_SATA) {
+	if (config->type != IFTYPE_PCIE && config->type != IFTYPE_SATA &&
+	    config->type != IFTYPE_UBM_HFC && config->type != IFTYPE_OCP3) {
 		printk(BIOS_ERR, "MPIO: unsupported interface type %u for domain 0x%x\n",
 		       config->type, domain);
 		return;
+	}
+
+	if (config->type == IFTYPE_UBM_HFC || config->type == IFTYPE_OCP3) {
+		if (!is_dev_enabled(dev))
+			return;
+		/* openSIL UbmCountPorts() rejects reversed UBM HFC and OCP ranges. */
+		if (config->bmc || config->start_lane > config->end_lane ||
+		    config->end_lane - config->start_lane >= 16 ||
+		    !config->ubm_switch_address[0]) {
+			printk(BIOS_ERR, "MPIO: invalid UBM HFC descriptor\n");
+			return;
+		}
+		for (size_t i = 0; i < UBM_SWITCH_COUNT; i++) {
+			uint8_t address = config->ubm_switch_address[i];
+			if ((address && (address < PCA9545_ADDRESS_MIN || address > PCA9545_ADDRESS_MAX)) ||
+			    config->ubm_switch_select[i] > 3) {
+				printk(BIOS_ERR, "MPIO: invalid UBM I2C switch\n");
+				return;
+			}
+		}
+		if (config->type == IFTYPE_OCP3 &&
+		    (!config->ocp_expander_address || config->ocp_expander_address > I2C_7BIT_ADDRESS_MAX ||
+		     config->ocp_expander_type > 2 || config->ocp_present_start > 12 ||
+		     config->ocp_bif_primary > 7 || config->ocp_bif_secondary > 7 ||
+		     config->ocp_form_factor > 1 || config->ocp_default_valid > 1 ||
+		     config->ocp_default_primary > 15 || config->ocp_default_secondary > 15)) {
+			printk(BIOS_ERR, "MPIO: invalid OCP connector descriptor\n");
+			return;
+		}
 	}
 
 	if (config->bmc) {
@@ -318,6 +365,51 @@ void opensil_mpio_per_device_config(struct device *dev)
 		const MPIO_PORT_DATA port_data = { .PortPresent = 1 };
 		port.Port = port_data;
 
+	} else if (config->type == IFTYPE_UBM_HFC || config->type == IFTYPE_OCP3) {
+		const bool ocp = config->type == IFTYPE_OCP3;
+		const MPIO_ENGINE_DATA engine_data =
+			MPIO_ENGINE_DATA_INITIALIZER(ocp ? MpioOCP3Engine : MpioUBMHFCEngine,
+				config->start_lane, config->end_lane, 1, config->gpio_group);
+		port.EngineData = engine_data;
+		const MPIO_PORT_DATA port_data =
+			MPIO_PORT_DATA_INITIALIZER_PCIE(MpioPortEnabled, 0, 0, ocp ? OCP : UBM,
+				config->speed, 0, config->aspm, config->aspm_l1_1,
+				config->aspm_l1_2, config->clock_pm);
+		port.Port = port_data;
+		port.Port.TargetLinkSpeed = config->target_speed;
+		port.Port.NpemEnable = !ocp && !config->ubm_disable_npem;
+		port.Port.NpemCapability = port.Port.NpemEnable ? 0xfff : 0;
+		const MPIO_PORT_PARAM connector_params[] = {
+			{ MPIO_PP_I2C_CLEAR_ALL_INTS, 1 },
+			{ MPIO_PP_UBM_SWITCH0_ADDR, config->ubm_switch_address[0] },
+			{ MPIO_PP_UBM_SWITCH0_SELECT, config->ubm_switch_select[0] },
+			{ MPIO_PP_UBM_SWITCH0_TYPE, 0 },
+			{ MPIO_PP_UBM_SWITCH1_ADDR, config->ubm_switch_address[1] },
+			{ MPIO_PP_UBM_SWITCH1_SELECT, config->ubm_switch_select[1] },
+			{ MPIO_PP_UBM_SWITCH1_TYPE, 0 },
+		};
+		_Static_assert(ARRAY_SIZE(connector_params) < PCIE_PORT_PARAMETER_COUNT,
+			       "UBM parameters require a terminator");
+		memcpy(port.PortParams.PhyParam, connector_params, sizeof(connector_params));
+		if (ocp) {
+			const MPIO_PORT_PARAM policy[] = {
+				{ MPIO_PP_I2C_EXPANDER_ADDRESS, config->ocp_expander_address },
+				{ MPIO_PP_I2C_EXPANDER_TYPE, config->ocp_expander_type },
+				{ MPIO_PP_OCP_PRESENT_START, config->ocp_present_start },
+				{ MPIO_PP_OCP_NUM_HOSTS, OCP_CONNECTOR_HOSTS },
+				{ MPIO_PP_OCP_NUM_SOCKETS, OCP_CONNECTOR_SOCKETS },
+				{ MPIO_PP_OCP_BIF_PRIMARY, config->ocp_bif_primary },
+				{ MPIO_PP_OCP_BIF_SECONDARY, config->ocp_bif_secondary },
+				{ MPIO_PP_OCP_FORM_FACTOR, config->ocp_form_factor },
+				{ MPIO_PP_OCP_DEF_VALID, config->ocp_default_valid },
+				{ MPIO_PP_OCP_DEF_PRSNTB_PRIMARY, config->ocp_default_primary },
+				{ MPIO_PP_OCP_DEF_PRSNTB_SECONDARY, config->ocp_default_secondary },
+			};
+			_Static_assert(ARRAY_SIZE(connector_params) + ARRAY_SIZE(policy) <
+				       PCIE_PORT_PARAMETER_COUNT, "OCP parameter terminator required");
+			memcpy(&port.PortParams.PhyParam[ARRAY_SIZE(connector_params)],
+			       policy, sizeof(policy));
+		}
 	}
 	/*
 	 * PortList is a fixed-size array and mpio_ports is driven purely by how
@@ -337,8 +429,11 @@ void opensil_mpio_per_device_config(struct device *dev)
 		return;
 	}
 
-	if (config->type == IFTYPE_PCIE) {
+	if (config->type == IFTYPE_PCIE)
 		port.Port.AlwaysExpose = 1;
+
+	if (config->type == IFTYPE_PCIE || config->type == IFTYPE_UBM_HFC ||
+	    config->type == IFTYPE_OCP3) {
 		/*
 		 * Automatic numbering starts above all explicit slot numbers, including
 		 * those on ports visited later. Boards without explicit numbers retain
@@ -367,6 +462,8 @@ void opensil_mpio_per_device_config(struct device *dev)
 	ports[insert] = port;
 	socket_ports[socket]++;
 	mpio_ports++;
+	if (config->type == IFTYPE_UBM_HFC || config->type == IFTYPE_OCP3)
+		mpio_data->DiscoverUbm = true;
 
 	size_t offset = 0;
 	for (size_t i = 0; i < CONFIG_MAX_SOCKET; i++) {

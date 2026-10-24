@@ -22,15 +22,16 @@
 static const struct {
 	uint8_t physical_rb;
 	uint32_t misc_smn_base;
+	uint8_t nbio_id;
 } domain_order[] = {
-	{ 4, SMN_IOHC_MISC_BASE_13D1 }, /* NBIO2: FCH/SMU */
-	{ 5, SMN_IOHC_MISC_BASE_1D71 }, /* NBIO7 */
-	{ 6, SMN_IOHC_MISC_BASE_13E1 }, /* NBIO3 */
-	{ 7, SMN_IOHC_MISC_BASE_1D61 }, /* NBIO6 */
-	{ 3, SMN_IOHC_MISC_BASE_1D41 }, /* NBIO4 */
-	{ 2, SMN_IOHC_MISC_BASE_13C1 }, /* NBIO1 */
-	{ 1, SMN_IOHC_MISC_BASE_1D51 }, /* NBIO5 */
-	{ 0, SMN_IOHC_MISC_BASE_13B1 },
+	{ 4, SMN_IOHC_MISC_BASE_13D1, 2 }, /* NBIO2: FCH/SMU */
+	{ 5, SMN_IOHC_MISC_BASE_1D71, 7 }, /* NBIO7 */
+	{ 6, SMN_IOHC_MISC_BASE_13E1, 3 }, /* NBIO3 */
+	{ 7, SMN_IOHC_MISC_BASE_1D61, 6 }, /* NBIO6 */
+	{ 3, SMN_IOHC_MISC_BASE_1D41, 4 }, /* NBIO4 */
+	{ 2, SMN_IOHC_MISC_BASE_13C1, 1 }, /* NBIO1 */
+	{ 1, SMN_IOHC_MISC_BASE_1D51, 5 }, /* NBIO5 */
+	{ 0, SMN_IOHC_MISC_BASE_13B1, 0 },
 };
 
 _Static_assert(ARRAY_SIZE(domain_order) == TURIN_ROOT_BRIDGES_PER_SOCKET,
@@ -142,6 +143,7 @@ static enum cb_err discover_socket(unsigned int socket,
 			.die = 0,
 			.index = index,
 			.physical_rb = physical_rb,
+			.nbio_id = domain_order[local].nbio_id,
 			.has_fch = has_fch,
 			.has_smu = has_smu,
 			.is_system_fch = matches_location(fch, socket, index),

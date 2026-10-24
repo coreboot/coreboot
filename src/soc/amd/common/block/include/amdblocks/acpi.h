@@ -72,6 +72,8 @@ unsigned long acpi_add_ivrs_table(unsigned long current, acpi_rsdp_t *rsdp);
  */
 struct device *soc_acpi_ivhd_domain(struct device *iommu_domain, unsigned int index);
 
+bool soc_acpi_madt_domain_valid(const struct device *domain);
+
 unsigned long mainboard_write_madt_irq_overrides(unsigned long current);
 
 #endif /* AMD_BLOCK_ACPI_H */

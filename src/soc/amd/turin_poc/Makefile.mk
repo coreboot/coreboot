@@ -17,6 +17,7 @@ ramstage-y	+= chip.c
 ramstage-y	+= cpu.c
 ramstage-y	+= domain.c
 ramstage-y	+= fabric.c
+ramstage-y	+= ivrs.c
 ramstage-y	+= fch.c
 ramstage-y	+= root_acpi.c
 ramstage-y	+= root_complex.c

@@ -83,3 +83,22 @@ turin-root-acpi-test-srcs += src/device/device_util.c
 turin-root-acpi-test-srcs += tests/stubs/console.c tests/stubs/die.c
 turin-root-acpi-test-cflags += -Isrc/soc/amd/turin_poc/include
 turin-root-acpi-test-cflags += -Isrc/soc/amd/common/block/include
+
+tests-y += turin-ivrs-1p-test turin-ivrs-2p-test
+turin-ivrs-1p-test-srcs += tests/soc/amd/turin_poc/ivrs-test.c
+turin-ivrs-1p-test-srcs += src/soc/amd/turin_poc/ivrs.c src/soc/amd/common/block/acpi/ivrs.c
+turin-ivrs-1p-test-srcs += src/acpi/acpi.c src/soc/amd/common/block/acpi/madt.c
+turin-ivrs-1p-test-mocks += acpi_create_madt_ioapic_from_hw
+turin-ivrs-1p-test-mocks += check_acpi_tables_write_limit
+turin-ivrs-1p-test-cflags += -Isrc/soc/amd/turin_poc/include -Isrc/soc/amd/common/block/include
+turin-ivrs-1p-test-cflags += -include tests/soc/amd/common/include/mock-amd-hardware.h
+turin-ivrs-1p-test-cflags += -Wno-address-of-packed-member
+turin-ivrs-1p-test-config += CONFIG_MAX_SOCKET=1 CONFIG_SOC_AMD_COMMON_BLOCK_EMMC=0
+turin-ivrs-1p-test-config += CONFIG_ARCH_RAMSTAGE_X86_32=0 CONFIG_ARCH_RAMSTAGE_X86_64=1
+$(call copy-test,turin-ivrs-1p-test,turin-ivrs-2p-test)
+turin-ivrs-2p-test-config := CONFIG_MAX_SOCKET=2 CONFIG_SOC_AMD_COMMON_BLOCK_EMMC=0
+turin-ivrs-2p-test-config += CONFIG_ARCH_RAMSTAGE_X86_32=0 CONFIG_ARCH_RAMSTAGE_X86_64=1
+
+turin-ivrs-1p-test-config += CONFIG_SOC_AMD_COMMON_BLOCK_ACPI_IVRS_MULTI_DOMAIN=1
+
+turin-ivrs-2p-test-config += CONFIG_SOC_AMD_COMMON_BLOCK_ACPI_IVRS_MULTI_DOMAIN=1

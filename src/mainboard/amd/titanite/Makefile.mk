@@ -11,3 +11,4 @@ APCB_SOURCES_RECOVERY1 = $(src)/mainboard/$(MAINBOARDDIR)/data_rec1.apcb
 APCB_SOURCES_RECOVERY2 = $(src)/mainboard/$(MAINBOARDDIR)/data_rec2.apcb
 
 ramstage-y += board_id.c backplane.c
+ramstage-y += gpio.c

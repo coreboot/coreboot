@@ -14,6 +14,7 @@ ramstage-y += memmap.c
 ramstage-y += opensil_console.c
 ramstage-y += ramstage.c
 ramstage-y += resources.c
+ramstage-y += fch.c
 
 # These host-side objects include the generated openSIL configuration too.
 # Depending on opensil.a alone does not order their compilation on a clean build.

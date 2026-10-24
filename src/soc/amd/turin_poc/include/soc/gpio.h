@@ -9,6 +9,14 @@
 #ifndef __ACPI__
 #include <soc/iomap.h>
 #include <amdblocks/gpio.h>
+
+/*
+ * Available after the first silicon initialization phase.
+ * Only pull and output bits may change.
+ * An absent socket or invalid openSIL aperture returns CB_ERR without MMIO.
+ */
+enum cb_err turin_gpio_configure(unsigned int socket, unsigned int gpio,
+			       uint8_t mux, uint32_t mask, uint32_t value);
 #endif /* !__ACPI__ */
 
 #include <amdblocks/gpio_defs.h>

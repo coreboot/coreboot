@@ -19,6 +19,7 @@ uintptr_t opensil_get_low_usable_dram_address(void);
 
 void setup_opensil(void);
 void opensil_setup_resources(void);
+enum cb_err opensil_get_fch_acpimmio_base(unsigned int socket, uint64_t *base);
 void opensil_xSIM_timepoint_1(void);
 void opensil_xSIM_timepoint_2(void);
 void opensil_xSIM_timepoint_3(void);

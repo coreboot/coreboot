@@ -102,3 +102,16 @@ turin-ivrs-2p-test-config += CONFIG_ARCH_RAMSTAGE_X86_32=0 CONFIG_ARCH_RAMSTAGE_
 turin-ivrs-1p-test-config += CONFIG_SOC_AMD_COMMON_BLOCK_ACPI_IVRS_MULTI_DOMAIN=1
 
 turin-ivrs-2p-test-config += CONFIG_SOC_AMD_COMMON_BLOCK_ACPI_IVRS_MULTI_DOMAIN=1
+
+ifneq ($(wildcard $(turin_fabric_opensil)/xUSL/FCH/FchMultiFch-api.h),)
+tests-y += turin-socket-gpio-test
+turin-socket-gpio-test-srcs += tests/soc/amd/turin_poc/socket-gpio-test.c
+turin-socket-gpio-test-srcs += src/soc/amd/turin_poc/socket_gpio.c
+turin-socket-gpio-test-srcs += src/vendorcode/amd/opensil/turin_poc/fch.c tests/stubs/console.c
+turin-socket-gpio-test-cflags += -Isrc/soc/amd/turin_poc/include
+turin-socket-gpio-test-cflags += -Isrc/soc/amd/common/block/include
+turin-socket-gpio-test-cflags += -I$(turin_fabric_opensil)/Include
+turin-socket-gpio-test-cflags += -I$(turin_fabric_opensil)/xUSL
+turin-socket-gpio-test-cflags += -include tests/soc/amd/turin_poc/include/mock-gpio-mmio.h
+turin-socket-gpio-test-config += CONFIG_MAX_SOCKET=2
+endif

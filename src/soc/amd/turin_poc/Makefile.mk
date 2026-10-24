@@ -21,6 +21,7 @@ ramstage-y	+= ivrs.c
 ramstage-y	+= fch.c
 ramstage-y	+= root_acpi.c
 ramstage-y	+= root_complex.c
+ramstage-y	+= socket_gpio.c
 ramstage-y	+= mca.c
 
 smm-y		+= root_complex.c

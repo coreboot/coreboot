@@ -149,6 +149,13 @@ F:	src/mainboard/amd/majolica/
 F:	src/mainboard/amd/mandolin/
 F:	src/mainboard/amd/mayan/
 
+AMD PURICO MAINBOARD
+M:	Paul Grimes <paul.grimes@amd.com>
+S:	Maintained
+F:	src/mainboard/amd/purico/
+F:	src/mainboard/amd/common/turin/
+F:	Documentation/mainboard/amd/purico/
+
 AMD server family 19h reference boards
 M:	Felix Held <felix-coreboot@felixheld.de>
 S:	Maintained
@@ -158,6 +165,12 @@ AMD reference boards outside of family 17h and 19h
 S:	Orphan
 F:	src/mainboard/amd/gardenia/
 F:	src/mainboard/amd/pademelon/
+
+AMD TITANITE MAINBOARD
+M:	Paul Grimes <paul.grimes@amd.com>
+S:	Maintained
+F:	src/mainboard/amd/titanite/
+F:	Documentation/mainboard/amd/titanite/
 
 
 

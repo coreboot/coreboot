@@ -74,3 +74,12 @@ $(call copy-test,turin-cpu-1p-test,turin-cpu-2p-test)
 turin-cpu-2p-test-config := $(filter-out CONFIG_MAX_SOCKET=% CONFIG_MAX_CPUS=%, \
 	$(turin-cpu-1p-test-config)) CONFIG_MAX_SOCKET=2 CONFIG_MAX_CPUS=768
 endif
+
+tests-y += turin-root-acpi-test
+turin-root-acpi-test-srcs += tests/soc/amd/turin_poc/root-acpi-test.c
+turin-root-acpi-test-srcs += src/soc/amd/turin_poc/root_acpi.c src/acpi/acpigen.c
+turin-root-acpi-test-srcs += src/acpi/acpigen_pci_root_resource_producer.c
+turin-root-acpi-test-srcs += src/device/device_util.c
+turin-root-acpi-test-srcs += tests/stubs/console.c tests/stubs/die.c
+turin-root-acpi-test-cflags += -Isrc/soc/amd/turin_poc/include
+turin-root-acpi-test-cflags += -Isrc/soc/amd/common/block/include

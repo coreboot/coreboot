@@ -178,8 +178,8 @@ static void nbio_params_config(void)
 	input->RccDev0ExtendedFmtSupported  = true;
 	input->CfgSyshubMgcgClkGating       = 1;
 	input->IoApicIdPreDefineEn          = true;
-	/* Up to 16 IOAPICs for 2 sockets (8 per socket) */
-	input->IoApicIdBase                 = 240;
+	/* Use the same ID base as the generated openSIL configuration. */
+	input->IoApicIdBase                 = CONFIG_OPENSIL_IOAPIC_ID_BASE;
 	input->IommuAvicSupport             = true;
 
 	if (CONFIG(XAPIC_ONLY) || CONFIG(X2APIC_LATE_WORKAROUND))

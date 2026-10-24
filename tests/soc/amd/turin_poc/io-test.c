@@ -40,7 +40,7 @@ const struct domain_iohc_info *get_iohc_info(size_t *count)
 
 void amd_pci_domain_read_resources(struct device *dev) { fail(); }
 void amd_pci_domain_init(struct device *dev) { fail(); }
-void amd_pci_domain_fill_ssdt(const struct device *dev) { fail(); }
+void turin_pci_domain_fill_ssdt(const struct device *dev) { fail(); }
 void turin_pci_domain_scan_bus(struct device *dev) { fail(); }
 
 struct device *pcidev_on_root(uint8_t dev, uint8_t fn)

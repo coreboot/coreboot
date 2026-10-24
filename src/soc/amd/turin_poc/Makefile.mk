@@ -18,6 +18,7 @@ ramstage-y	+= cpu.c
 ramstage-y	+= domain.c
 ramstage-y	+= fabric.c
 ramstage-y	+= fch.c
+ramstage-y	+= root_acpi.c
 ramstage-y	+= root_complex.c
 ramstage-y	+= mca.c
 

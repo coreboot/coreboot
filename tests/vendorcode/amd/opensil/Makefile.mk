@@ -75,3 +75,6 @@ turin-apob-memory-test-cflags += -I$(turin_test_opensil)/xSIM
 turin-apob-memory-test-cflags += -D_MSC_EXTENSIONS=0 -Wno-unknown-pragmas
 turin-apob-memory-test-cflags += -DCONFIG_SOC_F1AM00=1 -DCONFIG_PLAT_NUMBER_SOCKETS=2
 endif
+
+turin-mpio-1p-test-config += CONFIG_OPENSIL_IOAPIC_ID_BASE=240
+turin-mpio-2p-test-config += CONFIG_OPENSIL_IOAPIC_ID_BASE=240

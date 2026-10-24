@@ -3,12 +3,14 @@
 #include <acpi/acpi.h>
 #include <acpi/acpigen.h>
 #include <acpi/acpi_device.h>
+#include <amdblocks/acpi.h>
 #include <amdblocks/ioapic.h>
 #include <amdblocks/smn.h>
 #include <amdblocks/root_complex.h>
 #include <arch/ioapic.h>
 #include <device/device.h>
 #include <device/pci.h>
+#include <soc/fabric.h>
 #include <types.h>
 
 #define IOHC_MPDMA_MMIO_IDX	0x20000300
@@ -171,7 +173,12 @@ static void acpigen_write_mpdma_device(const struct device *dev)
 
 static void gnb_fill_ssdt(const struct device *dev)
 {
-	const char *acpi_scope = acpi_device_path(dev_get_domain(dev));
+	const struct device *domain = dev_get_domain(dev);
+	if (!domain || !domain->enabled || !turin_get_root_bridge(dev_get_domain_id(domain)))
+		return;
+	const char *acpi_scope = acpi_device_path(domain);
+	if (!acpi_scope)
+		return;
 
 	acpigen_write_scope(acpi_scope);
 

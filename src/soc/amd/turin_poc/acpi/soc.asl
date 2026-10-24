@@ -3,6 +3,13 @@
 #include <soc/amd/common/acpi/cxl_root.asl>
 #include "globalnvs.asl"
 
+#define TURIN_ROOT_BRIDGE(acpi_name, uid, status) \
+	CXL_ROOT_BRIDGE(acpi_name, uid) \
+	Scope(acpi_name) { \
+		Name(RBEN, status) \
+		Method(_STA, 0, NotSerialized) { Return(RBEN) } \
+	}
+
 Scope(\_SB) {
 	/* global utility methods expected within the \_SB scope */
 	#include <arch/x86/acpi/globutil.asl>
@@ -15,14 +22,17 @@ Scope(\_SB) {
 
 	#include "mmio.asl"
 
-	CXL_ROOT_BRIDGE(S0B0, 0)
-	CXL_ROOT_BRIDGE(S0B1, 1)
-	CXL_ROOT_BRIDGE(S0B2, 2)
-	CXL_ROOT_BRIDGE(S0B3, 3)
-	CXL_ROOT_BRIDGE(S0B4, 4)
-	CXL_ROOT_BRIDGE(S0B5, 5)
-	CXL_ROOT_BRIDGE(S0B6, 6)
-	CXL_ROOT_BRIDGE(S0B7, 7)
+	/* The primary FCH is on the first root bridge. Keep it visible if its
+	 * SSDT fragment is unavailable; other roots follow fabric discovery.
+	 */
+	TURIN_ROOT_BRIDGE(S0B0, 0, 0x0f)
+	TURIN_ROOT_BRIDGE(S0B1, 1, Zero)
+	TURIN_ROOT_BRIDGE(S0B2, 2, Zero)
+	TURIN_ROOT_BRIDGE(S0B3, 3, Zero)
+	TURIN_ROOT_BRIDGE(S0B4, 4, Zero)
+	TURIN_ROOT_BRIDGE(S0B5, 5, Zero)
+	TURIN_ROOT_BRIDGE(S0B6, 6, Zero)
+	TURIN_ROOT_BRIDGE(S0B7, 7, Zero)
 
 	#include "cxl_root_dev.asl"
 

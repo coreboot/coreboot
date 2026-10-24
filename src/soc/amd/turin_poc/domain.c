@@ -13,6 +13,7 @@
 #include <cpu/cpu.h>
 #include <device/device.h>
 #include <drivers/amd/opensil/opensil.h>
+#include <soc/acpi.h>
 #include <soc/fabric.h>
 #include <soc/iomap.h>
 #include <types.h>
@@ -115,5 +116,5 @@ struct device_operations turin_pci_domain_ops = {
 	.scan_bus	= turin_pci_domain_scan_bus,
 	.init		= amd_pci_domain_init,
 	.acpi_name	= turin_domain_acpi_name,
-	.acpi_fill_ssdt	= amd_pci_domain_fill_ssdt,
+	.acpi_fill_ssdt	= turin_pci_domain_fill_ssdt,
 };

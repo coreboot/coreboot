@@ -1,0 +1,197 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+chip soc/amd/turin_poc
+	register "common_config.fadt_boot_arch" = "ACPI_FADT_LEGACY_DEVICES"
+
+	# Board identity EEPROM behind the I2C5 mux.
+	register "i2c[5].early_init" = "1"
+	register "i2c[5].speed" = "I2C_SPEED_STANDARD"
+
+	register "usb.xhci0_enable" = "1"
+	register "usb.xhci1_enable" = "1"
+
+	register "usb.usb2_oc_pins[0].port0" = "0x0"
+	register "usb.usb2_oc_pins[0].port1" = "0x1"
+	register "usb.usb2_oc_pins[1].port0" = "0x0"
+	register "usb.usb2_oc_pins[1].port1" = "0x1"
+
+	register "usb.usb3_oc_pins[0].port0" = "0x0"
+	register "usb.usb3_oc_pins[0].port1" = "0x1"
+	register "usb.usb3_oc_pins[1].port0" = "0x0"
+	register "usb.usb3_oc_pins[1].port1" = "0x1"
+
+	register "usb.polarity_cfg_low" = "true"
+
+	register "usb.usb3_force_gen1.port0" = "3"
+	register "usb.usb3_force_gen1.port1" = "3"
+
+	# OCP x16 on P2; board revision determines the Gen4 cap.
+	device domain 0 on
+		device ref iommu_0 on end
+		device ref rcec_0 on end
+
+		chip drivers/amd/opensil/mpio
+			register "type" = "IFTYPE_PCIE"
+			register "start_lane" = "48"
+			register "slot_num" = "1"
+			register "end_lane" = "63"
+			register "gpio_group" = "1"
+			register "aspm" = "L1"
+			device ref gpp_bridge_0_0_a on end
+		end
+
+		device ref lpc_bridge on
+
+			chip drivers/ipmi
+				register "wait_for_bmc" = "1"
+				register "bmc_boot_timeout" = "60"
+				device pnp ca2.0 on end	# IPMI KCS
+			end
+
+			chip drivers/pc80/tpm # SPI TPM behind GPIO_76 / SPI_TPM_CS_L
+				device pnp 0.0 on end
+			end
+		end
+	end
+
+	# Riser 3 x16 on P3.
+	device domain 1 on
+		device ref rcec_1 on end
+
+		chip drivers/amd/opensil/mpio
+			register "type" = "IFTYPE_PCIE"
+			register "start_lane" = "16"
+			register "slot_num" = "9"
+			register "end_lane" = "31"
+			register "gpio_group" = "1"
+			register "aspm" = "L1"
+			device ref gpp_bridge_1_0_a on end
+		end
+	end
+
+	device domain 2 on
+		device ref iommu_2 on end
+
+		device ref gpp_bridge_2_a on
+			device ref xhci_0 on end
+		end
+
+		device ref gpp_bridge_2_b on
+			device ref sata_2_0 on end
+			device ref sata_2_1 on end
+		end
+	end
+
+	device domain 3 on
+	end
+
+	device domain 4 on
+	end
+
+	# P4/P5: M.2, LOM and BMC connections.
+	device domain 5 on
+		device ref iommu_5 on end
+
+		chip drivers/amd/opensil/mpio
+			register "type" = "IFTYPE_PCIE"
+			register "start_lane" = "128"
+			register "slot_num" = "2"
+			register "end_lane" = "131"
+			register "gpio_group" = "1"
+			register "speed" = "Gen4"
+			register "aspm" = "L1"
+			device ref gpp_bridge_5_0_b on end
+		end
+
+		chip drivers/amd/opensil/mpio
+			register "type" = "IFTYPE_PCIE"
+			register "start_lane" = "132"
+			register "slot_num" = "3"
+			register "end_lane" = "132"
+			register "gpio_group" = "1"
+			register "speed" = "Gen4"
+			register "aspm" = "L1"
+			device ref gpp_bridge_5_1_b on end
+		end
+
+		chip drivers/amd/opensil/mpio
+			register "type" = "IFTYPE_PCIE"
+			register "start_lane" = "133"
+			register "slot_num" = "4"
+			register "end_lane" = "133"
+			register "gpio_group" = "1"
+			register "speed" = "Gen4"
+			register "aspm" = "L1"
+			device ref gpp_bridge_5_2_b on end
+		end
+
+		chip drivers/amd/opensil/mpio
+			register "type" = "IFTYPE_PCIE"
+			register "start_lane" = "134"
+			register "slot_num" = "5"
+			register "end_lane" = "134"
+			register "gpio_group" = "1"
+			register "speed" = "Gen4"
+			device ref gpp_bridge_5_3_b on end
+		end
+
+		chip drivers/amd/opensil/mpio
+			register "type" = "IFTYPE_PCIE"
+			register "start_lane" = "135"
+			register "end_lane" = "135"
+			register "gpio_group" = "1"
+			register "bmc" = "1"
+			device ref gpp_bridge_5_4_b on end
+		end
+
+		device ref gpp_bridge_3_a on
+			device ref asp on end
+		end
+	end
+
+	device domain 6 on
+		device ref rcec_6 on end
+
+		chip drivers/amd/opensil/mpio
+			register "type" = "IFTYPE_PCIE"
+			register "start_lane" = "32"
+			register "slot_num" = "8"
+			register "end_lane" = "47"
+			register "gpio_group" = "1"
+			register "aspm" = "L1"
+			device ref gpp_bridge_6_0_a on end
+		end
+	end
+
+	device domain 7 on
+		device ref iommu_7 on end
+		device ref rcec_7 on end
+
+		chip drivers/amd/opensil/mpio
+			register "type" = "IFTYPE_PCIE"
+			register "start_lane" = "0"
+			register "slot_num" = "6"
+			register "end_lane" = "7"
+			register "gpio_group" = "1"
+			register "aspm" = "L1"
+			device ref gpp_bridge_7_0_a on end
+		end
+
+		device ref gpp_bridge_7_a on
+			device ref xhci_1 on end
+		end
+
+		device ref gpp_bridge_7_b on
+			device ref sata_7_0 on end
+			device ref sata_7_1 on end
+		end
+	end
+
+	device ref i3c_0 hidden end
+	device ref i3c_1 hidden end
+	device ref i3c_2 hidden end
+	device ref i3c_3 hidden end
+	device ref i2c_4 hidden end
+	device ref i2c_5 hidden end
+	device ref uart_1 on end
+end

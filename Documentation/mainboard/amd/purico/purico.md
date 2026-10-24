@@ -1,0 +1,104 @@
+# AMD Purico
+
+Purico is an AMD SP5 reference board for one AMD EPYC 9005 series
+processor. The port uses openSIL for silicon initialization.
+
+| Component   | Configuration                     |
+| ----------- | --------------------------------- |
+| CPU sockets | 1 SP5                             |
+| Memory      | 12 DDR5 channels; 24 RDIMM slots  |
+| Management  | ASPEED AST2600 BMC and IPMI KCS   |
+| Console     | UART1, 0xfedca000, 115200 baud    |
+| Host flash  | 32 MiB SPI; lower 16 MiB boot map |
+| PCIe        | M.2, network, BMC, risers and OCP |
+
+The devicetree describes PCIe lane assignments and slot numbering.
+Enabled CPUs, memory and PCI root resources come from hardware
+discovery.
+
+## Building
+
+Select AMD / Purico. The default configuration has no payload and does
+not enable optional firmware. It produces a **non-bootable image** with
+an explicit build notice.
+
+To build a bootable image, read the [AMD firmware licence][amd-license],
+enable `USE_BLOBS` and `USE_AMD_BLOBS`, and configure a suitable
+payload. The PSP inputs are in `src/soc/amd/turin_poc/fw.cfg`.
+`PSP_UNLOCK_SECURE_DEBUG` is off by default; enable it only when debug
+unlock is needed during development.
+
+[amd-license]: ../../../soc/amd/amdblobs_license.md
+
+## Binary configuration data
+
+The five AMD PSP Customization Blocks (APCBs) use format version 3. They
+were generated from the DDR5 memory settings and Purico board
+configuration, with support for selecting different board versions. The
+input configuration and generator are not distributed here, so these
+files cannot be regenerated from this repository.
+
+Before generation, the platform override sets
+`APCB_TOKEN_UID_DF_PCI_MMIO_BASE_VALUE` to `0xb0000000`,
+`APCB_TOKEN_UID_DF_PCI_MMIO_HI_BASE_VALUE` to zero, and
+`APCB_TOKEN_UID_FCH_ROM3_BASE_HIGH_VALUE` to zero. The first two make
+the fabric ECAM decode match `ECAM_MMCONF_BASE_ADDRESS`; changing just
+one side prevents PCI configuration-space access. The remaining memory,
+lane and board-selection data comes from the board records. Generated
+headers and additive checksums are retained with each binary.
+
+| File           | APCB output       | Directory instance (hex) |
+| -------------- | ----------------- | ------------------------ |
+| data.apcb      | Updatable         | 00                       |
+| data1.apcb     | Event log         | 01                       |
+| data_rec.apcb  | Default recovery  | 10                       |
+| data_rec1.apcb | Copy of updatable | 18                       |
+| data_rec2.apcb | Copy of event log | 19                       |
+
+`turin/EarlyVga.bin` in `amd_blobs` is an unmodified copy of
+`EarlyVgaProg.bin` from the public [AMD TurinBoard platform][early-vga].
+Its generation source is not included here. The linked revision
+identifies the exact binary.
+
+[early-vga]: https://github.com/openSIL/amd-edk2-platforms/blob/22fd00b811a39116f46e7fd41c9922b3ebaf2f98/Platform/AMD/TurinBoard/Binaries/EarlyVgaProg.bin
+
+## Console and limits
+
+The Linux early console is `earlycon=uart8250,mmio32,0xfedca000`. The
+installed kernel's tty number depends on its configuration and
+enumeration. Configure the payload's console policy if it replaces the
+installed kernel arguments.
+
+The System Resource Affinity Table (SRAT) and System Locality
+Information Table (SLIT) are not generated, so Linux reports one NUMA
+node. SDXI devices are not described. Detailed SMBIOS records for
+individual DIMMs are not generated. Universal Backplane Management (UBM)
+backplanes are not configured. USB3 links are limited to Gen1. Live
+hotplug, CXL, other DIMM configurations and complete RAS coverage
+require further validation.
+
+Use the supported BMC update procedure or an external programmer with a
+known-good backup of the host flash. `coreboot.rom` is a raw 32 MiB host
+image; BMC archive formats depend on the BMC firmware.
+
+## Validation
+
+The firmware was tested with LinuxBoot and RHEL 9.5 on one 64-core Turin
+processor (family 26, model 2), 128 threads and six 32 GiB RDIMMs. All
+128 logical CPUs were online. The full 32 MiB post-programming readback
+and a second device digest matched the selected image.
+
+PCI root resources and usable-memory ranges passed consistency checks.
+CBMEM recorded successful DF_LOCK, SMM_LOCK and BOOT_DONE responses
+with PSP debug unlock disabled and the upstream mailbox writer. Each
+response had mailbox status zero. There were no failed system services;
+the exposed EDAC and PCIe AER counters were zero.
+
+Boot testing used a build with an additional PCI-root `_SEG`
+declaration. It reached Linux, but ACPICA reported duplicate names.
+The redundant declaration has since been removed. That correction
+passed the PCI-root regression test and builds; the corrected image has
+not been boot-tested.
+
+These checks apply to the configuration above. Warm and cold reboot
+tests have not been run with this version.

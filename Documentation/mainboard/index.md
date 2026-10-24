@@ -24,6 +24,7 @@ TravelMate P633 series <acer/travelmate_p633_series.md>
 :maxdepth: 1
 
 pademelon <amd/pademelon/pademelon.md>
+Purico <amd/purico/purico.md>
 ```
 
 ## ASRock

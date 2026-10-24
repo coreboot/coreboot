@@ -1,0 +1,15 @@
+# The part is 32 MiB but only the lower 16 MiB is described. The PSP looks for
+# the EFS in the lower half, and everything coreboot places has to be reachable
+# from there, so the upper 16 MiB is left undeclared rather than given a region
+# nothing uses. A board fitted with a 64 MiB part, or strapped to map the upper
+# half, would need this rewritten rather than extended.
+FLASH 32M {
+	TURIN 16M {
+		COREBOOT(CBFS)
+		FMAP 4K
+		PSP_SEV_NVRAM 32K
+		PSP_RPMC_NVRAM(PRESERVE) 256K
+		SMMSTORE(PRESERVE) 512K
+		RW_MRC_CACHE 0xD0000
+	}
+}

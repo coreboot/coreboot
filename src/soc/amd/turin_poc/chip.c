@@ -7,6 +7,7 @@
 #include <drivers/amd/opensil/opensil.h>
 #include <soc/southbridge.h>
 #include <soc/fabric.h>
+#include <soc/cpu.h>
 
 static void soc_init(void *chip_info)
 {
@@ -17,6 +18,10 @@ static void soc_init(void *chip_info)
 	amd_opensil_silicon_init();
 	if (turin_fabric_init() != CB_SUCCESS)
 		printk(BIOS_EMERG, "Turin: PCI roots unavailable after fabric discovery\n");
+
+	if (turin_cpu_topology_init() != CB_SUCCESS)
+		printk(turin_get_socket_count() > 1 ? BIOS_ERR : BIOS_WARNING,
+		       "Turin: CPU topology unavailable; CPU count limited to the boot socket\n");
 
 	data_fabric_print_mmio_conf();
 

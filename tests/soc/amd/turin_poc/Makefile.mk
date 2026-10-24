@@ -51,3 +51,26 @@ turin-smm-io-test-srcs := $(filter-out src/soc/amd/turin_poc/domain.c \
 	src/soc/amd/common/block/root_complex/root_complex.c \
 	src/soc/amd/common/block/root_complex/non_pci_resources.c,$(turin-smm-io-test-srcs))
 
+# Build CPU tests only when the openSIL submodule provides Include/xPrfCpu.h;
+# skip them otherwise.
+ifneq ($(wildcard $(turin_fabric_opensil)/Include/xPrfCpu.h),)
+tests-y += turin-cpu-1p-test turin-cpu-2p-test
+turin-cpu-1p-test-srcs += tests/soc/amd/turin_poc/cpu-test.c src/soc/amd/turin_poc/cpu.c
+turin-cpu-1p-test-srcs += src/soc/amd/common/block/cpu/cpu.c
+turin-cpu-1p-test-srcs += src/soc/amd/common/block/acpi/cpu_power_state.c
+turin-cpu-1p-test-srcs += src/acpi/acpi_apic.c src/acpi/acpigen.c
+turin-cpu-1p-test-srcs += src/device/device_util.c src/device/device_const.c
+turin-cpu-1p-test-mocks += get_cpu_count_from_cpuid get_threads_per_core
+turin-cpu-1p-test-cflags += -Isrc/soc/amd/turin_poc/include -Isrc/soc/amd/common/block/include -I$(turin_fabric_opensil)/Include
+turin-cpu-1p-test-cflags += -include tests/soc/amd/turin_poc/include/mock-msr.h
+turin-cpu-1p-test-config += CONFIG_SOC_AMD_COMMON_BLOCK_CPU_COUNT_FROM_TOPOLOGY=1
+turin-cpu-1p-test-config += CONFIG_MAX_SOCKET=1 CONFIG_MAX_CPUS=384
+turin-cpu-1p-test-config += CONFIG_ACPI_COMMON_MADT_LAPIC=1 CONFIG_ACPI_COMMON_MADT_IOAPIC=0
+turin-cpu-1p-test-config += CONFIG_X2APIC_ONLY=1 CONFIG_XAPIC_ONLY=0
+turin-cpu-1p-test-config += CONFIG_ACPI_SSDT_PSD_INDEPENDENT=1
+turin-cpu-1p-test-config += CONFIG_SOC_AMD_COMMON_BLOCK_ACPI_CPPC=0
+turin-cpu-1p-test-config += CONFIG_ACPI_CPU_STRING=\"C%03X\"
+$(call copy-test,turin-cpu-1p-test,turin-cpu-2p-test)
+turin-cpu-2p-test-config := $(filter-out CONFIG_MAX_SOCKET=% CONFIG_MAX_CPUS=%, \
+	$(turin-cpu-1p-test-config)) CONFIG_MAX_SOCKET=2 CONFIG_MAX_CPUS=768
+endif

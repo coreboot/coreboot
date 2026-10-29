@@ -326,6 +326,15 @@ void mmu_enable(void)
 {
 	uint32_t sctlr;
 
+	/*
+	 * The page tables were written with the MMU and D-cache off, but
+	 * table walks are cacheable. Invalidate the tables in use by VA so
+	 * that no stale copy of an older table can be used once the MMU is
+	 * on. The set/way flush in mmu_disable() is not guaranteed to reach
+	 * every cache line, see e.g. Cortex-A715 erratum 2312234.
+	 */
+	dcache_invalidate_by_mva(xlat_addr, free_idx * GRANULE_SIZE);
+
 	/* Initialize MAIR indices */
 	raw_write_mair_el2(MAIR_ATTRIBUTES);
 

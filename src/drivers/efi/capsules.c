@@ -847,7 +847,16 @@ static void enable_capsule_smi(void *unused)
 		       (void *)(uintptr_t)supported);
 
 	printk(BIOS_INFO, "%sabled capsule update SMI handler\n",
-	       ret == SMMSTORE_RET_SUCCESS ? "En" : "Dis");
+	       supported && ret == SMMSTORE_RET_SUCCESS ? "En" : "Dis");
 }
 
 BOOT_STATE_INIT_ENTRY(BS_PAYLOAD_BOOT, BS_ON_ENTRY, enable_capsule_smi, NULL);
+
+static void revoke_full_flash_on_resume(void *unused)
+{
+	if (call_smm(APM_CNT_SMMSTORE, SMMSTORE_CMD_USE_FULL_FLASH, NULL) !=
+	    SMMSTORE_RET_SUCCESS)
+		die("Failed to revoke full-flash access on S3 resume\n");
+}
+
+BOOT_STATE_INIT_ENTRY(BS_OS_RESUME, BS_ON_ENTRY, revoke_full_flash_on_resume, NULL);

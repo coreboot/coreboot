@@ -43,6 +43,7 @@ void __weak variant_update_soc_chip_config(struct soc_intel_pantherlake_config *
 static void mainboard_init(void *chip_info)
 {
 	baseboard_devtree_update();
+	variant_devtree_update();
 }
 
 /* Must happen before MPinit */
@@ -65,6 +66,11 @@ BOOT_STATE_INIT_ENTRY(BS_PRE_DEVICE, BS_ON_EXIT, mainboard_early, NULL);
 void __weak baseboard_devtree_update(void)
 {
 	/* Override dev tree settings per baseboard */
+}
+
+void __weak variant_devtree_update(void)
+{
+	/* Override dev tree settings per dedicated variant */
 }
 
 void __weak variant_generate_s0ix_hook(enum s0ix_entry entry)

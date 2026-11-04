@@ -5,8 +5,12 @@ project_name=Memtest86+
 ifeq ($(CONFIG_MEMTEST86PLUS_V6),y)
 project_dir=$(CURDIR)/memtest86plus_v6
 
-ifeq ($(MEMTEST86PLUS_ARCH_64),y)
+ifeq ($(CONFIG_MEMTEST86PLUS_ARCH_64),y)
 build_dir=$(project_dir)/build64
+# Memtest86+'s Makefiles use the host gcc, but LD comes from coreboot's
+# environment (LD_x86_32), which can't link the 64-bit build. Use the
+# host linker to match the host compiler.
+build_args=LD=ld
 else
 build_dir=$(project_dir)/build32
 endif
@@ -57,7 +61,7 @@ checkout: fetch
 
 build: checkout
 	echo "    MAKE       $(project_name) $(NAME-y)"
-	$(MAKE) -C $(build_dir) all
+	$(MAKE) -C $(build_dir) all $(build_args)
 ifeq ($(CONFIG_MEMTEST86PLUS_V6),y)
 	cp $(build_dir)/memtest.bin $(project_dir)/memtest
 endif

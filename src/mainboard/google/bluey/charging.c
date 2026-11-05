@@ -5,6 +5,7 @@
 #include <bootmode.h>
 #include <delay.h>
 #include <ec/google/chromeec/ec.h>
+#include <fmap.h>
 #include <reset.h>
 #include <soc/addressmap.h>
 #include <soc/adsp.h>
@@ -13,6 +14,7 @@
 #include <soc/pmic_gpio.h>
 #include <soc/qcom_spmi.h>
 #include <soc/qcom_tsens.h>
+#include <string.h>
 #include <timer.h>
 #include <types.h>
 
@@ -77,6 +79,20 @@ SPMI_ADDR(x, SCHG_TYPE_C_SUSPEND_LEGACY_CHARGERS)
 #define SDAM15_CHG_LIMIT_ENABLE_ADDR	0x7E73
 #define SDAM15_TARGET_SOC_ADDR		0x7E75
 #define SDAM15_DELTA_SOC_ADDR		0x7E76
+
+/*
+ * SDAM15_MEM_038 to SDAM15_MEM_041 (SPMI addresses 0x7E66 - 0x7E69)
+ * store the negotiated USB-C PD contract from miniPD / ADSP.
+ */
+#define SDAM15_PD_DATA_BASE_ADDR	0x7E66
+#define SDAM15_PD_DATA_SIZE		4
+#define PD_SYNC_FMAP_REGION		"RW_PD_SYNC"
+#define PD_SYNC_DATA_MAGIC		0x50445359 /* "PDSY" */
+
+struct pd_sync_sdam_data {
+	uint32_t magic;
+	uint8_t sdam_regs[SDAM15_PD_DATA_SIZE];
+} __packed;
 
 /* Minimum safe SoC (%) for off-mode/low-battery charge limiting; must be well above the
  * EC critical battery threshold (~5%) so the device can always boot to OS.
@@ -557,6 +573,108 @@ static void configure_charge_limit_sdam(void)
 	spmi_write8(SDAM15_TARGET_SOC_ADDR, upper);
 	spmi_write8(SDAM15_DELTA_SOC_ADDR, upper - lower);
 	spmi_write8(SDAM15_CHG_LIMIT_ENABLE_ADDR, CHG_LIMIT_ENABLE);
+}
+
+/*
+ * Check if valid (non-zero) PD contract data is present in SDAM (0x7E66 - 0x7E69).
+ */
+bool is_pd_sync_sdam_data_valid(void)
+{
+	bool has_nonzero = false;
+
+	for (size_t i = 0; i < SDAM15_PD_DATA_SIZE; i++) {
+		int val = spmi_read8_safe(SDAM15_PD_DATA_BASE_ADDR + i);
+		if (val < 0) {
+			printk(BIOS_ERR, "Failed to read SDAM register 0x%x\n",
+			       (unsigned int)(SDAM15_PD_DATA_BASE_ADDR + i));
+			return false;
+		}
+		if (val != 0)
+			has_nonzero = true;
+	}
+
+	return has_nonzero;
+}
+
+/*
+ * Restore negotiated PD contract data from the RW_PD_SYNC FMAP region
+ * in SPI flash into SDAM (0x7E66 - 0x7E69).
+ */
+void restore_pd_sync_sdam_data(void)
+{
+	struct pd_sync_sdam_data saved_data;
+	bool has_nonzero = false;
+
+	if (fmap_read_area(PD_SYNC_FMAP_REGION, &saved_data, sizeof(saved_data)) !=
+	    sizeof(saved_data)) {
+		printk(BIOS_WARNING, "Failed to read PD sync SDAM data from %s\n",
+		       PD_SYNC_FMAP_REGION);
+		return;
+	}
+
+	if (saved_data.magic != PD_SYNC_DATA_MAGIC) {
+		printk(BIOS_DEBUG, "No valid PD sync SDAM data in %s (magic=0x%08x)\n",
+		       PD_SYNC_FMAP_REGION, saved_data.magic);
+		return;
+	}
+
+	for (size_t i = 0; i < SDAM15_PD_DATA_SIZE; i++) {
+		if (saved_data.sdam_regs[i] != 0)
+			has_nonzero = true;
+	}
+
+	if (!has_nonzero) {
+		printk(BIOS_DEBUG, "Saved PD sync SDAM data in %s is zero; skipping restore\n",
+		       PD_SYNC_FMAP_REGION);
+		return;
+	}
+
+	for (size_t i = 0; i < SDAM15_PD_DATA_SIZE; i++)
+		spmi_write8(SDAM15_PD_DATA_BASE_ADDR + i, saved_data.sdam_regs[i]);
+
+	printk(BIOS_INFO, "Restored PD sync SDAM data (%02x %02x %02x %02x) from %s\n",
+	       saved_data.sdam_regs[0], saved_data.sdam_regs[1],
+	       saved_data.sdam_regs[2], saved_data.sdam_regs[3],
+	       PD_SYNC_FMAP_REGION);
+}
+
+/*
+ * Save negotiated PD contract data from SDAM (0x7E66 - 0x7E69) to the
+ * RW_PD_SYNC FMAP region in SPI flash.
+ */
+void save_pd_sync_sdam_data(void)
+{
+	struct pd_sync_sdam_data new_data = {
+		.magic = PD_SYNC_DATA_MAGIC,
+	};
+	struct pd_sync_sdam_data cur_data;
+
+	for (size_t i = 0; i < SDAM15_PD_DATA_SIZE; i++) {
+		int val = spmi_read8_safe(SDAM15_PD_DATA_BASE_ADDR + i);
+		if (val < 0) {
+			printk(BIOS_ERR, "Failed to read SDAM register 0x%x\n",
+			       (unsigned int)(SDAM15_PD_DATA_BASE_ADDR + i));
+			return;
+		}
+		new_data.sdam_regs[i] = (uint8_t)val;
+	}
+
+	if (fmap_read_area(PD_SYNC_FMAP_REGION, &cur_data, sizeof(cur_data)) == sizeof(cur_data) &&
+	    !memcmp(&cur_data, &new_data, sizeof(new_data))) {
+		printk(BIOS_DEBUG, "PD sync SDAM data unchanged in %s\n", PD_SYNC_FMAP_REGION);
+		return;
+	}
+
+	if (fmap_overwrite_area(PD_SYNC_FMAP_REGION, &new_data, sizeof(new_data)) !=
+	    sizeof(new_data)) {
+		printk(BIOS_ERR, "Failed to save PD sync SDAM data to %s\n", PD_SYNC_FMAP_REGION);
+		return;
+	}
+
+	printk(BIOS_INFO, "Saved PD sync SDAM data (%02x %02x %02x %02x) to %s\n",
+	       new_data.sdam_regs[0], new_data.sdam_regs[1],
+	       new_data.sdam_regs[2], new_data.sdam_regs[3],
+	       PD_SYNC_FMAP_REGION);
 }
 
 /*

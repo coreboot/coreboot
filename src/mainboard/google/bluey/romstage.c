@@ -497,6 +497,13 @@ void platform_romstage_main(void)
 	/* Underlying PMIC registers are accessible only at this point */
 	boot_mode = init_boot_mode();
 
+	if (boot_mode != LB_BOOT_MODE_NORMAL) {
+		if (!is_pd_sync_sdam_data_valid())
+			restore_pd_sync_sdam_data();
+		else
+			save_pd_sync_sdam_data();
+	}
+
 	/* Recovery from battery shipping mode */
 	if (battery_needs_recovery || battery_is_cutoff || below_trickle_battery_voltage)
 		handle_battery_shipping_recovery(battery_needs_recovery, below_trickle_battery_voltage);

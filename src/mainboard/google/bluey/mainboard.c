@@ -162,12 +162,7 @@ static void handle_low_power_charging_boot(enum boot_mode_t boot_mode)
 	if (!pll_init_and_set(apss_ncc0, L_VAL_710P4MHz))
 		printk(BIOS_DEBUG, "CPU Frequency set to 710MHz\n");
 
-	/*
-	 * Only allow a port hard reset during an EC heartbeat-based wake, as
-	 * the PD has stopped advertising capabilities. We must explicitly
-	 * discover the partner's PD capabilities before enabling charging.
-	 */
-	if (boot_mode != LB_BOOT_MODE_RTC_WAKE)
+	if (is_pd_sync_sdam_data_valid())
 		configure_avoid_pd_reset();
 
 	display_stop();

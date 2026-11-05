@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
 
 #include <console/console.h>
+#include <fsp/fsp_validation.h>
 #include <fsp/util.h>
 #include <lib.h>
 
@@ -78,6 +79,8 @@ static const uint8_t tseg_guid[16] = {
 	0xb3, 0x19, 0x49, 0x01, 0x99, 0xa4, 0x7d, 0x55
 };
 
+static const uint8_t fsp_validation_info_guid[16] = FSP_VALIDATION_INFO_GUID;
+
 struct guid_name_map {
 	const void *guid;
 	const char *name;
@@ -96,6 +99,7 @@ static const struct guid_name_map  guid_names[] = {
 	{ fsp_smm_bootloader_fv_context_guid, "SMM BOOTLOADER FV CONTEXT" },
 	{ smbios_memory_info_guid,	"FSP_SMBIOS_MEMORY_INFO_GUID" },
 	{ tseg_guid,			"TSEG" },
+	{ fsp_validation_info_guid,	"FSP_VALIDATION_INFO" },
 };
 
 static const char *resource_name(uint32_t type)

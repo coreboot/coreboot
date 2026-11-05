@@ -11,6 +11,7 @@
 #include <console/console.h>
 #include <elog.h>
 #include <fsp/api.h>
+#include <fsp/fsp_validation.h>
 #include <fsp/util.h>
 #include <memrange.h>
 #include <mode_switch.h>
@@ -429,6 +430,9 @@ static void do_fsp_memory_init(const struct fspm_context *context, bool s3wake)
 	if (!arch_upd->NvsBufferPtr)
 		handle_low_battery_during_firmware_update(&poweroff_after_fsp_execution,
 				 &fspm_upd);
+
+	if (CONFIG(FSP_VALIDATION))
+		fsp_fill_fspm_validation_params(&fspm_upd);
 
 	/* Give SoC and mainboard a chance to update the UPD */
 	platform_fsp_memory_init_params_cb(&fspm_upd, version);

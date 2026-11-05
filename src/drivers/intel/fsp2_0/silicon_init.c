@@ -10,6 +10,7 @@
 #include <stdlib.h>
 #include <console/console.h>
 #include <fsp/api.h>
+#include <fsp/fsp_validation.h>
 #include <fsp/util.h>
 #include <mrc_cache.h>
 #include <program_loading.h>
@@ -122,6 +123,10 @@ static void do_silicon_init(struct fsp_header *hdr)
 	/* Fill common settings on behalf of chipset. */
 	if (CONFIG(FSPS_HAS_ARCH_UPD))
 		fsp_fill_common_arch_params(upd);
+
+	if (CONFIG(FSP_VALIDATION))
+		fsp_fill_fsps_validation_params(upd);
+
 	/* Give SoC/mainboard a chance to populate entries */
 	platform_fsp_silicon_init_params_cb(upd);
 
@@ -313,6 +318,9 @@ void fsp_silicon_init(void)
 
 	if (CONFIG(DISPLAY_FSP_TIMESTAMPS))
 		fsp_display_timestamp();
+
+	if (CONFIG(FSP_VALIDATION))
+		fspv_display_info();
 }
 
 __weak void soc_load_logo_by_fsp(FSPS_UPD *supd) { }

@@ -41,6 +41,7 @@ tests-y += cbfs-lookup-no-mcache-test
 tests-y += cbfs-lookup-has-mcache-test
 tests-y += lzma-test
 tests-y += ux_locales-test
+tests-y += fit-test
 
 lib-test-srcs += tests/lib/lib-test.c
 
@@ -280,3 +281,13 @@ ux_locales-test-mocks += _cbfs_alloc \
 			vb2api_get_locale_id \
 			vboot_get_context
 ux_locales-test-config += CONFIG_VBOOT=1
+
+fit-test-srcs += tests/lib/fit-test.c
+fit-test-srcs += src/commonlib/bsd/string.c
+fit-test-srcs += src/commonlib/device_tree.c
+fit-test-srcs += src/commonlib/list.c
+fit-test-srcs += src/lib/identity.c
+fit-test-srcs += src/lib/memrange.c
+fit-test-srcs += tests/stubs/console.c
+fit-test-config += CONFIG_MAINBOARD_VENDOR=\"Google\" \
+		   CONFIG_MAINBOARD_PART_NUMBER=\"Test_Board\"

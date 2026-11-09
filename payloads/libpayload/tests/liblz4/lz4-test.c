@@ -157,13 +157,116 @@ static void test_legacy_lz4_partial_decompression(void **state)
 	assert_uint_in_range(dst_size, TEST_LARGE_RAW_DATA_SIZE / 4, TEST_LARGE_RAW_DATA_SIZE);
 }
 
+static void test_lz4_frame_error_and_raw_block_bounds(void **state)
+{
+	const u8 valid_frame[TEST_LZ4_DATA_SIZE] = { TEST_LZ4_DATA };
+	const u8 expected_raw[TEST_RAW_DATA_SIZE] = { TEST_RAW_DATA };
+	u8 dst[MAX(64, TEST_RAW_DATA_SIZE)];
+	u8 frame[MAX(64, TEST_LZ4_DATA_SIZE)];
+
+	/* ulz4f wrapper decompresses valid frame. */
+	memset(dst, 0, sizeof(dst));
+	assert_int_equal(ulz4f(valid_frame, dst), TEST_RAW_DATA_SIZE);
+	assert_memory_equal(dst, expected_raw, TEST_RAW_DATA_SIZE);
+
+	/* Input shorter than minimum frame envelope (< 15 bytes). */
+	assert_int_equal(ulz4fn(valid_frame, 14, dst, sizeof(dst)), 0);
+
+	/* Bad magic number. */
+	memcpy(frame, valid_frame, sizeof(valid_frame));
+	frame[0] ^= 0xff;
+	assert_int_equal(ulz4fn(frame, sizeof(valid_frame), dst, sizeof(dst)), 0);
+
+	/* Unsupported frame version (version != 1). */
+	memcpy(frame, valid_frame, sizeof(valid_frame));
+	frame[4] = (frame[4] & 0x3f) | (2U << 6);
+	assert_int_equal(ulz4fn(frame, sizeof(valid_frame), dst, sizeof(dst)), 0);
+
+	/* Non-zero reserved bits in flags and block_descriptor. */
+	memcpy(frame, valid_frame, sizeof(valid_frame));
+	frame[4] |= 0x01;
+	assert_int_equal(ulz4fn(frame, sizeof(valid_frame), dst, sizeof(dst)), 0);
+
+	memcpy(frame, valid_frame, sizeof(valid_frame));
+	frame[5] |= 0x01;
+	assert_int_equal(ulz4fn(frame, sizeof(valid_frame), dst, sizeof(dst)), 0);
+
+	/* Dependent blocks (independent_blocks == 0) must be rejected. */
+	memcpy(frame, valid_frame, sizeof(valid_frame));
+	frame[4] &= ~(1U << 5);
+	assert_int_equal(ulz4fn(frame, sizeof(valid_frame), dst, sizeof(dst)), 0);
+
+	/*
+	 * Construct a valid frame with content_size + block_checksum enabled
+	 * and an uncompressed block (not_compressed = 1, size = 5).
+	 */
+	memset(frame, 0, sizeof(frame));
+	/* LZ4F_MAGICNUMBER = 0x184D2204 LE */
+	frame[0] = 0x04;
+	frame[1] = 0x22;
+	frame[2] = 0x4d;
+	frame[3] = 0x18;
+	/* version=1 (0x40), independent_blocks=1 (0x20), block_csum=1 (0x10), csize=1 (0x08) */
+	frame[4] = 0x78;
+	frame[5] = 0x40;
+	/* 8-byte content_size (5) at [6..13], header checksum at [14] */
+	frame[6] = 5;
+	/* Uncompressed block header at [15..18]: size=5 | (1U << 31) */
+	frame[15] = 0x05;
+	frame[18] = 0x80;
+	memcpy(&frame[19], "hello", 5);
+	/* 4-byte block checksum at [24..27], 4-byte endmark (0) at [28..31] */
+	memset(dst, 0xaa, sizeof(dst));
+	assert_int_equal(ulz4fn(frame, 32, dst, sizeof(dst)), 5);
+	assert_memory_equal(dst, "hello", 5);
+
+	/* Output buffer smaller than uncompressed block must return 0 without overrun. */
+	memset(dst, 0xaa, sizeof(dst));
+	assert_int_equal(ulz4fn(frame, 32, dst, 3), 0);
+	assert_int_equal(dst[3], 0xaa);
+
+	/* Truncated block payload and truncated block header must return 0. */
+	assert_int_equal(ulz4fn(frame, 21, dst, sizeof(dst)), 0);
+	assert_int_equal(ulz4fn(frame, 17, dst, sizeof(dst)), 0);
+
+	/* Corrupt compressed payload (match offset past start of buffer) must fail. */
+	memcpy(frame, valid_frame, sizeof(valid_frame));
+	frame[14] = 0xff;
+	frame[15] = 0xff;
+	assert_int_equal(ulz4fn(frame, sizeof(valid_frame), dst, sizeof(dst)), 0);
+}
+
+static void test_legacy_lz4_bounds_and_errors(void **state)
+{
+	const u8 valid_legacy[TEST_LEGACY_LZ4_DATA_SIZE] = { TEST_LEGACY_LZ4_DATA };
+	u8 frame[TEST_LEGACY_LZ4_DATA_SIZE];
+	u8 dst[MAX(64, TEST_RAW_DATA_SIZE)];
+
+	/* Bad legacy magic. */
+	memcpy(frame, valid_legacy, sizeof(frame));
+	frame[0] ^= 0xff;
+	assert_int_equal(ulz4ln(frame, sizeof(frame), dst, sizeof(dst)), 0);
+
+	/* Truncated block header (srcn < 8) and truncated block payload. */
+	assert_int_equal(ulz4ln(valid_legacy, 6, dst, sizeof(dst)), 0);
+	assert_int_equal(ulz4ln(valid_legacy, 12, dst, sizeof(dst)), 0);
+
+	/* Corrupt compressed legacy block (match offset past start of buffer). */
+	memcpy(frame, valid_legacy, sizeof(frame));
+	frame[10] = 0xff;
+	frame[11] = 0xff;
+	assert_int_equal(ulz4ln(frame, sizeof(frame), dst, sizeof(dst)), 0);
+}
+
 int main(void)
 {
 	const struct CMUnitTest tests[] = {
 		cmocka_unit_test(test_lz4),
 		cmocka_unit_test(test_lz4_partial_decompression),
+		cmocka_unit_test(test_lz4_frame_error_and_raw_block_bounds),
 		cmocka_unit_test(test_legacy_lz4),
 		cmocka_unit_test(test_legacy_lz4_partial_decompression),
+		cmocka_unit_test(test_legacy_lz4_bounds_and_errors),
 	};
 
 	return lp_run_group_tests(tests, NULL, NULL);

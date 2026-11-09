@@ -29,11 +29,17 @@ unsigned long ulzman(const unsigned char *src, unsigned long srcn, unsigned char
 	return dstn;
 }
 
+static bool force_single_ulz4fn_short_return;
+
 size_t ulz4fn(const void *src, size_t srcn, void *dst, size_t dstn)
 {
 	assert_non_null(dstn);
 	check_expected_uint(srcn);
 	check_expected_uint(dstn);
+	if (force_single_ulz4fn_short_return) {
+		force_single_ulz4fn_short_return = false;
+		return dstn / 2;
+	}
 	memcpy(dst, src, dstn);
 	return dstn;
 }
@@ -535,6 +541,25 @@ static void test_cbfs_load(void **state)
 	will_return(cbfs_find_attr, NULL);
 	size_out = cbfs_load(TEST_DATA_1_FILENAME, load_buf, TEST_DATA_1_SIZE / 2);
 	assert_int_equal(0, size_out);
+
+	/* Non-NULL buffer with NULL size_inout must fail safely. */
+	expect_cbfs_lookup(TEST_DATA_1_FILENAME, CB_SUCCESS,
+			   (const union cbfs_mdata *)&cbfs_buf[foffset],
+			   foffset + be32toh(test_file_1.header.offset));
+	will_return(cbfs_find_attr, NULL);
+	assert_null(_cbfs_load(TEST_DATA_1_FILENAME, load_buf, NULL, false));
+
+	/* Decompression returning fewer bytes than expected must fail and free. */
+	size_out = 0;
+	foffset = get_created_cbfs_file_start_offset(cbfs_files, 3);
+	expect_cbfs_lookup(TEST_DATA_INT_3_FILENAME, CB_SUCCESS,
+			   (const union cbfs_mdata *)&cbfs_buf[foffset],
+			   foffset + be32toh(test_file_int_3.header.offset));
+	will_return(cbfs_find_attr, &test_file_int_3.attrs_and_data);
+	expect_uint_value(ulz4fn, srcn, TEST_DATA_INT_3_SIZE);
+	expect_uint_value(ulz4fn, dstn, TEST_DATA_INT_3_SIZE);
+	force_single_ulz4fn_short_return = true;
+	assert_null(cbfs_map(TEST_DATA_INT_3_FILENAME, &size_out));
 }
 
 static void test_cbfs_map_with_mcache(void **state)
@@ -683,6 +708,21 @@ static void test_cbfs_unverified_area_map(void **state)
 	expect_cbfs_lookup("invalid_file", CB_CBFS_NOT_FOUND, 0, 0);
 	mapping = cbfs_unverified_area_map("TEST_AREA", "invalid_file", &size_out);
 	assert_null(mapping);
+
+	/* cbfs_unverified_area_load into caller buffer and missing FMAP area. */
+	uint8_t area_buf[1 * KiB];
+	foffset = get_created_cbfs_file_start_offset(cbfs_files, 0);
+	expect_cbfs_lookup(TEST_DATA_INT_1_FILENAME, CB_SUCCESS,
+			   (const union cbfs_mdata *)&cbfs_buf[foffset],
+			   foffset + be32toh(test_file_int_1.header.offset));
+	will_return(cbfs_find_attr, NULL);
+	size_out = cbfs_unverified_area_load("TEST_AREA", TEST_DATA_INT_1_FILENAME,
+					     area_buf, sizeof(area_buf));
+	assert_int_equal(TEST_DATA_INT_1_SIZE, size_out);
+	assert_memory_equal(test_data_int_1, area_buf, TEST_DATA_INT_1_SIZE);
+
+	set_fmap_locate_area_results(0, 0, CB_ERR);
+	assert_null(cbfs_unverified_area_map("MISSING_AREA", TEST_DATA_1_FILENAME, &size_out));
 }
 
 #define TEST_CBFS_NAME_ALIGN_RO_RW(fn, test_name, enable_unaligned, enable_init_ro,            \

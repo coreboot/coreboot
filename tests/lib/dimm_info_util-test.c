@@ -110,10 +110,10 @@ static void test_smbios_form_factor_to_spd_mod_type_ddrx_parametrized(
 {
 	print_message("%s(%d)\n", __func__, memory_type);
 
-	assert_in_set(smbios_form_factor_to_spd_mod_type(memory_type, MEMORY_FORMFACTOR_DIMM),
+	assert_uint_in_set(smbios_form_factor_to_spd_mod_type(memory_type, MEMORY_FORMFACTOR_DIMM),
 		      udimm_allowed, MAX_ALLOWED_MODULE_TYPE);
 
-	assert_in_set(smbios_form_factor_to_spd_mod_type(memory_type, MEMORY_FORMFACTOR_RIMM),
+	assert_uint_in_set(smbios_form_factor_to_spd_mod_type(memory_type, MEMORY_FORMFACTOR_RIMM),
 		      rdimm_allowed, MAX_ALLOWED_MODULE_TYPE);
 
 	assert_int_equal(expected_module_type, smbios_form_factor_to_spd_mod_type(

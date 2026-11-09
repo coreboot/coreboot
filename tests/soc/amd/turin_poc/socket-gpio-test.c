@@ -18,15 +18,15 @@ void *SilFindStructure(SIL_DATA_BLOCK_ID id, uint16_t instance)
 uint8_t gpio_test_read8(uintptr_t addr)
 {
 	accesses++;
-	check_expected(addr);
+	check_expected_uint(addr);
 	return mock_type(uint8_t);
 }
 
 void gpio_test_write8(uintptr_t addr, uint8_t value)
 {
 	accesses++;
-	check_expected(addr);
-	check_expected(value);
+	check_expected_uint(addr);
+	check_expected_uint(value);
 }
 
 static int setup(void **state)
@@ -44,13 +44,13 @@ static int setup(void **state)
 static void expect_pin(uintptr_t control, uintptr_t mux, uint8_t before,
 		       uint8_t after, uint8_t function)
 {
-	expect_value(gpio_test_read8, addr, control);
+	expect_uint_value(gpio_test_read8, addr, control);
 	will_return(gpio_test_read8, before);
-	expect_value(gpio_test_write8, addr, control);
-	expect_value(gpio_test_write8, value, after);
-	expect_value(gpio_test_write8, addr, mux);
-	expect_value(gpio_test_write8, value, function);
-	expect_value(gpio_test_read8, addr, mux);
+	expect_uint_value(gpio_test_write8, addr, control);
+	expect_uint_value(gpio_test_write8, value, after);
+	expect_uint_value(gpio_test_write8, addr, mux);
+	expect_uint_value(gpio_test_write8, value, function);
+	expect_uint_value(gpio_test_read8, addr, mux);
 	will_return(gpio_test_read8, function);
 }
 

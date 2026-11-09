@@ -28,7 +28,7 @@ vb2_error_t vb2_hash_verify(bool allow_hwcrypto, const void *buf, uint32_t size,
 {
 	assert_true(allow_hwcrypto);
 	check_expected_ptr(buf);
-	check_expected(size);
+	check_expected_uint(size);
 
 	assert_int_equal(hash->algo, VB2_HASH_SHA256);
 
@@ -79,7 +79,7 @@ enum cb_err cbfs_lookup(cbfs_dev_t dev, const char *name, union cbfs_mdata *mdat
 			size_t *data_offset_out, struct vb2_hash *metadata_hash)
 {
 	assert_non_null(dev);
-	check_expected(name);
+	check_expected_ptr(name);
 
 	enum cb_err ret = mock_type(enum cb_err);
 	if (ret != CB_SUCCESS)
@@ -213,7 +213,7 @@ static void test_cbfs_map_valid_hash_impl(void **state, bool lz4_compressed)
 		will_return(cbfs_file_hash, &hash);
 		expect_memory(vb2_hash_verify, buf,
 			      &file_valid_hash.attrs_and_data[HASH_ATTR_SIZE], HASH_ATTR_SIZE);
-		expect_value(vb2_hash_verify, size, TEST_DATA_1_SIZE);
+		expect_uint_value(vb2_hash_verify, size, TEST_DATA_1_SIZE);
 		mapping = cbfs_map(TEST_DATA_1_FILENAME, &size);
 		assert_non_null(mapping);
 		assert_int_equal(TEST_DATA_1_SIZE, size);
@@ -258,7 +258,7 @@ static void test_cbfs_map_invalid_hash(void **state)
 		will_return(cbfs_file_hash, &hash);
 		expect_memory(vb2_hash_verify, buf,
 			      &file_broken_hash.attrs_and_data[HASH_ATTR_SIZE], HASH_ATTR_SIZE);
-		expect_value(vb2_hash_verify, size, TEST_DATA_1_SIZE);
+		expect_uint_value(vb2_hash_verify, size, TEST_DATA_1_SIZE);
 		mapping = cbfs_map(TEST_DATA_1_FILENAME, NULL);
 		assert_null(mapping);
 	} else {

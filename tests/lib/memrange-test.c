@@ -180,7 +180,7 @@ static void test_memrange_basic(void **state)
 
 	memranges_each_entry(ptr, &test_memrange)
 	{
-		assert_in_range(range_entry_tag(ptr), CACHEABLE_TAG, RESERVED_TAG);
+		assert_uint_in_range(range_entry_tag(ptr), CACHEABLE_TAG, RESERVED_TAG);
 		assert_int_equal(range_entry_base(ptr), get_aligned_base(res_mock, ptr));
 
 		assert_int_equal(range_entry_end(ptr), get_aligned_end(res_mock, ptr));
@@ -249,7 +249,7 @@ static void test_memrange_clone_insert(void **state)
 	/* Verify that new one is really a clone */
 	memranges_each_entry(ptr, &clone_memrange)
 	{
-		assert_in_range(range_entry_tag(ptr), CACHEABLE_TAG, END_OF_RESOURCES - 1);
+		assert_uint_in_range(range_entry_tag(ptr), CACHEABLE_TAG, END_OF_RESOURCES - 1);
 		assert_int_equal(range_entry_base(ptr), get_aligned_base(res_mock, ptr));
 
 		assert_int_equal(range_entry_end(ptr), get_aligned_end(res_mock, ptr));
@@ -503,13 +503,13 @@ static void test_memrange_steal(void **state)
 				 res_mock[RESERVED_TAG].base + res_mock[RESERVED_TAG].size,
 				 stolen_range_size, 12, CACHEABLE_TAG, &stolen, true);
 	assert_true(status);
-	assert_in_range(stolen, res_mock[CACHEABLE_TAG].base,
+	assert_uint_in_range(stolen, res_mock[CACHEABLE_TAG].base,
 			res_mock[CACHEABLE_TAG].base + res_mock[CACHEABLE_TAG].size);
 	status = memranges_steal(&test_memrange,
 				 res_mock[RESERVED_TAG].base + res_mock[RESERVED_TAG].size,
 				 stolen_range_size, 12, READONLY_TAG, &stolen, false);
 	assert_true(status);
-	assert_in_range(stolen, res_mock[READONLY_TAG].base,
+	assert_uint_in_range(stolen, res_mock[READONLY_TAG].base,
 			res_mock[READONLY_TAG].base + res_mock[READONLY_TAG].size);
 
 	memranges_each_entry(ptr, &test_memrange)
@@ -660,7 +660,7 @@ static void test_memrange_add_resources_filter(void **state)
 	struct memranges test_memrange;
 	struct range_entry *ptr;
 	size_t count = 0;
-	size_t accepted_tags[] = {CACHEABLE_TAG, RESERVED_TAG};
+	uintmax_t accepted_tags[] = {CACHEABLE_TAG, RESERVED_TAG};
 
 	/* Check if filter accepts range correctly */
 	memranges_init(&test_memrange, reserved, reserved, RESERVED_TAG);
@@ -670,7 +670,7 @@ static void test_memrange_add_resources_filter(void **state)
 	/* Check if filter accepted desired range. */
 	memranges_each_entry(ptr, &test_memrange)
 	{
-		assert_in_set(range_entry_tag(ptr), accepted_tags, ARRAY_SIZE(accepted_tags));
+		assert_uint_in_set(range_entry_tag(ptr), accepted_tags, ARRAY_SIZE(accepted_tags));
 		assert_true(IS_ALIGNED(range_entry_base(ptr), MEMRANGE_ALIGN));
 		assert_true(IS_ALIGNED(range_entry_end(ptr), MEMRANGE_ALIGN));
 		count++;

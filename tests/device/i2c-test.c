@@ -45,11 +45,11 @@ int platform_i2c_transfer(unsigned int bus, struct i2c_msg *segments, int count)
 	struct i2c_msg *tmp = segments;
 	i2c_ex_devs_t *i2c_dev = NULL;
 
-	check_expected(count);
+	check_expected_int(count);
 
 	for (i = 0; i < count; i++, segments++) {
 		check_expected_ptr(segments->buf);
-		check_expected(segments->flags);
+		check_expected_uint(segments->flags);
 	}
 
 	reg = tmp->buf[0];
@@ -80,15 +80,16 @@ int platform_i2c_transfer(unsigned int bus, struct i2c_msg *segments, int count)
 
 static void mock_expect_params_platform_i2c_transfer(void)
 {
-	unsigned long expected_flags[] = {0, I2C_M_RD, I2C_M_TEN, I2C_M_RECV_LEN,
-					      I2C_M_NOSTART};
+	uintmax_t expected_flags[] = {0, I2C_M_RD, I2C_M_TEN, I2C_M_RECV_LEN,
+				      I2C_M_NOSTART};
 
 	/* Flags should always be only within supported range */
-	expect_in_set_count(platform_i2c_transfer, segments->flags, expected_flags, -1);
+	expect_uint_in_set_count(platform_i2c_transfer, segments->flags, expected_flags, -1);
 
-	expect_not_value_count(platform_i2c_transfer, segments->buf, NULL, -1);
+	expect_uint_not_value_count(platform_i2c_transfer, segments->buf,
+				    cast_ptr_to_uintmax_type(NULL), -1);
 
-	expect_in_range_count(platform_i2c_transfer, count, 1, INT_MAX, -1);
+	expect_int_in_range_count(platform_i2c_transfer, count, 1, INT_MAX, -1);
 }
 
 #define MASK 0x3

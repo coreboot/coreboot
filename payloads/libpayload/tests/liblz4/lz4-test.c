@@ -125,7 +125,7 @@ static void test_lz4_partial_decompression(void **state)
 		if (test_dst_data[dst_size] != test_uncompressed_data[dst_size])
 			break;
 	}
-	assert_in_range(dst_size, TEST_LARGE_RAW_DATA_SIZE / 4, TEST_LARGE_RAW_DATA_SIZE);
+	assert_uint_in_range(dst_size, TEST_LARGE_RAW_DATA_SIZE / 4, TEST_LARGE_RAW_DATA_SIZE);
 }
 
 static void test_legacy_lz4(void **state)
@@ -154,7 +154,7 @@ static void test_legacy_lz4_partial_decompression(void **state)
 		if (test_dst_data[dst_size] != test_uncompressed_data[dst_size])
 			break;
 	}
-	assert_in_range(dst_size, TEST_LARGE_RAW_DATA_SIZE / 4, TEST_LARGE_RAW_DATA_SIZE);
+	assert_uint_in_range(dst_size, TEST_LARGE_RAW_DATA_SIZE / 4, TEST_LARGE_RAW_DATA_SIZE);
 }
 
 int main(void)

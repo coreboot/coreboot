@@ -461,9 +461,9 @@ static void test_write_tables(void **state)
 
 			const struct lb_cbmem_entry *cbmem_entry =
 				(struct lb_cbmem_entry *)record;
-			const LargestIntegralType expected_tags[] = {CBMEM_ID_CBTABLE,
-								     CBMEM_ID_MMC_STATUS};
-			assert_in_set(cbmem_entry->id, expected_tags,
+			const uintmax_t expected_tags[] = {CBMEM_ID_CBTABLE,
+							   CBMEM_ID_MMC_STATUS};
+			assert_uint_in_set(cbmem_entry->id, expected_tags,
 				      ARRAY_SIZE(expected_tags));
 			break;
 		case LB_TAG_TSC_INFO:

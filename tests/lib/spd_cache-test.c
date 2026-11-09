@@ -266,7 +266,7 @@ __attribute__((unused)) static void test_check_if_dimm_changed_not_changed(void 
 
 	get_sn_from_spd_cache(spd_cache, get_spd_sn_ret_sn);
 	get_spd_sn_ret_sn_idx = 0;
-	will_return_count(get_spd_sn, CB_SUCCESS, SC_SPD_NUMS);
+	will_return_int_count(get_spd_sn, CB_SUCCESS, SC_SPD_NUMS);
 	assert_false(check_if_dimm_changed(spd_cache, &blk));
 }
 
@@ -282,7 +282,7 @@ __attribute__((unused)) static void test_check_if_dimm_changed_sn_error(void **s
 	assert_int_equal(CB_SUCCESS, spd_fill_from_cache(spd_cache, &blk));
 
 	/* Simulate error */
-	will_return_count(get_spd_sn, CB_ERR, 1);
+	will_return_int_count(get_spd_sn, CB_ERR, 1);
 	assert_true(check_if_dimm_changed(spd_cache, &blk));
 }
 
@@ -300,7 +300,7 @@ __attribute__((unused)) static void test_check_if_dimm_changed_sodimm_lost(void 
 	memset(spd_cache + spd_data_dram_1_sz, 0xff, spd_data_dram_2_sz);
 
 	get_spd_sn_ret_sn_idx = 0;
-	will_return_always(get_spd_sn, CB_SUCCESS);
+	will_return_int_always(get_spd_sn, CB_SUCCESS);
 	assert_true(check_if_dimm_changed(spd_cache, &blk));
 }
 
@@ -319,7 +319,7 @@ __attribute__((unused)) static void test_check_if_dimm_changed_new_sodimm(void *
 	get_spd_sn_ret_sn[2] = 0x43211234;
 
 	get_spd_sn_ret_sn_idx = 0;
-	will_return_always(get_spd_sn, CB_SUCCESS);
+	will_return_int_always(get_spd_sn, CB_SUCCESS);
 	assert_true(check_if_dimm_changed(spd_cache, &blk));
 }
 
@@ -344,7 +344,7 @@ static void test_check_if_dimm_changed_unsupported_dram_type(void **state)
 	spd_cache[SC_SPD_OFFSET(0) + SPD_MEMORY_TYPE] = 0xfe;
 
 	get_spd_sn_ret_sn_idx = 0;
-	will_return_always(get_spd_sn, CB_SUCCESS);
+	will_return_int_always(get_spd_sn, CB_SUCCESS);
 	assert_true(check_if_dimm_changed(spd_cache, &blk));
 }
 
@@ -362,7 +362,7 @@ __attribute__((unused)) static void test_check_if_dimm_changed_sn_changed(void *
 	*(u32 *)(spd_cache + SC_SPD_OFFSET(0) + TEST_SPD_SN_OFF) = 0x43211234;
 
 	get_spd_sn_ret_sn_idx = 0;
-	will_return_always(get_spd_sn, CB_SUCCESS);
+	will_return_int_always(get_spd_sn, CB_SUCCESS);
 	assert_true(check_if_dimm_changed(spd_cache, &blk));
 }
 
@@ -381,7 +381,7 @@ __attribute__((unused)) static void test_check_if_dimm_changed_with_nonexistent(
 
 	get_sn_from_spd_cache(spd_cache, get_spd_sn_ret_sn);
 	get_spd_sn_ret_sn_idx = 0;
-	will_return_always(get_spd_sn, CB_SUCCESS);
+	will_return_int_always(get_spd_sn, CB_SUCCESS);
 	assert_false(check_if_dimm_changed(spd_cache, &blk));
 }
 

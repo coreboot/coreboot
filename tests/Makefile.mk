@@ -36,11 +36,16 @@ need_cmocka := $(strip \
 	$(filter $(cmocka_goals),$(MAKECMDGOALS)) \
 	$(filter build-tests/% run-tests/% try-tests/% tests/%,$(MAKECMDGOALS)))
 ifneq ($(need_cmocka),)
-ifeq ($(shell $(HOSTPKG_CONFIG) --exists cmocka || echo 1),1)
-$(warning No system cmocka, build from 3rdparty instead...)
+ifeq ($(shell $(HOSTPKG_CONFIG) --atleast-version=2.0.5 cmocka || echo 1),1)
+$(warning No system cmocka >= 2.0.5, build from 3rdparty instead...)
 USE_SYSTEM_CMOCKA=0
 endif
 endif
+endif
+ifeq ($(USE_SYSTEM_CMOCKA),1)
+CMOCKA_SYSTEM_CFLAGS := $(if $(need_cmocka),$(shell $(HOSTPKG_CONFIG) --cflags cmocka))
+CMOCKA_SYSTEM_LIBS := $(if $(need_cmocka),$(shell $(HOSTPKG_CONFIG) --libs cmocka),-lcmocka)
+TEST_COMMON_DEPENDENCIES := $(TEST_KCONFIG_AUTOCONFIG)
 endif
 
 stages := decompressor bootblock romstage smm verstage
@@ -109,6 +114,14 @@ $(addprefix run-,$(alltests)): run-%: $$(%-bin)
 	rm -f $(testobj)/junit-$(subst /,_,$(patsubst $(testobj)/%/,%,$(dir $^)))\(*\).xml
 	rm -f $(testobj)/$(subst /,_,$^).failed
 	-$^ || echo failed > $(testobj)/$(subst /,_,$^).failed
+ifeq ($(JUNIT_OUTPUT),y)
+# cmocka 2.0.x escapes '/' as HTML5 '&sol;', which is invalid XML 1.0.
+	for xml in $(testobj)/junit-$(subst /,_,$(patsubst $(testobj)/%/,%,$(dir $^)))\(*\).xml; do \
+		if [ -f "$$xml" ]; then \
+			sed -e 's/&sol;/\//g' "$$xml" > "$$xml.tmp" && mv "$$xml.tmp" "$$xml"; \
+		fi; \
+	done
+endif
 
 $(addprefix build-,$(alltests)): build-%: $$(%-bin)
 

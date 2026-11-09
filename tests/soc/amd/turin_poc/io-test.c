@@ -71,25 +71,25 @@ void __noreturn pcidev_die(void)
 
 uint32_t pci_s_read_config32(pci_devfn_t dev, uint16_t reg)
 {
-	check_expected(dev);
-	check_expected(reg);
+	check_expected_uint(dev);
+	check_expected_uint(reg);
 	return mock_type(uint32_t);
 }
 
 void pci_s_write_config32(pci_devfn_t dev, uint16_t reg, uint32_t value)
 {
-	check_expected(dev);
-	check_expected(reg);
-	check_expected(value);
+	check_expected_uint(dev);
+	check_expected_uint(reg);
+	check_expected_uint(value);
 }
 
 const struct resource *resource_range_idx(struct device *dev, unsigned long index,
 					uint64_t base, uint64_t size, unsigned long flags)
 {
 	check_expected_ptr(dev);
-	check_expected(index);
-	check_expected(base);
-	check_expected(size);
+	check_expected_uint(index);
+	check_expected_uint(base);
+	check_expected_uint(size);
 	assert_int_equal(flags, IORESOURCE_FIXED | IORESOURCE_MEM |
 			 IORESOURCE_RESERVE | IORESOURCE_STORED);
 	return NULL;
@@ -97,16 +97,16 @@ const struct resource *resource_range_idx(struct device *dev, unsigned long inde
 
 static void expect_pci_write(pci_devfn_t dev, uint16_t reg, uint32_t value)
 {
-	expect_value(pci_s_write_config32, dev, dev);
-	expect_value(pci_s_write_config32, reg, reg);
-	expect_value(pci_s_write_config32, value, value);
+	expect_uint_value(pci_s_write_config32, dev, dev);
+	expect_uint_value(pci_s_write_config32, reg, reg);
+	expect_uint_value(pci_s_write_config32, value, value);
 }
 
 static void expect_smn_read(pci_devfn_t dev, uint32_t reg, uint32_t value)
 {
 	expect_pci_write(dev, 0xb8, reg);
-	expect_value(pci_s_read_config32, dev, dev);
-	expect_value(pci_s_read_config32, reg, 0xbc);
+	expect_uint_value(pci_s_read_config32, dev, dev);
+	expect_uint_value(pci_s_read_config32, reg, 0xbc);
 	will_return(pci_s_read_config32, value);
 }
 
@@ -162,11 +162,11 @@ static void check_domain_resources(unsigned int domain_id)
 				  base ? base | IOHC_MMIO_EN : 0);
 		if (!base)
 			continue;
-		expect_value(resource_range_idx, dev, &domain);
-		expect_value(resource_range_idx, index,
+		expect_uint_value(resource_range_idx, dev, cast_ptr_to_uintmax_type(&domain));
+		expect_uint_value(resource_range_idx, index,
 			     regs[i].res_idx == NON_PCI_RES_IDX_AUTO ? 7 : regs[i].res_idx);
-		expect_value(resource_range_idx, base, base);
-		expect_value(resource_range_idx, size, regs[i].size);
+		expect_uint_value(resource_range_idx, base, base);
+		expect_uint_value(resource_range_idx, size, regs[i].size);
 	}
 	read_non_pci_resources(&domain, &idx);
 	assert_int_equal(idx, 8);

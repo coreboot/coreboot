@@ -449,9 +449,9 @@ static void test_cbmem_entry_start(void **state)
 /* Reimplementation for testing purposes */
 void bootmem_add_range(uint64_t start, uint64_t size, const enum bootmem_type tag)
 {
-	check_expected(start);
-	check_expected(size);
-	check_expected(tag);
+	check_expected_uint(start);
+	check_expected_uint(size);
+	check_expected_uint(tag);
 }
 
 static void test_cbmem_add_bootmem(void **state)
@@ -475,9 +475,9 @@ static void test_cbmem_add_bootmem(void **state)
 	cbmem_get_region(&base_ptr, &size);
 	assert_int_equal(ALIGN_DOWN(_cbmem_top_ptr, LIMIT_ALIGN), base_ptr + size);
 
-	expect_value(bootmem_add_range, start, base_ptr);
-	expect_value(bootmem_add_range, size, size);
-	expect_value(bootmem_add_range, tag, BM_MEM_TABLE);
+	expect_uint_value(bootmem_add_range, start, cast_ptr_to_uintmax_type(base_ptr));
+	expect_uint_value(bootmem_add_range, size, size);
+	expect_uint_value(bootmem_add_range, tag, BM_MEM_TABLE);
 	cbmem_add_bootmem();
 
 	/* Check that adding bootmem does not change base or size of cbmem */

@@ -90,6 +90,7 @@ HOSTOBJDUMP ?= objdump
 HOSTREADELF ?= readelf
 HOSTSTRIP ?= strip
 HOSTAR ?= ar
+HOSTPKG_CONFIG ?= pkg-config
 
 DOXYGEN := doxygen
 DOXYGEN_OUTPUT_DIR := doxygen

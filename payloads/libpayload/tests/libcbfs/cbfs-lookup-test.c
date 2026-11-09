@@ -23,8 +23,8 @@ unsigned long ulzman(const unsigned char *src, unsigned long srcn, unsigned char
 		     unsigned long dstn)
 {
 	assert_true(dstn != 0);
-	check_expected(srcn);
-	check_expected(dstn);
+	check_expected_uint(srcn);
+	check_expected_uint(dstn);
 	memcpy(dst, src, dstn);
 	return dstn;
 }
@@ -32,8 +32,8 @@ unsigned long ulzman(const unsigned char *src, unsigned long srcn, unsigned char
 size_t ulz4fn(const void *src, size_t srcn, void *dst, size_t dstn)
 {
 	assert_non_null(dstn);
-	check_expected(srcn);
-	check_expected(dstn);
+	check_expected_uint(srcn);
+	check_expected_uint(dstn);
 	memcpy(dst, src, dstn);
 	return dstn;
 }
@@ -64,7 +64,7 @@ enum cb_err cbfs_mcache_lookup(const void *mcache, size_t mcache_size, const cha
 	assert_non_null(mdata_out);
 	assert_non_null(data_offset_out);
 
-	check_expected(name);
+	check_expected_ptr(name);
 
 	enum cb_err ret = mock_type(enum cb_err);
 	if (ret != CB_SUCCESS)
@@ -91,7 +91,7 @@ enum cb_err cbfs_lookup(cbfs_dev_t dev, const char *name, union cbfs_mdata *mdat
 			size_t *data_offset_out, struct vb2_hash *metadata_hash)
 {
 	assert_non_null(dev);
-	check_expected(name);
+	check_expected_ptr(name);
 
 	enum cb_err ret = mock_type(enum cb_err);
 	if (ret != CB_SUCCESS)
@@ -353,8 +353,8 @@ void test_cbfs_map(void **state)
 			   (const union cbfs_mdata *)&cbfs_buf[foffset],
 			   foffset + be32toh(test_file_2.header.offset));
 	will_return(cbfs_find_attr, &test_file_2.attrs_and_data);
-	expect_value(ulzman, srcn, TEST_DATA_2_SIZE);
-	expect_value(ulzman, dstn, TEST_DATA_2_SIZE);
+	expect_uint_value(ulzman, srcn, TEST_DATA_2_SIZE);
+	expect_uint_value(ulzman, dstn, TEST_DATA_2_SIZE);
 	mapping = cbfs_map(TEST_DATA_2_FILENAME, &size_out);
 	assert_non_null(mapping);
 	assert_int_equal(TEST_DATA_2_SIZE, size_out);
@@ -367,8 +367,8 @@ void test_cbfs_map(void **state)
 			   (const union cbfs_mdata *)&cbfs_buf[foffset],
 			   foffset + be32toh(test_file_int_3.header.offset));
 	will_return(cbfs_find_attr, &test_file_int_3.attrs_and_data);
-	expect_value(ulz4fn, srcn, TEST_DATA_INT_3_SIZE);
-	expect_value(ulz4fn, dstn, TEST_DATA_INT_3_SIZE);
+	expect_uint_value(ulz4fn, srcn, TEST_DATA_INT_3_SIZE);
+	expect_uint_value(ulz4fn, dstn, TEST_DATA_INT_3_SIZE);
 	mapping = cbfs_map(TEST_DATA_INT_3_FILENAME, &size_out);
 	assert_non_null(mapping);
 	assert_int_equal(TEST_DATA_INT_3_SIZE, size_out);
@@ -475,8 +475,8 @@ static void test_cbfs_successful_fallback_to_ro(void **state)
 			   (const union cbfs_mdata *)&cbfs_buf[foffset],
 			   foffset + be32toh(test_file_2.header.offset));
 	will_return(cbfs_find_attr, &test_file_2.attrs_and_data);
-	expect_value(ulzman, srcn, TEST_DATA_2_SIZE);
-	expect_value(ulzman, dstn, TEST_DATA_2_SIZE);
+	expect_uint_value(ulzman, srcn, TEST_DATA_2_SIZE);
+	expect_uint_value(ulzman, dstn, TEST_DATA_2_SIZE);
 	mapping = cbfs_map(TEST_DATA_2_FILENAME, &size_out);
 	assert_non_null(mapping);
 	assert_int_equal(TEST_DATA_2_SIZE, size_out);
@@ -490,8 +490,8 @@ static void test_cbfs_successful_fallback_to_ro(void **state)
 			   (const union cbfs_mdata *)&cbfs_buf[foffset],
 			   foffset + be32toh(test_file_int_3.header.offset));
 	will_return(cbfs_find_attr, &test_file_int_3.attrs_and_data);
-	expect_value(ulz4fn, srcn, TEST_DATA_INT_3_SIZE);
-	expect_value(ulz4fn, dstn, TEST_DATA_INT_3_SIZE);
+	expect_uint_value(ulz4fn, srcn, TEST_DATA_INT_3_SIZE);
+	expect_uint_value(ulz4fn, dstn, TEST_DATA_INT_3_SIZE);
 	mapping = cbfs_map(TEST_DATA_INT_3_FILENAME, &size_out);
 	assert_non_null(mapping);
 	assert_int_equal(TEST_DATA_INT_3_SIZE, size_out);
@@ -633,8 +633,8 @@ static void test_cbfs_unverified_area_map(void **state)
 			   (const union cbfs_mdata *)&cbfs_buf[foffset],
 			   foffset + be32toh(test_file_2.header.offset));
 	will_return(cbfs_find_attr, &test_file_2.attrs_and_data);
-	expect_value(ulzman, srcn, TEST_DATA_2_SIZE);
-	expect_value(ulzman, dstn, TEST_DATA_2_SIZE);
+	expect_uint_value(ulzman, srcn, TEST_DATA_2_SIZE);
+	expect_uint_value(ulzman, dstn, TEST_DATA_2_SIZE);
 	mapping = cbfs_unverified_area_map("TEST_AREA", TEST_DATA_2_FILENAME, &size_out);
 	assert_non_null(mapping);
 	assert_int_equal(TEST_DATA_2_SIZE, size_out);
@@ -647,8 +647,8 @@ static void test_cbfs_unverified_area_map(void **state)
 			   (const union cbfs_mdata *)&cbfs_buf[foffset],
 			   foffset + be32toh(test_file_int_3.header.offset));
 	will_return(cbfs_find_attr, &test_file_int_3.attrs_and_data);
-	expect_value(ulz4fn, srcn, TEST_DATA_INT_3_SIZE);
-	expect_value(ulz4fn, dstn, TEST_DATA_INT_3_SIZE);
+	expect_uint_value(ulz4fn, srcn, TEST_DATA_INT_3_SIZE);
+	expect_uint_value(ulz4fn, dstn, TEST_DATA_INT_3_SIZE);
 	mapping = cbfs_unverified_area_map("TEST_AREA", TEST_DATA_INT_3_FILENAME, &size_out);
 	assert_non_null(mapping);
 	assert_int_equal(TEST_DATA_INT_3_SIZE, size_out);

@@ -44,8 +44,8 @@ static void test_region(void **state)
 static void *mock_mmap(const struct region_device *rdev, size_t offset, size_t size)
 {
 	check_expected_ptr(rdev);
-	check_expected(offset);
-	check_expected(size);
+	check_expected_uint(offset);
+	check_expected_uint(size);
 
 	return mock_ptr_type(void *);
 }
@@ -63,8 +63,8 @@ static ssize_t mock_readat(const struct region_device *rdev, void *buffer, size_
 {
 	check_expected_ptr(rdev);
 	check_expected_ptr(buffer);
-	check_expected(offset);
-	check_expected(size);
+	check_expected_uint(offset);
+	check_expected_uint(size);
 
 	ssize_t ret = mock();
 	if (!ret)
@@ -78,8 +78,8 @@ static ssize_t mock_writeat(const struct region_device *rdev, const void *buffer
 {
 	check_expected_ptr(rdev);
 	check_expected_ptr(buffer);
-	check_expected(offset);
-	check_expected(size);
+	check_expected_uint(offset);
+	check_expected_uint(size);
 
 	ssize_t ret = mock();
 	if (!ret)
@@ -91,8 +91,8 @@ static ssize_t mock_writeat(const struct region_device *rdev, const void *buffer
 static ssize_t mock_eraseat(const struct region_device *rdev, size_t offset, size_t size)
 {
 	check_expected_ptr(rdev);
-	check_expected(offset);
-	check_expected(size);
+	check_expected_uint(offset);
+	check_expected_uint(size);
 
 	ssize_t ret = mock();
 	if (!ret)
@@ -131,37 +131,37 @@ static void test_rdev_basics(void **state)
  */
 static void rdev_mock_defaults(void)
 {
-	will_return_maybe(mock_mmap, mmap_result);
-	will_return_maybe(mock_unmap, 0);
-	will_return_maybe(mock_readat, 0);
-	will_return_maybe(mock_writeat, 0);
-	will_return_maybe(mock_eraseat, 0);
+	will_return_ptr_maybe(mock_mmap, mmap_result);
+	will_return_int_maybe(mock_unmap, 0);
+	will_return_int_maybe(mock_readat, 0);
+	will_return_int_maybe(mock_writeat, 0);
+	will_return_int_maybe(mock_eraseat, 0);
 
-	expect_value_count(mock_mmap, rdev, &mock_rdev, -2);
-	expect_value_count(mock_unmap, rdev, &mock_rdev, -2);
-	expect_value_count(mock_readat, rdev, &mock_rdev, -2);
-	expect_value_count(mock_writeat, rdev, &mock_rdev, -2);
-	expect_value_count(mock_eraseat, rdev, &mock_rdev, -2);
+	expect_uint_value_count(mock_mmap, rdev, cast_ptr_to_uintmax_type(&mock_rdev), -2);
+	expect_uint_value_count(mock_unmap, rdev, cast_ptr_to_uintmax_type(&mock_rdev), -2);
+	expect_uint_value_count(mock_readat, rdev, cast_ptr_to_uintmax_type(&mock_rdev), -2);
+	expect_uint_value_count(mock_writeat, rdev, cast_ptr_to_uintmax_type(&mock_rdev), -2);
+	expect_uint_value_count(mock_eraseat, rdev, cast_ptr_to_uintmax_type(&mock_rdev), -2);
 
-	expect_value_count(mock_readat, buffer, &mock_buffer, -2);
-	expect_value_count(mock_writeat, buffer, &mock_buffer, -2);
+	expect_uint_value_count(mock_readat, buffer, cast_ptr_to_uintmax_type(&mock_buffer), -2);
+	expect_uint_value_count(mock_writeat, buffer, cast_ptr_to_uintmax_type(&mock_buffer), -2);
 
-	expect_value_count(mock_mmap, offset, 0, -2);
-	expect_value_count(mock_readat, offset, 0, -2);
-	expect_value_count(mock_writeat, offset, 0, -2);
-	expect_value_count(mock_eraseat, offset, 0, -2);
+	expect_uint_value_count(mock_mmap, offset, 0, -2);
+	expect_uint_value_count(mock_readat, offset, 0, -2);
+	expect_uint_value_count(mock_writeat, offset, 0, -2);
+	expect_uint_value_count(mock_eraseat, offset, 0, -2);
 
-	expect_value_count(mock_mmap, size, mock_size, -2);
-	expect_value_count(mock_readat, size, mock_size, -2);
-	expect_value_count(mock_writeat, size, mock_size, -2);
-	expect_value_count(mock_eraseat, size, mock_size, -2);
+	expect_uint_value_count(mock_mmap, size, mock_size, -2);
+	expect_uint_value_count(mock_readat, size, mock_size, -2);
+	expect_uint_value_count(mock_writeat, size, mock_size, -2);
+	expect_uint_value_count(mock_eraseat, size, mock_size, -2);
 
-	expect_value_count(mock_unmap, mapping, mmap_result, -2);
+	expect_uint_value_count(mock_unmap, mapping, cast_ptr_to_uintmax_type(mmap_result), -2);
 }
 
 static void test_rdev_success(void **state)
 {
-	expect_value(mock_mmap, size, region_device_sz(&mock_rdev));
+	expect_uint_value(mock_mmap, size, region_device_sz(&mock_rdev));
 
 	rdev_mock_defaults();
 
@@ -201,15 +201,15 @@ static void test_rdev_wrap(void **state)
 
 	/* For the 'wrap' cases, the underlying rdev_ops aren't even called, so only add
 	   expectations for the 'fit' cases. */
-	expect_value(mock_mmap, offset, offs);
-	expect_value(mock_readat, offset, offs);
-	expect_value(mock_writeat, offset, offs);
-	expect_value(mock_eraseat, offset, offs);
+	expect_uint_value(mock_mmap, offset, offs);
+	expect_uint_value(mock_readat, offset, offs);
+	expect_uint_value(mock_writeat, offset, offs);
+	expect_uint_value(mock_eraseat, offset, offs);
 
-	expect_value(mock_mmap, size, fit_size);
-	expect_value(mock_readat, size, fit_size);
-	expect_value(mock_writeat, size, fit_size);
-	expect_value(mock_eraseat, size, fit_size);
+	expect_uint_value(mock_mmap, size, fit_size);
+	expect_uint_value(mock_readat, size, fit_size);
+	expect_uint_value(mock_writeat, size, fit_size);
+	expect_uint_value(mock_eraseat, size, fit_size);
 
 	rdev_mock_defaults();
 
@@ -237,10 +237,10 @@ static void test_rdev_chain(void **state)
 	const size_t ovrflw_size = child_size - offs + 1;
 
 	/* The mock_size test is the only one that will go through to underlying rdev_ops. */
-	expect_value(mock_mmap, offset, child_offs + offs);
-	expect_value(mock_readat, offset, child_offs + offs);
-	expect_value(mock_writeat, offset, child_offs + offs);
-	expect_value(mock_eraseat, offset, child_offs + offs);
+	expect_uint_value(mock_mmap, offset, child_offs + offs);
+	expect_uint_value(mock_readat, offset, child_offs + offs);
+	expect_uint_value(mock_writeat, offset, child_offs + offs);
+	expect_uint_value(mock_eraseat, offset, child_offs + offs);
 
 	rdev_mock_defaults();
 
@@ -289,10 +289,10 @@ static void test_rdev_double_chain(void **state)
 	const size_t ovrflw_size = second_size - offs + 1;
 
 	/* The mock_size test is the only one that will go through to underlying rdev_ops. */
-	expect_value(mock_mmap, offset, first_offs + second_offs + offs);
-	expect_value(mock_readat, offset, first_offs + second_offs + offs);
-	expect_value(mock_writeat, offset, first_offs + second_offs + offs);
-	expect_value(mock_eraseat, offset, first_offs + second_offs + offs);
+	expect_uint_value(mock_mmap, offset, first_offs + second_offs + offs);
+	expect_uint_value(mock_readat, offset, first_offs + second_offs + offs);
+	expect_uint_value(mock_writeat, offset, first_offs + second_offs + offs);
+	expect_uint_value(mock_eraseat, offset, first_offs + second_offs + offs);
 
 	rdev_mock_defaults();
 

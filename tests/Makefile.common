@@ -166,14 +166,15 @@ $($(1)-sysobjs): $(testobj)/$(1)/%.o: $$$$*.c $$($(1)-config-file)
 
 # Link against Cmocka if not disabled
 ifeq ($(strip $(filter-out 0 n no,$($(1)-no_test_framework))),)
-ifneq ($(USE_SYSTEM_CMOCKA),1)
+ifeq ($(USE_SYSTEM_CMOCKA),1)
+$($(1)-objs): TEST_CFLAGS += $(CMOCKA_SYSTEM_CFLAGS)
+$($(1)-bin): TEST_LDFLAGS += $(CMOCKA_SYSTEM_LIBS)
+else
 $($(1)-objs): TEST_CFLAGS += -I$(cmockasrc)/include
 $($(1)-bin): TEST_LDFLAGS += -L$(abspath $(cmockaobj)/src) \
-	-Wl,--disable-new-dtags -Wl,-rpath,$(abspath $(cmockaobj)/src)
-$($(1)-bin): TEST_CFLAGS += -I$(cmockasrc)/include
+	-Wl,--disable-new-dtags -Wl,-rpath,$(abspath $(cmockaobj)/src) -lcmocka
 $($(1)-bin): $(CMOCKA_LIB)
 endif
-$($(1)-bin): TEST_LDFLAGS += -lcmocka
 endif
 
 $($(1)-bin): $($(1)-objs) $($(1)-sysobjs)
@@ -184,8 +185,11 @@ endef
 # Build cmocka
 $(CMOCKA_LIB):
 	echo "*** Building CMOCKA ***"
+	if [ ! -f $(cmockasrc)/CMakeLists.txt ]; then \
+		git -C $(top) submodule update --init --checkout 3rdparty/cmocka; \
+	fi
 	mkdir -p $(cmockaobj)
-	cd $(cmockaobj) && $(CMAKE) $(abspath $(cmockasrc))
+	cd $(cmockaobj) && $(CMAKE) -DWITH_EXAMPLES=OFF $(abspath $(cmockasrc))
 	$(MAKE) -C $(cmockaobj)
 
 # Kconfig targets

@@ -14,7 +14,7 @@ static struct cbfs_boot_device cbd;
 
 const struct cbfs_boot_device *cbfs_get_boot_device(bool force_ro)
 {
-	check_expected(force_ro);
+	check_expected_uint(force_ro);
 	return &cbd;
 }
 
@@ -33,7 +33,7 @@ vb2_error_t vb2_hash_verify(bool allow_hwcrypto, const void *buf, uint32_t size,
 {
 	assert_true(allow_hwcrypto);
 	check_expected_ptr(buf);
-	check_expected(size);
+	check_expected_uint(size);
 	assert_int_equal(hash->algo, VB2_HASH_SHA256);
 
 	if (!memcmp(hash->sha256, good_hash, sizeof(good_hash)))
@@ -77,8 +77,8 @@ vb2_error_t vb2_digest_init(struct vb2_digest_context *dc, bool allow_hwcrypto,
 
 vb2_error_t vb2_digest_extend(struct vb2_digest_context *dc, const uint8_t *buf, uint32_t size)
 {
-	check_expected(buf);
-	check_expected(size);
+	check_expected_ptr(buf);
+	check_expected_uint(size);
 	return VB2_SUCCESS;
 }
 
@@ -117,12 +117,12 @@ static void test_cbfs_map_no_hash(void **state)
 	if (CONFIG(CBFS_VERIFICATION)) {
 		/* File with no hash. No hash causes hash mismatch by default,
 		   so mapping will not be completed successfully. */
-		expect_value(cbfs_get_boot_device, force_ro, false);
+		expect_uint_value(cbfs_get_boot_device, force_ro, false);
 		will_return(cbfs_lookup, CB_SUCCESS);
 		mapping = cbfs_map(TEST_DATA_1_FILENAME, NULL);
 		assert_null(mapping);
 	} else {
-		expect_value(cbfs_get_boot_device, force_ro, false);
+		expect_uint_value(cbfs_get_boot_device, force_ro, false);
 		will_return(cbfs_lookup, CB_SUCCESS);
 		mapping = cbfs_map(TEST_DATA_1_FILENAME, NULL);
 		assert_ptr_equal(mapping, file_no_hash.attrs_and_data);
@@ -136,15 +136,15 @@ static void test_cbfs_map_valid_hash(void **state)
 			 rdev_chain_mem(&cbd.rdev, &file_valid_hash, sizeof(file_valid_hash)));
 
 	if (CONFIG(CBFS_VERIFICATION)) {
-		expect_value(cbfs_get_boot_device, force_ro, false);
-		expect_value(vb2_hash_verify, buf,
-			     &file_valid_hash.attrs_and_data[HASH_ATTR_SIZE]);
-		expect_value(vb2_hash_verify, size, TEST_DATA_1_SIZE);
+		expect_uint_value(cbfs_get_boot_device, force_ro, false);
+		expect_uint_value(vb2_hash_verify, buf,
+				  cast_ptr_to_uintmax_type(&file_valid_hash.attrs_and_data[HASH_ATTR_SIZE]));
+		expect_uint_value(vb2_hash_verify, size, TEST_DATA_1_SIZE);
 		will_return(cbfs_lookup, CB_SUCCESS);
 		mapping = cbfs_map(TEST_DATA_1_FILENAME, NULL);
 		assert_ptr_equal(mapping, &file_valid_hash.attrs_and_data[HASH_ATTR_SIZE]);
 	} else {
-		expect_value(cbfs_get_boot_device, force_ro, false);
+		expect_uint_value(cbfs_get_boot_device, force_ro, false);
 		will_return(cbfs_lookup, CB_SUCCESS);
 		mapping = cbfs_map(TEST_DATA_1_FILENAME, NULL);
 		assert_ptr_equal(mapping, &file_valid_hash.attrs_and_data[HASH_ATTR_SIZE]);
@@ -158,15 +158,15 @@ static void test_cbfs_map_invalid_hash(void **state)
 		0, rdev_chain_mem(&cbd.rdev, &file_broken_hash, sizeof(file_broken_hash)));
 
 	if (CONFIG(CBFS_VERIFICATION)) {
-		expect_value(cbfs_get_boot_device, force_ro, false);
-		expect_value(vb2_hash_verify, buf,
-			     &file_broken_hash.attrs_and_data[HASH_ATTR_SIZE]);
-		expect_value(vb2_hash_verify, size, TEST_DATA_1_SIZE);
+		expect_uint_value(cbfs_get_boot_device, force_ro, false);
+		expect_uint_value(vb2_hash_verify, buf,
+				  cast_ptr_to_uintmax_type(&file_broken_hash.attrs_and_data[HASH_ATTR_SIZE]));
+		expect_uint_value(vb2_hash_verify, size, TEST_DATA_1_SIZE);
 		will_return(cbfs_lookup, CB_SUCCESS);
 		mapping = cbfs_map(TEST_DATA_1_FILENAME, NULL);
 		assert_null(mapping);
 	} else {
-		expect_value(cbfs_get_boot_device, force_ro, false);
+		expect_uint_value(cbfs_get_boot_device, force_ro, false);
 		will_return(cbfs_lookup, CB_SUCCESS);
 		mapping = cbfs_map(TEST_DATA_1_FILENAME, NULL);
 		assert_ptr_equal(mapping, &file_broken_hash.attrs_and_data[HASH_ATTR_SIZE]);
@@ -184,7 +184,7 @@ void test_init_boot_device_verify(void **state)
 	if (CONFIG(CBFS_VERIFICATION)) {
 		expect_memory(vb2_digest_extend, buf, &file_valid_hash,
 			      be32_to_cpu(file_valid_hash.header.offset));
-		expect_value(vb2_digest_extend, size,
+		expect_uint_value(vb2_digest_extend, size,
 			     be32_to_cpu(file_valid_hash.header.offset));
 		will_return(vb2_digest_finalize, hash_value);
 	}

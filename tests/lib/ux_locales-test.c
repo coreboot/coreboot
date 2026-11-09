@@ -128,7 +128,7 @@ static void test_ux_locales_get_text(void **state)
 static void test_ux_locales_bad_cbfs(void **state)
 {
 	will_return(_cbfs_alloc, false);
-	will_return_maybe(vb2api_get_locale_id, 0);
+	will_return_uint_maybe(vb2api_get_locale_id, 0);
 	assert_string_equal(ux_locales_get_text(UX_LOCALE_MSG_MEMORY_TRAINING),
 		 CONFIG(CHROMEOS) ?
 			 "Your device is finishing an update. This may take 1-2 minutes.\n"
@@ -152,7 +152,7 @@ static void test_ux_locales_two_calls(void **state)
 	const char *ret;
 
 	/* We do not need to ensure that we cached the cbfs region. */
-	will_return_always(_cbfs_alloc, true);
+	will_return_uint_always(_cbfs_alloc, true);
 
 	/* Call #1: read (1, 30). */
 	will_return(vb2api_get_locale_id, 30);
@@ -169,8 +169,8 @@ static void test_ux_locales_two_calls(void **state)
 
 static void test_ux_locales_null_terminated(void **state)
 {
-	will_return_always(_cbfs_alloc, true);
-	will_return_always(vb2api_get_locale_id, 8);
+	will_return_uint_always(_cbfs_alloc, true);
+	will_return_uint_always(vb2api_get_locale_id, 8);
 
 	/* Verify the access to the very last text. */
 	assert_non_null(ux_locales_get_text(UX_LOCALE_MSG_LOW_BATTERY));

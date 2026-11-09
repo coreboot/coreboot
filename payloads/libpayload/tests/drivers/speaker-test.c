@@ -9,13 +9,13 @@
 
 void outb(unsigned char val, int port)
 {
-	check_expected(val);
-	check_expected(port);
+	check_expected_uint(val);
+	check_expected_int(port);
 }
 
 unsigned char inb(int port)
 {
-	check_expected(port);
+	check_expected_int(port);
 	return mock_type(unsigned char);
 }
 
@@ -26,20 +26,20 @@ static void setup_speaker_enable_calls(u16 freq, u8 port_val)
 	u16 reg16 = 1193180 / freq;
 
 	/* Select counter 2 */
-	expect_value(outb, val, 0xb6);
-	expect_value(outb, port, I82C54_CONTROL_WORD_REGISTER);
+	expect_uint_value(outb, val, 0xb6);
+	expect_int_value(outb, port, I82C54_CONTROL_WORD_REGISTER);
 
 	/* Write freq. [LSB, MSB] */
-	expect_value(outb, val, (u8)(reg16 & 0xff));
-	expect_value(outb, port, I82C54_COUNTER2);
-	expect_value(outb, val, (u8)(reg16 >> 8));
-	expect_value(outb, port, I82C54_COUNTER2);
+	expect_uint_value(outb, val, (u8)(reg16 & 0xff));
+	expect_int_value(outb, port, I82C54_COUNTER2);
+	expect_uint_value(outb, val, (u8)(reg16 >> 8));
+	expect_int_value(outb, port, I82C54_COUNTER2);
 
 	/* Enable PC speaker */
-	expect_value(inb, port, PC_SPEAKER_PORT);
+	expect_int_value(inb, port, PC_SPEAKER_PORT);
 	will_return(inb, port_val);
-	expect_value(outb, val, port_val | 0x3);
-	expect_value(outb, port, PC_SPEAKER_PORT);
+	expect_uint_value(outb, val, port_val | 0x3);
+	expect_int_value(outb, port, PC_SPEAKER_PORT);
 }
 
 static void test_speaker_enable(void **state)
@@ -83,10 +83,10 @@ static void test_speaker_enable(void **state)
 
 static void setup_speaker_disable_calls(u8 value)
 {
-	expect_value(inb, port, PC_SPEAKER_PORT);
+	expect_int_value(inb, port, PC_SPEAKER_PORT);
 	will_return(inb, value);
-	expect_value(outb, val, value & 0xfc);
-	expect_value(outb, port, PC_SPEAKER_PORT);
+	expect_uint_value(outb, val, value & 0xfc);
+	expect_int_value(outb, port, PC_SPEAKER_PORT);
 }
 
 static void test_speaker_disable(void **state)
@@ -106,13 +106,13 @@ static void test_speaker_disable(void **state)
 
 void ndelay(uint64_t ns)
 {
-	check_expected(ns);
+	check_expected_uint(ns);
 }
 
 static void setup_speaker_tone_calls(u16 freq, unsigned int duration)
 {
 	setup_speaker_enable_calls(freq, ~freq & 0xff);
-	expect_value(ndelay, ns, (uint64_t)duration * NSECS_PER_MSEC);
+	expect_uint_value(ndelay, ns, (uint64_t)duration * NSECS_PER_MSEC);
 	setup_speaker_disable_calls(0xff);
 	expect_any(ndelay, ns);
 }

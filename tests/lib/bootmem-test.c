@@ -380,7 +380,7 @@ static void test_bootmem_allocate_buffer(void **state)
 	assert_non_null(buf);
 	assert_int_equal(1, bootmem_region_targets_type((uintptr_t)buf,
 							0xE0000000, BM_MEM_PAYLOAD));
-	assert_in_range((uintptr_t)buf, CACHEABLE_START + RAMSTAGE_SIZE, RESERVED_START);
+	assert_uint_in_range((uintptr_t)buf, CACHEABLE_START + RAMSTAGE_SIZE, RESERVED_START);
 	/* Check if allocated (payload) ranges have their base and size aligned */
 	bootmem_walk(verify_bootmem_allocate_buffer, NULL);
 
@@ -389,9 +389,9 @@ static void test_bootmem_allocate_buffer(void **state)
 	assert_non_null(buf);
 	assert_int_equal(1, bootmem_region_targets_type((uintptr_t)buf,
 							0xF000000, BM_MEM_PAYLOAD));
-	assert_in_range((uintptr_t)buf, CACHEABLE_START + RAMSTAGE_SIZE, RESERVED_START);
+	assert_uint_in_range((uintptr_t)buf, CACHEABLE_START + RAMSTAGE_SIZE, RESERVED_START);
 	/* Check if newly allocated buffer does not overlap with previously allocated range */
-	assert_not_in_range((uintptr_t)buf, (uintptr_t)prev, (uintptr_t)prev + 0xE0000000);
+	assert_uint_not_in_range((uintptr_t)buf, (uintptr_t)prev, (uintptr_t)prev + 0xE0000000);
 	/* Check if allocated (payload) ranges have their base and size aligned */
 	bootmem_walk(verify_bootmem_allocate_buffer, NULL);
 

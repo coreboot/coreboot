@@ -56,24 +56,24 @@ const struct cbfs_boot_device *cbfs_get_boot_device(bool force_ro)
 
 size_t ulzman(const void *src, size_t srcn, void *dst, size_t dstn)
 {
-	check_expected(srcn);
-	check_expected(dstn);
+	check_expected_uint(srcn);
+	check_expected_uint(dstn);
 	memcpy(dst, src, dstn);
 	return dstn;
 }
 
 size_t uzstdn(const void *src, size_t srcn, void *dst, size_t dstn)
 {
-	check_expected(srcn);
-	check_expected(dstn);
+	check_expected_uint(srcn);
+	check_expected_uint(dstn);
 	memcpy(dst, src, dstn);
 	return dstn;
 }
 
 size_t ulz4fn(const void *src, size_t srcn, void *dst, size_t dstn)
 {
-	check_expected(srcn);
-	check_expected(dstn);
+	check_expected_uint(srcn);
+	check_expected_uint(dstn);
 	memcpy(dst, src, dstn);
 	return dstn;
 }
@@ -108,7 +108,7 @@ extern void *__real_mem_pool_alloc(struct mem_pool *mp, size_t sz);
 
 void *mem_pool_alloc(struct mem_pool *mp, size_t sz)
 {
-	check_expected(sz);
+	check_expected_uint(sz);
 	assert_ptr_equal(mp, &cbfs_cache);
 	return __real_mem_pool_alloc(mp, sz);
 }
@@ -117,7 +117,7 @@ extern void __real_mem_pool_free(struct mem_pool *mp, void *p);
 
 void mem_pool_free(struct mem_pool *mp, void *p)
 {
-	check_expected(p);
+	check_expected_ptr(p);
 	assert_ptr_equal(mp, &cbfs_cache);
 	return __real_mem_pool_free(mp, p);
 }
@@ -126,8 +126,8 @@ static u8 cbmem_test_buf[2 * MiB];
 
 void *cbmem_add(u32 id, u64 size)
 {
-	check_expected(id);
-	check_expected(size);
+	check_expected_uint(id);
+	check_expected_uint(size);
 	return cbmem_test_buf;
 }
 
@@ -238,20 +238,20 @@ static void test_cbfs_map(void **state)
 	assert_int_equal(TEST_DATA_1_SIZE, size_out);
 	assert_memory_equal(mapping, test_data_1, TEST_DATA_1_SIZE);
 
-	expect_value(mem_pool_free, p, mapping);
+	expect_uint_value(mem_pool_free, p, cast_ptr_to_uintmax_type(mapping));
 	cbfs_unmap(mapping);
 
 	size_out = 0;
-	expect_value(ulzman, srcn, TEST_DATA_2_SIZE);
-	expect_value(ulzman, dstn, TEST_DATA_2_SIZE);
-	expect_value(mem_pool_alloc, sz, TEST_DATA_2_SIZE);
+	expect_uint_value(ulzman, srcn, TEST_DATA_2_SIZE);
+	expect_uint_value(ulzman, dstn, TEST_DATA_2_SIZE);
+	expect_uint_value(mem_pool_alloc, sz, TEST_DATA_2_SIZE);
 	expect_lookup_result(CB_SUCCESS);
 	mapping = cbfs_map(TEST_DATA_2_FILENAME, &size_out);
 	assert_non_null(mapping);
 	assert_int_equal(TEST_DATA_2_SIZE, size_out);
 	assert_memory_equal(mapping, test_data_2, TEST_DATA_2_SIZE);
 
-	expect_value(mem_pool_free, p, mapping);
+	expect_uint_value(mem_pool_free, p, cast_ptr_to_uintmax_type(mapping));
 	cbfs_unmap(mapping);
 
 	size_out = 0;
@@ -261,7 +261,7 @@ static void test_cbfs_map(void **state)
 	assert_int_equal(TEST_DATA_INT_1_SIZE, size_out);
 	assert_memory_equal(mapping, test_data_int_1, TEST_DATA_INT_1_SIZE);
 
-	expect_value(mem_pool_free, p, mapping);
+	expect_uint_value(mem_pool_free, p, cast_ptr_to_uintmax_type(mapping));
 	cbfs_unmap(mapping);
 
 	/* Do not pass output pointer to size. It should work correctly. */
@@ -270,20 +270,20 @@ static void test_cbfs_map(void **state)
 	assert_non_null(mapping);
 	assert_memory_equal(mapping, test_data_int_2, TEST_DATA_INT_2_SIZE);
 
-	expect_value(mem_pool_free, p, mapping);
+	expect_uint_value(mem_pool_free, p, cast_ptr_to_uintmax_type(mapping));
 	cbfs_unmap(mapping);
 
 	size_out = 0;
-	expect_value(ulz4fn, srcn, TEST_DATA_INT_3_SIZE);
-	expect_value(ulz4fn, dstn, TEST_DATA_INT_3_SIZE);
-	expect_value(mem_pool_alloc, sz, TEST_DATA_INT_3_SIZE);
+	expect_uint_value(ulz4fn, srcn, TEST_DATA_INT_3_SIZE);
+	expect_uint_value(ulz4fn, dstn, TEST_DATA_INT_3_SIZE);
+	expect_uint_value(mem_pool_alloc, sz, TEST_DATA_INT_3_SIZE);
 	expect_lookup_result(CB_SUCCESS);
 	mapping = cbfs_map(TEST_DATA_INT_3_FILENAME, &size_out);
 	assert_non_null(mapping);
 	assert_int_equal(TEST_DATA_INT_3_SIZE, size_out);
 	assert_memory_equal(mapping, test_data_int_3, TEST_DATA_INT_3_SIZE);
 
-	expect_value(mem_pool_free, p, mapping);
+	expect_uint_value(mem_pool_free, p, cast_ptr_to_uintmax_type(mapping));
 	cbfs_unmap(mapping);
 
 	/* Nonexistent files */
@@ -315,65 +315,65 @@ static void test_cbfs_cbmem_alloc(void **state)
 
 	/* Existing files */
 	expect_lookup_result(CB_SUCCESS);
-	expect_value(cbmem_add, id, 0x0101);
-	expect_value(cbmem_add, size, TEST_DATA_1_SIZE);
+	expect_uint_value(cbmem_add, id, 0x0101);
+	expect_uint_value(cbmem_add, size, TEST_DATA_1_SIZE);
 	mapping = cbfs_cbmem_alloc(TEST_DATA_1_FILENAME, 0x0101, &size_out);
 	assert_non_null(mapping);
 	assert_int_equal(TEST_DATA_1_SIZE, size_out);
 	assert_memory_equal(mapping, test_data_1, TEST_DATA_1_SIZE);
 
-	expect_value(mem_pool_free, p, mapping);
+	expect_uint_value(mem_pool_free, p, cast_ptr_to_uintmax_type(mapping));
 	cbfs_unmap(mapping);
 
 	/* Do not pass output pointer to size. It should work correctly. */
-	expect_value(ulzman, srcn, TEST_DATA_2_SIZE);
-	expect_value(ulzman, dstn, TEST_DATA_2_SIZE);
+	expect_uint_value(ulzman, srcn, TEST_DATA_2_SIZE);
+	expect_uint_value(ulzman, dstn, TEST_DATA_2_SIZE);
 	expect_lookup_result(CB_SUCCESS);
-	expect_value(cbmem_add, id, 0x0102);
-	expect_value(cbmem_add, size, TEST_DATA_2_SIZE);
+	expect_uint_value(cbmem_add, id, 0x0102);
+	expect_uint_value(cbmem_add, size, TEST_DATA_2_SIZE);
 	mapping = cbfs_cbmem_alloc(TEST_DATA_2_FILENAME, 0x0102, NULL);
 	assert_non_null(mapping);
 	assert_memory_equal(mapping, test_data_2, TEST_DATA_2_SIZE);
 
-	expect_value(mem_pool_free, p, mapping);
+	expect_uint_value(mem_pool_free, p, cast_ptr_to_uintmax_type(mapping));
 	cbfs_unmap(mapping);
 
 	size_out = 0;
 	expect_lookup_result(CB_SUCCESS);
-	expect_value(cbmem_add, id, 0x0201);
-	expect_value(cbmem_add, size, TEST_DATA_INT_1_SIZE);
+	expect_uint_value(cbmem_add, id, 0x0201);
+	expect_uint_value(cbmem_add, size, TEST_DATA_INT_1_SIZE);
 	mapping = cbfs_cbmem_alloc(TEST_DATA_INT_1_FILENAME, 0x0201, &size_out);
 	assert_non_null(mapping);
 	assert_int_equal(TEST_DATA_INT_1_SIZE, size_out);
 	assert_memory_equal(mapping, test_data_int_1, TEST_DATA_INT_1_SIZE);
 
-	expect_value(mem_pool_free, p, mapping);
+	expect_uint_value(mem_pool_free, p, cast_ptr_to_uintmax_type(mapping));
 	cbfs_unmap(mapping);
 
 	size_out = 0;
 	expect_lookup_result(CB_SUCCESS);
-	expect_value(cbmem_add, id, 0x0202);
-	expect_value(cbmem_add, size, TEST_DATA_INT_2_SIZE);
+	expect_uint_value(cbmem_add, id, 0x0202);
+	expect_uint_value(cbmem_add, size, TEST_DATA_INT_2_SIZE);
 	mapping = cbfs_cbmem_alloc(TEST_DATA_INT_2_FILENAME, 0x0202, &size_out);
 	assert_non_null(mapping);
 	assert_int_equal(TEST_DATA_INT_2_SIZE, size_out);
 	assert_memory_equal(mapping, test_data_int_2, TEST_DATA_INT_2_SIZE);
 
-	expect_value(mem_pool_free, p, mapping);
+	expect_uint_value(mem_pool_free, p, cast_ptr_to_uintmax_type(mapping));
 	cbfs_unmap(mapping);
 
 	size_out = 0;
-	expect_value(ulz4fn, srcn, TEST_DATA_INT_3_SIZE);
-	expect_value(ulz4fn, dstn, TEST_DATA_INT_3_SIZE);
+	expect_uint_value(ulz4fn, srcn, TEST_DATA_INT_3_SIZE);
+	expect_uint_value(ulz4fn, dstn, TEST_DATA_INT_3_SIZE);
 	expect_lookup_result(CB_SUCCESS);
-	expect_value(cbmem_add, id, 0x0203);
-	expect_value(cbmem_add, size, TEST_DATA_INT_2_SIZE);
+	expect_uint_value(cbmem_add, id, 0x0203);
+	expect_uint_value(cbmem_add, size, TEST_DATA_INT_2_SIZE);
 	mapping = cbfs_cbmem_alloc(TEST_DATA_INT_3_FILENAME, 0x0203, &size_out);
 	assert_non_null(mapping);
 	assert_int_equal(TEST_DATA_INT_3_SIZE, size_out);
 	assert_memory_equal(mapping, test_data_int_3, TEST_DATA_INT_3_SIZE);
 
-	expect_value(mem_pool_free, p, mapping);
+	expect_uint_value(mem_pool_free, p, cast_ptr_to_uintmax_type(mapping));
 	cbfs_unmap(mapping);
 
 	/* Nonexistent files */
@@ -524,9 +524,9 @@ static void test_cbfs_fail_beyond_rdev(void **state)
 
 	size_out = 0;
 	if (s->ex.lookup_result == CB_SUCCESS) {
-		expect_value(ulzman, srcn, TEST_DATA_2_SIZE);
-		expect_value(ulzman, dstn, TEST_DATA_2_SIZE);
-		expect_value(mem_pool_alloc, sz, TEST_DATA_2_SIZE);
+		expect_uint_value(ulzman, srcn, TEST_DATA_2_SIZE);
+		expect_uint_value(ulzman, dstn, TEST_DATA_2_SIZE);
+		expect_uint_value(mem_pool_alloc, sz, TEST_DATA_2_SIZE);
 	}
 	expect_lookup_result(s->ex.lookup_result);
 	cbfs_map(TEST_DATA_2_FILENAME, &size_out);

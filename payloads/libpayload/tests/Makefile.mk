@@ -29,6 +29,21 @@ TEST_KCONFIG_NEGATIVES := 1
 TEST_KBUILD_KCONFIG := $(top)/Kconfig
 TEST_CONFIG_ := CONFIG_LP_
 
+# Use system cmocka >= 2.0.5 by default, or build from 3rdparty source code
+USE_SYSTEM_CMOCKA ?= 1
+ifeq ($(USE_SYSTEM_CMOCKA),1)
+cmocka_goals := unit-tests build-unit-tests run-unit-tests \
+	junit.xml-unit-tests coverage-report
+need_cmocka := $(strip \
+	$(filter $(cmocka_goals),$(MAKECMDGOALS)) \
+	$(filter build-tests/% run-tests/% try-tests/% tests/%,$(MAKECMDGOALS)))
+ifneq ($(need_cmocka),)
+ifeq ($(shell $(HOSTPKG_CONFIG) --atleast-version=2.0.5 cmocka || echo 1),1)
+$(warning No system cmocka >= 2.0.5, build from 3rdparty instead...)
+USE_SYSTEM_CMOCKA=0
+endif
+endif
+endif
 
 # Default includes
 TEST_CFLAGS := -include include/kconfig.h
@@ -41,7 +56,11 @@ TEST_CFLAGS += -I$(VBOOT_SOURCE)/firmware/include
 
 # Test specific includes
 TEST_CFLAGS += -I$(testsrc)/include
+ifeq ($(USE_SYSTEM_CMOCKA),1)
+TEST_CFLAGS += $(if $(need_cmocka),$(shell $(HOSTPKG_CONFIG) --cflags cmocka))
+else
 TEST_CFLAGS += -I$(cmockasrc)/include
+endif
 
 # Minimal subset of warnings and errors. Tests can be less strict than actual build.
 TEST_CFLAGS += -Wall -Wundef -Wstrict-prototypes -Wvla
@@ -61,7 +80,14 @@ endif
 TEST_CFLAGS += -D__TEST__
 
 # Link against CMocka
-TEST_LDFLAGS := -L$(dir $(CMOCKA_LIB)) -lcmocka -Wl,-rpath=$(dir $(CMOCKA_LIB))
+ifeq ($(USE_SYSTEM_CMOCKA),1)
+TEST_LDFLAGS := $(if $(need_cmocka),$(shell $(HOSTPKG_CONFIG) --libs cmocka),-lcmocka)
+TEST_CMOCKA_DEP :=
+else
+TEST_LDFLAGS := -L$(dir $(CMOCKA_LIB)) -lcmocka \
+	-Wl,--disable-new-dtags -Wl,-rpath,$(abspath $(dir $(CMOCKA_LIB)))
+TEST_CMOCKA_DEP := $(CMOCKA_LIB)
+endif
 
 TEST_LDFLAGS += -Wl,--gc-sections
 
@@ -159,7 +185,7 @@ $($(1)-objs): $(testobj)/$(1)/%.o: $$$$*.c $$($(1)-config-file)
 	done ; \
 	$(HOSTOBJCOPY) $$@.orig $$$$objcopy_wrap_flags $$@
 
-$($(1)-bin): $($(1)-objs) $(CMOCKA_LIB)
+$($(1)-bin): $($(1)-objs) $(TEST_CMOCKA_DEP)
 	$(HOSTCC) $$^ $($(1)-cflags) $$(TEST_LDFLAGS) -o $$@
 
 endef
@@ -182,8 +208,11 @@ DEPENDENCIES += $(addsuffix .d,$(basename $(all-test-objs)))
 # Build CMocka
 $(CMOCKA_LIB):
 	echo "*** Building CMOCKA ***"
+	if [ ! -f $(cmockasrc)/CMakeLists.txt ]; then \
+		git -C $(coreboottop) submodule update --init --checkout 3rdparty/cmocka; \
+	fi
 	mkdir -p $(cmockaobj)
-	cd $(cmockaobj) && $(CMAKE) $(abspath $(cmockasrc))
+	cd $(cmockaobj) && $(CMAKE) -DWITH_EXAMPLES=OFF $(abspath $(cmockasrc))
 	$(MAKE) -C $(cmockaobj)
 
 # Kconfig targets
@@ -225,6 +254,14 @@ $(addprefix run-,$(alltests)): run-%: $$(%-bin)
 	rm -f $(testobj)/junit-libpayload-$(subst /,_,$(patsubst $(testobj)/%/,%,$(dir $^)))\(*\).xml
 	rm -f $(testobj)/$(subst /,_,$^).failed
 	-$^ || echo failed > $(testobj)/$(subst /,_,$^).failed
+ifeq ($(JUNIT_OUTPUT),y)
+# cmocka 2.0.x escapes '/' as HTML5 '&sol;', which is invalid XML 1.0.
+	for xml in $(testobj)/junit-libpayload-$(subst /,_,$(patsubst $(testobj)/%/,%,$(dir $^)))\(*\).xml; do \
+		if [ -f "$$xml" ]; then \
+			sed -e 's/&sol;/\//g' "$$xml" > "$$xml.tmp" && mv "$$xml.tmp" "$$xml"; \
+		fi; \
+	done
+endif
 
 $(addprefix build-,$(alltests)): build-%: $$(%-bin)
 

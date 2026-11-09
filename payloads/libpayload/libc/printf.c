@@ -439,8 +439,8 @@ static int printf_core(const char *fmt, struct printf_spec *ps, va_list ap)
 	char c;
 	qualifier_t qualifier;	/* Type of argument */
 	int base;		/* Base in which a numeric parameter will be printed */
-	uint64_t number;	/* Argument value */
-	size_t size;		/* Byte size of integer parameter */
+	uint64_t number = 0;	/* Argument value */
+	size_t size = 0;	/* Byte size of integer parameter */
 	int width, precision;
 	uint64_t flags;
 

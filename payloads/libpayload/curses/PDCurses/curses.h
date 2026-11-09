@@ -78,7 +78,7 @@ PDCurses portable platform definitions list:
  */
 
 #ifdef CHTYPE_LONG
-# if _LP64
+# if defined(_LP64) && _LP64
 typedef unsigned int chtype;
 # else
 typedef unsigned long chtype;  /* 16-bit attr + 16-bit char */

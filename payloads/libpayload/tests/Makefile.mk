@@ -33,7 +33,7 @@ TEST_CONFIG_ := CONFIG_LP_
 USE_SYSTEM_CMOCKA ?= 1
 ifeq ($(USE_SYSTEM_CMOCKA),1)
 cmocka_goals := unit-tests build-unit-tests run-unit-tests \
-	junit.xml-unit-tests coverage-report
+	junit.xml-unit-tests coverage-init coverage-report
 need_cmocka := $(strip \
 	$(filter $(cmocka_goals),$(MAKECMDGOALS)) \
 	$(filter build-tests/% run-tests/% try-tests/% tests/%,$(MAKECMDGOALS)))
@@ -251,7 +251,9 @@ $(addprefix run-,$(alltests)): export CMOCKA_XML_FILE=$(testobj)/junit-libpayloa
 endif
 
 $(addprefix run-,$(alltests)): run-%: $$(%-bin)
+ifeq ($(JUNIT_OUTPUT),y)
 	rm -f $(testobj)/junit-libpayload-$(subst /,_,$(patsubst $(testobj)/%/,%,$(dir $^)))\(*\).xml
+endif
 	rm -f $(testobj)/$(subst /,_,$^).failed
 	-$^ || echo failed > $(testobj)/$(subst /,_,$^).failed
 ifeq ($(JUNIT_OUTPUT),y)
@@ -308,22 +310,75 @@ clean-junit.xml-unit-tests:
 # to generate a coverage report without first having built and run the code
 # with code coverage. absence of COV=1 will be corrected.
 
-.PHONY: coverage-report clean-coverage-report
+LCOV ?= lcov
+GENHTML ?= genhtml
+COV_BASELINE ?= 0
+COV_HTML ?= 0
+
+LCOV_MAJOR := $(shell $(LCOV) --version 2>/dev/null | \
+	sed -n 's/.*version \([0-9]*\).*/\1/p')
+ifneq ($(filter-out 0 1,$(LCOV_MAJOR)),)
+LCOV_FLAGS := --rc branch_coverage=1 \
+	--ignore-errors inconsistent,mismatch,negative,unused,empty
+GENHTML_FLAGS := --branch-coverage \
+	--ignore-errors inconsistent,corrupt,mismatch,negative,unused,empty
+else
+LCOV_FLAGS := --rc lcov_branch_coverage=1
+GENHTML_FLAGS := --branch-coverage
+endif
+LCOV_EXCLUDES := --exclude '$(testsrc)/*' --exclude '$(abspath $(testsrc))/*' --exclude '$(abspath $(coreboottop))/tests/*' \
+	--exclude '*/3rdparty/*' --exclude '/usr/include/*' \
+	--exclude '/usr/lib/*'
+
+coverage_baseline_obj := $(obj)/coverage_baseline
+coverage_baseline_lcov_dirs = -d $(testobj) \
+	$(if $(filter 1,$(COV_BASELINE)),-d $(coverage_baseline_obj))
+
+.PHONY: coverage-init coverage-report clean-coverage-report
 
 ifeq ($(COV),1)
+coverage-init:
+ifeq ($(COV_BASELINE),1)
+	mkdir -p $(coverage_baseline_obj)
+	cp $(TEST_DEFAULT_CONFIG) $(coverage_baseline_obj)/.config
+	$(MAKE) COV=0 V=$(V) Q=$(Q) VBOOT_SOURCE=$(VBOOT_SOURCE) \
+		obj=$(coverage_baseline_obj) objutil=$(objutil) \
+		DOTCONFIG=$(coverage_baseline_obj)/.config olddefconfig
+	$(MAKE) COV=0 V=$(V) Q=$(Q) VBOOT_SOURCE=$(VBOOT_SOURCE) \
+		obj=$(coverage_baseline_obj) objutil=$(objutil) \
+		DOTCONFIG=$(coverage_baseline_obj)/.config \
+		EXTRA_CFLAGS="-Og --coverage" real-all
+endif
+	mkdir -p $(testobj)
+	$(LCOV) $(LCOV_FLAGS) -c -i $(coverage_baseline_lcov_dirs) \
+		-o $(testobj)/baseline.info $(LCOV_EXCLUDES)
+
 coverage-report:
-	lcov -o $(testobj)/tests.info -c -d $(testobj) --exclude '$(testsrc)/*'
-	# TODO: figure out issues with inconsistent and corrupt data
-	# genhtml -q -o $(coverage-dir) -t "coreboot unit tests" -s $(testobj)/tests.info
+	rm -f $(testobj)/run.info
+	$(LCOV) $(LCOV_FLAGS) -c -d $(testobj) \
+		-o $(testobj)/run.info $(LCOV_EXCLUDES)
+	if [ -s $(testobj)/baseline.info ] && [ -s $(testobj)/run.info ]; then \
+		$(LCOV) $(LCOV_FLAGS) -a $(testobj)/baseline.info \
+			-a $(testobj)/run.info -o $(testobj)/tests.info; \
+	elif [ -s $(testobj)/run.info ]; then \
+		cp $(testobj)/run.info $(testobj)/tests.info; \
+	else \
+		cp $(testobj)/baseline.info $(testobj)/tests.info; \
+	fi
+	cp $(testobj)/tests.info $(testobj)/lcov.info
+ifeq ($(COV_HTML),1)
+	$(GENHTML) $(GENHTML_FLAGS) -q -o $(coverage-dir) \
+		-t "libpayload unit tests" -s $(testobj)/tests.info
+endif
 
 clean-coverage-report:
-	rm -Rf $(coverage-dir)
+	rm -Rf $(coverage-dir) $(coverage_baseline_obj) \
+		$(testobj)/baseline.info $(testobj)/run.info \
+		$(testobj)/tests.info $(testobj)/lcov.info
 else
-coverage-report:
-	COV=1 V=$(V) $(MAKE) coverage-report
-
-clean-coverage-report:
-	COV=1 V=$(V) $(MAKE) clean-coverage-report
+coverage-init coverage-report clean-coverage-report:
+	$(MAKE) COV=1 COV_BASELINE=$(COV_BASELINE) \
+		COV_HTML=$(COV_HTML) USE_SYSTEM_CMOCKA=$(USE_SYSTEM_CMOCKA) V=$(V) Q=$(Q) $@
 endif
 
 unit-tests: build-unit-tests run-unit-tests
@@ -363,6 +418,7 @@ help-unit-tests help::
 	@echo  '  list-unit-tests       - List all unit-tests'
 	@echo  '  <unit-test>           - Build and run single unit-test'
 	@echo  '  clean-<unit-test>     - Remove single unit-test build artifacts'
+	@echo  '  coverage-init         - Capture zero-baseline coverage info'
 	@echo  '  coverage-report       - Generate a code coverage report'
 	@echo  '  clean-coverage-report - Remove the code coverage report'
 	@echo

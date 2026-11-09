@@ -149,8 +149,9 @@ ifneq ($(filter help%, $(MAKECMDGOALS)),)
 NOCOMPILE := 1
 UNIT_TEST := 1
 else
-ifneq ($(filter %-test %-tests %coverage-report, $(MAKECMDGOALS)),)
-ifneq ($(filter-out %-test %-tests %coverage-report, $(MAKECMDGOALS)),)
+cov_goals := %coverage-report coverage-init
+ifneq ($(filter %-test %-tests $(cov_goals), $(MAKECMDGOALS)),)
+ifneq ($(filter-out %-test %-tests $(cov_goals), $(MAKECMDGOALS)),)
 $(error Cannot mix unit-tests targets with other targets)
 endif
 NOCOMPILE :=

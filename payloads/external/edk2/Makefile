@@ -349,6 +349,14 @@ prep: $(EDK2_PATH) $(EDK2_PLATFORMS_PATH) checktools logo ipxe_rom
 .PHONY: $(WORKSPACE)/Build/UefiPayloadPkgX64/$(RELEASE_STR)_GCC/FV/UEFIPAYLOAD.fd
 $(WORKSPACE)/Build/UefiPayloadPkgX64/$(RELEASE_STR)_GCC/FV/UEFIPAYLOAD.fd: \
 	prep print
+	( \
+		echo '#!/bin/bash'; \
+		echo 'set -e'; \
+		echo 'export WORKSPACE=$(WORKSPACE)'; \
+		echo 'export PACKAGES_PATH=$(PACKAGES_PATH)'; \
+		echo 'source "$(EDK2_PATH)"/edksetup.sh'; \
+		echo 'build -a IA32 -a X64 -b $(RELEASE_STR) $(BUILD_STR) -D BUILD_ARCH=X64 -y $(WORKSPACE)/Build/UefiPayloadPkgX64/UEFIPAYLOAD.txt'; \
+	) > $(WORKSPACE)/build_uefipayload.sh
 	cd $(WORKSPACE); \
 		source $(EDK2_PATH)/edksetup.sh; \
 		echo -n "EDK2: Building... "; \
@@ -363,6 +371,14 @@ $(WORKSPACE)/Build/UefiPayloadPkgX64/$(RELEASE_STR)_GCC/FV/UEFIPAYLOAD.fd: \
 .PHONY: $(WORKSPACE)/Build/UefiPayloadPkgIA32/UniversalPayload.fit
 $(WORKSPACE)/Build/UefiPayloadPkgIA32/UniversalPayload.fit: \
 	prep print
+	( \
+		echo '#!/bin/bash'; \
+		echo 'set -e'; \
+		echo 'export WORKSPACE=$(WORKSPACE)'; \
+		echo 'export PACKAGES_PATH=$(PACKAGES_PATH)'; \
+		echo 'source "$(EDK2_PATH)"/edksetup.sh'; \
+		echo 'bash "$(EDK2_PATH)"/UefiPayloadPkg/UniversalPayloadBuild.sh -a IA32 -b $(RELEASE_STR) $(BUILD_STR) -D BUILD_ARCH=IA32 --Fit --pcd gUefiPayloadPkgTokenSpaceGuid.PcdHandOffFdtEnable=TRUE'; \
+	) > $(WORKSPACE)/build_universal_payload.sh
 	cd $(WORKSPACE); \
 		source $(EDK2_PATH)/edksetup.sh; \
 		echo -n "EDK2: Building... "; \

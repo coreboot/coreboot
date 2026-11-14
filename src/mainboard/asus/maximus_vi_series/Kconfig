@@ -1,9 +1,7 @@
 ## SPDX-License-Identifier: GPL-2.0-only
 
-if BOARD_ASUS_MAXIMUS_VI_FORMULA
-
-config BOARD_SPECIFIC_OPTIONS
-	def_bool y
+config BOARD_ASUS_MAXIMUS_VI_SERIES
+	def_bool n
 	select BOARD_ROMSIZE_KB_8192
 	select DRIVERS_ASMEDIA_ASM1061
 	select HAVE_ACPI_RESUME
@@ -18,16 +16,27 @@ config BOARD_SPECIFIC_OPTIONS
 	select SOUTHBRIDGE_INTEL_LYNXPOINT
 	select SUPERIO_NUVOTON_NCT6791D
 
+config BOARD_ASUS_MAXIMUS_VI_FORMULA
+	select BOARD_ASUS_MAXIMUS_VI_SERIES
+
+if BOARD_ASUS_MAXIMUS_VI_SERIES
+
+config MAINBOARD_DIR
+	default "asus/maximus_vi_series"
+
+config MAINBOARD_PART_NUMBER
+	default "Maximus VI FORMULA" if BOARD_ASUS_MAXIMUS_VI_FORMULA
+
+config VARIANT_DIR
+	default "maximus_vi_formula" if BOARD_ASUS_MAXIMUS_VI_FORMULA
+
+config DEVICETREE
+	default "variants/\$(CONFIG_VARIANT_DIR)/devicetree.cb"
+
 config CBFS_SIZE
 	default 0x680000
 
-config MAINBOARD_DIR
-	default "asus/maximus_vi_formula"
-
-config MAINBOARD_PART_NUMBER
-	default "Maximus VI FORMULA"
-
 config USBDEBUG_HCD_INDEX
-	default 2	# Rear:		USB7~10: Top
-			# Header:	USB3_12
+	default 2
+
 endif

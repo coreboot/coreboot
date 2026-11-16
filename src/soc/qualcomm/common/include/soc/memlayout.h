@@ -14,4 +14,7 @@
 #define AOPSRAM_START(addr) REGION_START(aopsram, addr)
 #define AOPSRAM_END(addr) REGION_END(aopsram, addr)
 
+#define SOCCPSRAM_START(addr) REGION_START(soccpsram, addr)
+#define SOCCPSRAM_END(addr) REGION_END(soccpsram, addr)
+
 #endif  /* _SOC_QUALCOMM_MEMLAYOUT_H_ */

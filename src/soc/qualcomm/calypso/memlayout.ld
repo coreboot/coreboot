@@ -48,6 +48,10 @@
  *               |                 Linux Kernel Reserve                     |      |        |
  * 0xA0000000    +----------------------------------------------------------+      |        |
  *               |                ... Usable memory ...                     |      |        |
+ * 0x95F14000    +----------------------------------------------------------+      |        |
+ *               |                   dram_dcd_meta                          |      |        |
+ * 0x95F10000    +----------------------------------------------------------+      |        |
+ *               |                   dram_sdi_meta                          |      |        |
  * 0x95F0C000    +----------------------------------------------------------+      |        |
  *               |                   dram_soccp_dtb_meta                    |      |        |
  * 0x95F08000    +----------------------------------------------------------+      |        |
@@ -95,6 +99,10 @@
  * 0x82800000    +----------------------------------------------------------+      |        |
  *               |                   dram_tz_static                         |      |        |
  * 0x82700000    +----------------------------------------------------------+      |        |
+ *               |                ... Usable memory ...                     |      |        |
+ * 0x823E0000    +----------------------------------------------------------+      |        |
+ *               |                       dram_sdi                           |      |        |
+ * 0x823A0000    +----------------------------------------------------------+      |        |
  *               |                ... Usable memory ...                     |      |        |
  * 0x82200000    +----------------------------------------------------------+      |        |
  *               |                      dram_acpi_ta                        |      |        |
@@ -189,6 +197,8 @@
  * 0x14A46000    +----------------------------------------------------------+      |
  *               |                  apdp_ramdump_meta                       |      |
  * 0x14A45000    +----------------------------------------------------------+      |
+ *               |                    cpr_settings                          |      |
+ * 0x14A44000    +----------------------------------------------------------+      |
  *               |                       qclib                              |      |
  * 0x148A0000    +----------------------------------------------------------+      |
  *               |                    ddr_training                          |      |
@@ -201,12 +211,10 @@
  * 0x1485A000    +----------------------------------------------------------+      |
  *               |                    cdt_data (optional)                   |      |
  * 0x14859000    +----------------------------------------------------------+      |
- *               |                    cpr_settings                          |      |
- * 0x14858000    +----------------------------------------------------------+      |
  *               |                    VBOOT2_WORK                           |      |
- * 0x14855000    +----------------------------------------------------------+      |
+ * 0x14856000    +----------------------------------------------------------+      |
  *               |         OVERLAP_DECOMPRESSOR_VERSTAGE_ROMSTAGE           |      |
- * 0x14830000    +----------------------------------------------------------+      |
+ * 0x14831000    +----------------------------------------------------------+      |
  *               |              BOOTBLOCK / dtb (shared region)             |      |
  * 0x14819000    +----------------------------------------------------------+      |
  *               |                   pbl_timestamps                         |      v
@@ -246,11 +254,23 @@
  *               |                ... Usable memory ...                     |      |
  * 0x0B000000    +----------------------------------------------------------+      v
  *               +----------------------------------------------------------+ <---------
+ *               |         ... (Memory not mapped: Unavailable) ...         | XXXXXXXXX
+ * 0x00F00000    +----------------------------------------------------------+ <---------
+ *               |                ... Usable memory ...                     |      ^
+ * 0x00D2C000    +----------------------------------------------------------+      |
+ *               |             soccp_rvcp_crash_debug_ram                   | SOCCPSRAM
+ * 0x00D20000    +----------------------------------------------------------+      |
+ *               |                ... Usable memory ...                     |      v
+ * 0x00D00000    +----------------------------------------------------------+ <---------
  *
  */
 
 SECTIONS
 {
+	SOCCPSRAM_START(0x00D00000)
+	REGION(soccp_rvcp_crash_debug_ram, 0x00D20000, 0xC000, 4K)
+	SOCCPSRAM_END(0x00F00000)
+
 	AOPSRAM_START(0x0B000000)
 	REGION(aop_code_ram, 0x0B080000, 0x58000, 4K)
 	REGION(aop_data_ram, 0x0B100000, 0x28000, 4K)
@@ -273,13 +293,12 @@ SECTIONS
 	REGION(pbl_timestamps, 0x14800000, 84K, 4K)
 #if ENV_BOOTBLOCK || ENV_DECOMPRESSOR
 	BOOTBLOCK(0x14819000, 60K)
-	REGION(bootblock_reserved, 0x14828000, 32K, 4K)
+	REGION(bootblock_reserved, 0x14828000, 36K, 4K)
 #else
-	REGION(dtb, 0x14819000, 92K, 4K)
+	REGION(dtb, 0x14819000, 96K, 4K)
 #endif
-	OVERLAP_DECOMPRESSOR_VERSTAGE_ROMSTAGE(0x14830000, 148K)
-	VBOOT2_WORK(0x14855000, 12K)
-	REGION(cpr_settings, 0x14858000, 4K, 4K)
+	OVERLAP_DECOMPRESSOR_VERSTAGE_ROMSTAGE(0x14831000, 148K)
+	VBOOT2_WORK(0x14856000, 12K)
 #if CONFIG(SOC_QUALCOMM_CDT)
 	REGION(cdt_data, 0x14859000, 4K, 4K)
 #endif
@@ -287,7 +306,8 @@ SECTIONS
 	PRERAM_STACK(0x14876000, 16K)
 	PRERAM_CBMEM_CONSOLE(0x1487A000, 24K)
 	REGION(ddr_training, 0x14880000, 128K, 4K)
-	REGION(qclib, 0x148A0000, 1684K, 4K)
+	REGION(qclib, 0x148A0000, 1680K, 4K)
+	REGION(cpr_settings, 0x14A44000, 4K, 4K)
 	REGION(apdp_ramdump_meta, 0x14A45000, 4K, 4K)
 	PRERAM_DMA_COHERENT(0x14A46000, 8K)
 	REGION(qc_blob_meta, 0x14A48000, 16K, 4K)
@@ -339,6 +359,7 @@ SECTIONS
 	REGION(dram_softsku, 0x81DA8000, 0x9000, 4K)
 	REGION(dram_pdp_ns, 0x81E00000, 0x200000, 4K)
 	REGION(dram_acpi_ta, 0x82000000, 0x200000, 4K)
+	REGION(dram_sdi, 0x823A0000, 0x40000, 4K)
 	REGION(dram_tz_static, 0x82700000, 0x100000, 4K)
 	REGION(dram_xbl_scratch_buf2, 0x82800000, 0x1C0000, 4K)
 	REGION(dram_xbl_scratch_buf1, 0x83F00000, 0x100000, 4K)
@@ -357,6 +378,8 @@ SECTIONS
 	REGION(dram_hyp_ac_meta, 0x95F00000, 16K, 4K)
 	REGION(dram_soccp_meta, 0x95F04000, 16K, 4K)
 	REGION(dram_soccp_dtb_meta, 0x95F08000, 16K, 4K)
+	REGION(dram_sdi_meta, 0x95F0C000, 16K, 4K)
+	REGION(dram_dcd_meta, 0x95F10000, 16K, 4K)
 	REGION(dram_bert, 0xD6F00000, 0x100000, 4K)
 	REGION(dram_hyp_ac, 0xD7000000, 0x19000, 4K)
 	REGION(dram_tz_ac, 0xD7019000, 0x10000, 4K)

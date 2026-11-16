@@ -160,11 +160,10 @@ static const struct pad_config gpio_table[] = {
 	PAD_NC(GPP_E10, NONE),
 	/* GPP_E11:     NC (no SPI fingerprint) */
 	PAD_NC(GPP_E11, NONE),
-	/* Touchpad interface disabled until its controller configuration is defined. */
 	/* GPP_E12:     TPAD_I2C1_CLK */
-	PAD_NC(GPP_E12, NONE),
+	PAD_CFG_NF(GPP_E12, NONE, DEEP, NF1),
 	/* GPP_E13:     TPAD_I2C1_SDA */
-	PAD_NC(GPP_E13, NONE),
+	PAD_CFG_NF(GPP_E13, NONE, DEEP, NF1),
 	/* GPP_E14:     GSC_SOC_INT_ODL */
 	PAD_CFG_GPI_APIC_LOCK(GPP_E14, NONE, LEVEL, INVERT, LOCK_CONFIG),
 	/* GPP_E15:     Test point */
@@ -174,7 +173,7 @@ static const struct pad_config gpio_table[] = {
 	/* GPP_E17:     NC (no SPI fingerprint) */
 	PAD_NC(GPP_E17, NONE),
 	/* GPP_E18:     TCHPAD_INT_N */
-	PAD_NC(GPP_E18, NONE),
+	PAD_CFG_NF(GPP_E18, NONE, DEEP, NF3),
 	/* GPP_E21:     I2C_PMC_PD_INT_N */
 	PAD_CFG_NF(GPP_E21, NONE, DEEP, NF1),
 	/* GPP_E22:     NC */
@@ -311,7 +310,8 @@ static const struct pad_config gpio_table[] = {
 	/* GPP_V16:     GPP_V16_VCCST_EN */
 	PAD_CFG_NF(GPP_V16, NONE, DEEP, NF1),
 
-	PAD_NC(GPP_VGPIO3_THC0, NONE),
+	/* GPP_VGPIO3_THC0: THC0_WOT */
+	PAD_CFG_GPI_APIC_DRIVER(GPP_VGPIO3_THC0, NONE, PLTRST, LEVEL, NONE),
 	PAD_NC(GPP_VGPIO3_THC1, NONE),
 };
 

@@ -228,9 +228,28 @@ chip soc/intel/pantherlake
 
 		device ref iaa off end
 
-		# Touchpad: E12/E13/E18; touchscreen: F12/F13/F18.
-		# Enable after controller mode, device identity and sequencing are defined.
-		device ref thc0 off end
+		device ref thc0 on
+			register "thc_wake_on_touch[0]" = "true"
+			register "thc_mode[0]" = "THC_HID_I2C_MODE"
+			chip drivers/intel/touch
+				register "name" = "INTEL_THC0_NAME"
+				register "mode" = "THC_HID_I2C_MODE"
+				register "connected_device" = "TH_SENSOR_GENERIC"
+				# Both touchpad suppliers use PCT3448QC with the same bus parameters.
+				register "dev_hidi2c.intf.hidi2c.addr" = "0x2c"
+				register "dev_hidi2c.intf.hidi2c.descriptor_address" = "0x0020"
+				register "dev_hidi2c.intf.hidi2c.connection_speed" = "I2C_SPEED_FAST"
+				register "dev_hidi2c.intf.hidi2c.interrupt_delay_value" = "100"
+				register "dev_hidi2c.intf.hidi2c.max_frame_size_value" = "128"
+				register "wake_on_touch" = "true"
+				register "wake_gpio" = "ACPI_GPIO_IRQ_LEVEL_LOW_WAKE(GPP_VGPIO3_THC0)"
+				register "add_acpi_dma_property" = "true"
+				register "active_ltr" = "1"
+				register "idle_ltr" = "0"
+				device generic 0 on end
+			end
+		end
+		# Touchscreen configuration is not yet defined.
 		device ref thc1 off end
 
 		device ref tbt_pcie_rp0 off end

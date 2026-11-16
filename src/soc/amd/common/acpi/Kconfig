@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+config AMD_PEP_ACPI_HID
+	string
+	default "AMDI0005"
+	help
+	  The ACPI hardware ID exposed by the AMD PEP device

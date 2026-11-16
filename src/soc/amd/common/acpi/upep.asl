@@ -24,7 +24,7 @@ External(\_SB.MS0X, MethodObj)
  */
 Scope (\_SB) {
 	Device (PEP) {
-		Name (_HID, "AMDI0005")
+		Name (_HID, CONFIG_AMD_PEP_ACPI_HID)
 		Name (_CID, EisaId ("PNP0D80"))
 		Name (_UID, 1)
 

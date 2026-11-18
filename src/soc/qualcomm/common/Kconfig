@@ -12,6 +12,13 @@ config QC_COMMON_QUPV3_2
 	help
 	  Selected by chipsets that has QUPv3 HW Version 2.
 
+config QC_COMMON_QUPV3_HW_V4_2
+	bool
+	select QC_COMMON_QUPV3_2
+	default n
+	help
+	  Selected by chipsets with QUPv3 HW Version MAJOR=4, MINOR=2
+
 config QMP_PHY_2X2_1X4
 	bool
 	default n

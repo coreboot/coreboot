@@ -45,10 +45,16 @@ struct clock_freq_config {
 	uint16_t d_2;
 };
 
+#if CONFIG(QC_COMMON_QUPV3_HW_V4_2)
+#define QUP_V3_CLOCK_RESERVE_FIELD_SIZE 0x0c
+#else
+#define QUP_V3_CLOCK_RESERVE_FIELD_SIZE 0x08
+#endif
+
 struct qupv3_clock {
 	u32 cbcr;
 #if CONFIG(QC_COMMON_QUPV3_2)
-	u8 _res0[0x08];
+	u8 _res0[QUP_V3_CLOCK_RESERVE_FIELD_SIZE];
 #endif
 	struct clock_rcg_mnd clk;
 	struct clock_rcg_dfsr dfsr_clk;

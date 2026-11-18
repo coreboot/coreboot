@@ -50,6 +50,16 @@ Scope (\_SB.PCI0.GP41)
 	{
 		Name (_ADR, 0x01) /* Device 0, Function 1 */
 		Name (_S0W, 4)
+		Name (_PR0, Package () { PWRS })
+		Name (_PR3, Package () { PWRS })
+
+		PowerResource (PWRS, 0, 0)
+		{
+			Name (PW3S, 1)
+			Method (_STA, 0, Serialized) { Return (PW3S) }
+			Method (_ON, 0, Serialized) { PW3S = One }
+			Method (_OFF, 0, Serialized) { PW3S = Zero }
+		}
 	}
 
 	Device (PSP)
@@ -103,6 +113,16 @@ Scope (\_SB.PCI0.GP43)
 			\_SB.ALIB (ALIB_FUNCTION_USB4_ROUTER_HOST_RESET, Zero)
 		}
 		Name (_PRW, Package (0x02) {XHCI_GEVENT, 0x04})
+		Name (_PR0, Package () { PWRS })
+		Name (_PR3, Package () { PWRS })
+
+		PowerResource (PWRS, 0, 0)
+		{
+			Name (PW3S, 1)
+			Method (_STA, 0, Serialized) { Return (PW3S) }
+			Method (_ON, 0, Serialized) { PW3S = One }
+			Method (_OFF, 0, Serialized) { PW3S = Zero }
+		}
 	}
 
 	Device (NHI1)
@@ -114,5 +134,15 @@ Scope (\_SB.PCI0.GP43)
 			\_SB.ALIB (ALIB_FUNCTION_USB4_ROUTER_HOST_RESET, One)
 		}
 		Name (_PRW, Package (0x02) {XHCI_GEVENT, 0x04})
+		Name (_PR0, Package () { PWRS })
+		Name (_PR3, Package () { PWRS })
+
+		PowerResource (PWRS, 0, 0)
+		{
+			Name (PW3S, 1)
+			Method (_STA, 0, Serialized) { Return (PW3S) }
+			Method (_ON, 0, Serialized) { PW3S = One }
+			Method (_OFF, 0, Serialized) { PW3S = Zero }
+		}
 	}
 }

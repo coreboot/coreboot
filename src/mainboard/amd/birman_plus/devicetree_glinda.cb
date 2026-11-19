@@ -21,6 +21,13 @@ chip soc/amd/glinda
 		.flash_ch_en = 0,
 	}"
 
+	register "common_config.acp_config" = "{
+		.acp_pin_cfg = ACP_PINS_HDA_3SDI_PDM6_I2S,
+		.acp_i2s_wake_enable = 0,
+		.acp_pme_enable = 0,
+		.dmic_present = 1,
+	}"
+
 	register "system_configuration" = "2"
 
 	register "slow_ppt_limit_mW" = "45000"
@@ -222,6 +229,7 @@ chip soc/amd/glinda
 				end
 			end
 			device ref acp on end # Audio Processor (ACP)
+			device ref hda on end # Audio Processor HD Audio Controller (main AZ)
 		end
 		device ref gpp_bridge_c on  # Internal GPP Bridge 2 to Bus C
 			device ref xhci_0 on # USB 3.1 (USB0)

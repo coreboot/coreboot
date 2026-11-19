@@ -509,6 +509,16 @@ void acpigen_write_processor_device(unsigned int cpu_index)
 	acpigen_write_name_integer("_UID", cpu_index);
 }
 
+void acpigen_write_processor_container(const char *name, const unsigned int uid)
+{
+	acpigen_emit_ext_op(DEVICE_OP);
+	acpigen_write_len_f();
+	acpigen_emit_namestring(name);
+	acpigen_write_name_string("_HID", "ACPI0010");
+	acpigen_write_name_string("_CID", "PNP0A05");
+	acpigen_write_name_integer("_UID", uid);
+}
+
 void acpigen_write_processor_package(const char *const name, const unsigned int first_core,
 				     const unsigned int core_count)
 {

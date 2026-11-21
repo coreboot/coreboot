@@ -1,0 +1,6 @@
+Category: desktop
+ROM protocol: SPI
+Flashrom support: n
+ROM package: DIP-8
+ROM socketed: y
+Release year: 2014

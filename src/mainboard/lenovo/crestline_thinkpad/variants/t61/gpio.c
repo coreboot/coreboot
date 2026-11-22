@@ -11,6 +11,9 @@
  * Same as the X61, except GPIO18 (output, high, blinking) and GPIO24
  * (output, low). IO_SEL bits of native pins are left at 0.
  *
+ * Also used for the R61, where the vendor BIOS 7KET64WW programs the same
+ * configuration. Only the levels of some inputs differ.
+ *
  * ICH8M-E GPIO is register-compatible with the ICH7 common GPIO framework.
  * For direction: 0 = output, 1 = input (GP_IO_SEL convention).
  * GPI_INV inverts the polarity of GPIO inputs for SMI/SCI edge detection.

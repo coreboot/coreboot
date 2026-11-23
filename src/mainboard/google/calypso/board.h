@@ -10,6 +10,13 @@
 /* GPIO Pin Definitions */
 #define GPIO_SOC_TCHPAD_REPORT_EN_L	2
 #define GPIO_SOC_TCHPAD_INT_ODL		3
+/*
+ * NOTE: coreboot, depthcharge, and the Linux kernel devicetree still claim
+ * GPIO 19 as edp_bl_reg_en / GPIO_PANEL_BACKLIGHT_PWR (inherited from
+ * Qualcomm's CRD reference design) and actively drive it HIGH/LOW
+ * with the display backlight sequence.
+ */
+#define GPIO_SOC_TPAD_HAPTIC_DISABLE	19
 #define GPIO_SOC_WP_OD			27
 #define GPIO_SAR0_INT_ODL		30
 #define GPIO_SAR1_INT_ODL		31

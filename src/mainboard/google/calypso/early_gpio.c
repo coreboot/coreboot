@@ -50,6 +50,7 @@ static const struct gpio_config default_gpio_table[] = {
 	 * the connected peripherals are held in reset/disabled during boot.
 	 */
 	GPIO_CFG_OUT_LOW(GPIO_TCHSCR_RST_L),
+	GPIO_CFG_OUT_LOW(GPIO_SOC_TPAD_HAPTIC_DISABLE),
 };
 
 void configure_gpios_defaults(void)

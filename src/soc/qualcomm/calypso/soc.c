@@ -61,15 +61,13 @@ static struct device_operations pci_domain_ops = {
 	.enable = &qcom_setup_pcie_host,
 };
 
+/* HYP (5 MiB/GiB) + ACDB (0.5 MiB/GiB) + 1 MiB S2 PT + 3 MiB SMMU debug */
 static uint64_t calc_acdb_carveout_size(void)
 {
-/*
- * Carevout calculation (in MiB) = (n*0.5)+1+81 where n is size of DDR in GiB.
- * Hyp debug buffer - 81 MiB
- * ACDB carveout - (n*0.5)+1
- */
+	uint64_t ddr_gib = region_sz(ddr_region) / GiB;
 
-	return (((region_sz(ddr_region) / GiB) / 2 + 1 + 81) * MiB);
+	return (ddr_gib * 11 / 2 + 4) * MiB;
+
 }
 
 static uint64_t calc_mte_size(void)

@@ -38,3 +38,109 @@ Device (EC0)
 		}
 	}
 }
+
+#if CONFIG(ENABLE_SDCARD_BIRMANPLUS)
+/* SD Express card reader (RTS5261) behind GPP 2.2 */
+Scope (\_SB.PCI0.GP12)
+{
+	// Hint OS about dependency to EC
+	Name (_DEP, Package (0x01)
+	{
+		\_SB.PCI0.LPCB.EC0
+	})
+
+	Name (_S0W, 0x04)	/* ACPI_DEVICE_SLEEP_D3_COLD */
+
+	/* PCIE_SD_WAKE_L on AGPIO3 / GEVENT_2 */
+	Name (_PRW, Package (0x02) { 0x02, 0x03 })
+
+	Name (_DSD, Package (0x02)
+	{
+		ToUUID ("6211e2c0-58a3-4af3-90e1-927a4e0c55a4"),
+		Package (0x01)
+		{
+			Package (0x02) { "HotPlugSupportInD3", 1 }
+		}
+	})
+
+	Name (_PR0, Package (0x01) { PRSD })
+	Name (_PR3, Package (0x01) { PRSD })
+
+	PowerResource (PRSD, 0, 0)
+	{
+		Method (_STA, 0, Serialized)
+		{
+			// coreboot leaves the card reader powered, report 'ON' until EC is ready
+			If (\_SB.PCI0.LPCB.EC0.OKEC == 0)
+			{
+				Return (One)
+			}
+
+			/* Access to SDPW and SDRS is very slow as it's behind an I2C mux! */
+			Return (\_SB.PCI0.LPCB.EC0.SDPW && \_SB.PCI0.LPCB.EC0.SDRS)
+		}
+
+		Method (_ON, 0, Serialized)
+		{
+			/* When GP12 is off in the devicetree the method RETR() doesn't exist
+			 * in SSDT. Opt out when EC is not ready, GP12 is off or PR is already on. */
+			If ((\_SB.PCI0.LPCB.EC0.OKEC == One) && (_STA () == Zero) && CondRefOf(\_SB.PCI0.GP12.RETR))
+			{
+				\_SB.PCI0.LPCB.EC0.SDPW = One
+				/* Tpvperl: power stable to PERST# deassertion */
+				Sleep (100)
+				\_SB.PCI0.LPCB.EC0.SDRS = One
+
+				/* Backup PCI_PM_CTRL */
+				Local7 = STPM ()
+
+				/* Link only trains when the root port is in D0 */
+				SPMD (0)
+
+				/* Enable link and wait for it to train */
+				RETR ()
+
+				/* Restore PCI_PM_CTRL */
+				RSPM (Local7)
+
+				/* Clear slot presence detect */
+				DSLP ()
+			}
+		}
+
+		Method (_OFF, 0, Serialized)
+		{
+			/* When GP12 is off in the devicetree the method DSLP() doesn't exist
+			 * in SSDT. Opt out when EC is not ready, GP12 is off or PR is already off. */
+			If ((\_SB.PCI0.LPCB.EC0.OKEC == One) && (_STA () == One) && CondRefOf(\_SB.PCI0.GP12.DSLP))
+			{
+				/* Clear slot presence detect */
+				DSLP ()
+
+				/* Backup PCI_PM_CTRL */
+				Local7 = STPM ()
+
+				/* Set PM D0 state */
+				SPMD (0)
+
+				/* Disable ASPM */
+				DASP ()
+
+				/* Restore PCI_PM_CTRL */
+				RSPM (Local7)
+
+				/* Disable link */
+				LDIS ()
+
+				/* Assert reset and disable power */
+				\_SB.PCI0.LPCB.EC0.SDRS = Zero
+				\_SB.PCI0.LPCB.EC0.SDPW = Zero
+				Sleep (10)
+
+				/* Clear slot presence detect */
+				DSLP ()
+			}
+		}
+	}
+}
+#endif

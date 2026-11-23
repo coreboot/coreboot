@@ -196,7 +196,10 @@ chip soc/amd/glinda
 		device ref iommu on end
 		device ref gpp_bridge_2_1 on end # NVME SSD0
 		device ref gpp_bridge_2_2 on # SD Express
-			device pci 0.0 on end # RTS5261
+			chip drivers/pcie/rtd3/device
+				register "name" = ""SDCD""
+				device pci 0.0 on end # RTS5261
+			end
 		end
 		device ref gpp_bridge_2_3 on end # WLAN
 		device ref gpp_bridge_2_4 on # GBE

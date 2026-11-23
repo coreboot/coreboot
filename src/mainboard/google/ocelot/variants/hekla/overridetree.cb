@@ -13,6 +13,10 @@ fw_config
 		option TOUCHSCREEN_ILI2901A	1
 		option TOUCHSCREEN_None	2
 	end
+	field TOUCHSCREEN_SOC_INTERFACE 21 22
+		option TOUCHSCREEN_SOC_INTERFACE_I2C_THC	0
+		option TOUCHSCREEN_SOC_INTERFACE_I2C_LPSS	1
+	end
 	field SENSOR_HUB 23 23
 		option ISH_PRESENT	0
 		option ISH_ABSENT	1
@@ -29,6 +33,10 @@ fw_config
 	field TRACKPAD 32 34
 		option TRACKPAD_UNKNOWN	0
 		option TRACKPAD_PCT4802QR	1
+	end
+	field TRACKPAD_SOC_INTERFACE 37 38
+		option TRACKPAD_SOC_INTERFACE_I2C_THC	0
+		option TRACKPAD_SOC_INTERFACE_I2C_LPSS	1
 	end
 	field KB_BACKLIGHT 43 43
 		option KB_BACKLIGHT_ABSENT	0
@@ -83,6 +91,8 @@ chip soc/intel/pantherlake
 	register "serial_io_i2c_mode" = "{
 		[PchSerialIoIndexI2C0]  = PchSerialIoPci,
 		[PchSerialIoIndexI2C1]  = PchSerialIoPci,
+		[PchSerialIoIndexI2C4]  = PchSerialIoPci,
+		[PchSerialIoIndexI2C5]  = PchSerialIoPci,
 	}"
 
 	# Intel Common SoC Config
@@ -90,6 +100,8 @@ chip soc/intel/pantherlake
 	#| Field             |  Value                    |
 	#+-------------------+---------------------------+
 	#| I2C1              | TPM(cr50)                 |
+	#| I2C4              | Touchpad (LPSS)           |
+	#| I2C5              | Touchscreen (LPSS)        |
 	#+-------------------+---------------------------+
 	register "common_soc_config" = "{
 		.chipset_lockdown = CHIPSET_LOCKDOWN_COREBOOT,
@@ -97,6 +109,12 @@ chip soc/intel/pantherlake
 		.logo_bottom_margin = 200,
 		.i2c[1] = {
 			.early_init=1,
+			.speed = I2C_SPEED_FAST,
+		},
+		.i2c[4] = {
+			.speed = I2C_SPEED_FAST,
+		},
+		.i2c[5] = {
 			.speed = I2C_SPEED_FAST,
 		},
 	}"
@@ -382,11 +400,10 @@ chip soc/intel/pantherlake
 				device generic 0 on end
 			end
 		end
+		# Presence and PCI parent enablement are handled in variant.c.
 		device ref thc0 on
 			register "thc_wake_on_touch[0]" = "true"
 			register "thc_mode[0]" = "THC_HID_I2C_MODE"
-			probe TRACKPAD TRACKPAD_PCT4802QR
-			# THC0 is function 0; hence it needs to be enabled when THC1 is to be enabled.
 			chip drivers/intel/touch
 				register "name" = "INTEL_THC0_NAME"
 				register "mode" = "THC_HID_I2C_MODE"
@@ -403,13 +420,14 @@ chip soc/intel/pantherlake
 				register "idle_ltr" = "0"
 				register "connected_device" = "TH_SENSOR_GENERIC"
 				register "add_acpi_dma_property" = "true"
-				device generic 0 on end
+				device generic 0 alias thc0_touchpad on
+					probe TRACKPAD_SOC_INTERFACE TRACKPAD_SOC_INTERFACE_I2C_THC
+				end
 			end
 		end #Trackpad
 		device ref thc1 on
-			register "thc_wake_on_touch[1]" = "false"
+			register "thc_wake_on_touch[1]" = "true"
 			register "thc_mode[1]" = "THC_HID_I2C_MODE"
-			probe TOUCHSCREEN TOUCHSCREEN_ILI2901A
 			chip drivers/intel/touch
 				register "name" = "INTEL_THC1_NAME"
 				register "mode" = "THC_HID_I2C_MODE"
@@ -423,14 +441,16 @@ chip soc/intel/pantherlake
 				register "soc_hidi2c.fm_scl_high_period" = "130"
 				register "enable_gpio" = "ACPI_GPIO_OUTPUT_ACTIVE_HIGH(GPP_F08)"
 				register "report_gpio" = "ACPI_GPIO_OUTPUT_ACTIVE_HIGH(GPP_D19)"
-				register "wake_on_touch" = "false"
+				register "wake_on_touch" = "true"
 				# NOTE: Use GpioInt() in _CRS and does not use GPE.
 				register "wake_gpio" = "ACPI_GPIO_IRQ_LEVEL_LOW_WAKE(GPP_VGPIO3_THC1)"
 				register "active_ltr" = "1"
 				register "idle_ltr" = "0"
 				register "connected_device" = "TH_SENSOR_GENERIC"
 				register "add_acpi_dma_property" = "true"
-				device generic 0 on	end
+				device generic 0 alias thc1_touchscreen on
+					probe TOUCHSCREEN_SOC_INTERFACE TOUCHSCREEN_SOC_INTERFACE_I2C_THC
+				end
 			end
 		end #Touchscreen
 
@@ -468,5 +488,41 @@ chip soc/intel/pantherlake
 				device i2c 50 on end
 			end
 		end #I2C1
+		# Presence and PCI parent enablement are handled in variant.c.
+		device ref i2c4 on
+			chip drivers/i2c/hid
+				register "generic.hid" = ""PNP0C50""
+				register "generic.desc" = ""PIXART Touchpad""
+				register "generic.irq" = "ACPI_IRQ_WAKE_LEVEL_LOW(GPP_E18_IRQ)"
+				register "generic.wake" = "GPE0_DW2_18"
+				register "generic.detect" = "1"
+				register "hid_desc_reg_offset" = "0x01"
+				device i2c 15 alias i2c4_touchpad on
+					probe TRACKPAD_SOC_INTERFACE TRACKPAD_SOC_INTERFACE_I2C_LPSS
+				end
+			end
+		end # I2C4
+		device ref i2c5 on
+			chip drivers/i2c/hid
+				register "generic.hid" = ""ILIT2901""
+				register "generic.desc" = ""ILI Touchscreen""
+				register "generic.irq" = "ACPI_IRQ_LEVEL_LOW(GPP_F18_IRQ)"
+				register "generic.wake" = "GPE0_DW1_18"
+				register "generic.probed" = "1"
+				register "generic.reset_gpio" = "ACPI_GPIO_OUTPUT_ACTIVE_LOW(GPP_F16)"
+				register "generic.reset_delay_ms" = "10"
+				register "generic.reset_off_delay_ms" = "4"
+				register "generic.enable_gpio" = "ACPI_GPIO_OUTPUT_ACTIVE_HIGH(GPP_F08)"
+				register "generic.enable_delay_ms" = "12"
+				register "generic.stop_gpio" = "ACPI_GPIO_OUTPUT_ACTIVE_LOW(GPP_D19)"
+				register "generic.stop_delay_ms" = "105"
+				register "generic.stop_off_delay_ms" = "5"
+				register "generic.has_power_resource" = "1"
+				register "hid_desc_reg_offset" = "0x01"
+				device i2c 41 alias i2c5_touchscreen on
+					probe TOUCHSCREEN_SOC_INTERFACE TOUCHSCREEN_SOC_INTERFACE_I2C_LPSS
+				end
+			end
+		end # I2C5
 	end
 end

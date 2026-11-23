@@ -20,12 +20,15 @@ Device (EC0)
 	Field (RAM, ByteAcc, Lock, Preserve)
 	{
 		Offset (EC_GPIO_3_ADDR),
-		, 3,
+		, 1,
+		LORS, 1,	/* EC3_LOM_RST_AUX */
+		, 1,
 		SDRS, 1,	/* EC3_SD_RST_AUX */
 		Offset (EC_GPIO_E_ADDR),
 		, 5,
 		SDPW, 1,	/* ECE_SD_PWR_EN */
 		SSPW, 1,	/* ECE_SSD0_PWR_EN */
+		LOPW, 1,	/* ECE_LOM_PWR_EN */
 	}
 
 	// OKEC returns 1 once the EmbeddedControl OS driver has been loaded
@@ -239,3 +242,100 @@ Scope (\_SB.PCI0.GP11)
 		}
 	}
 }
+
+#if CONFIG(ENABLE_GBE_BIRMANPLUS)
+/* GbE LOM (RTL8111) behind GPP 2.4 */
+Scope (\_SB.PCI0.GP14)
+{
+	// Hint OS about dependency to EC
+	Name (_DEP, Package (0x01)
+	{
+		\_SB.PCI0.LPCB.EC0
+	})
+
+	Name (_S0W, 0x04)	/* ACPI_DEVICE_SLEEP_D3_COLD */
+
+	/* PCIE_LOM_WAKE_L on AGPIO24 / GEVENT_15 */
+	Name (_PRW, Package (0x02) { 0x0F, 0x03 })
+
+	Name (_PR0, Package (0x01) { PRLO })
+	Name (_PR3, Package (0x01) { PRLO })
+
+	PowerResource (PRLO, 0, 0)
+	{
+		Method (_STA, 0, Serialized)
+		{
+			// coreboot leaves the LOM powered, report on until EC is ready
+			If (\_SB.PCI0.LPCB.EC0.OKEC == 0)
+			{
+				Return (One)
+			}
+
+			/* Access to LOPW and LORS is very slow as it's behind an I2C mux! */
+			Return (\_SB.PCI0.LPCB.EC0.LOPW && \_SB.PCI0.LPCB.EC0.LORS)
+		}
+
+		Method (_ON, 0, Serialized)
+		{
+			/* When GP14 is off in the devicetree the method RETR() doesn't exist
+			 * in SSDT. Opt out when EC is not ready, GP14 is off or PR is already on. */
+			If ((\_SB.PCI0.LPCB.EC0.OKEC == One) && (_STA () == Zero) && CondRefOf(\_SB.PCI0.GP14.RETR))
+			{
+				\_SB.PCI0.LPCB.EC0.LOPW = One
+				/* Tpvperl: power stable to PERST# deassertion */
+				Sleep (100)
+				\_SB.PCI0.LPCB.EC0.LORS = One
+
+				/* Backup PCI_PM_CTRL */
+				Local7 = STPM ()
+
+				/* Link only trains when the root port is in D0 */
+				SPMD (0)
+
+				/* Enable link and wait for it to train */
+				RETR ()
+
+				/* Restore PCI_PM_CTRL */
+				RSPM (Local7)
+
+				/* Clear slot presence detect */
+				DSLP ()
+			}
+		}
+
+		Method (_OFF, 0, Serialized)
+		{
+			/* When GP14 is off in the devicetree the method DSLP() doesn't exist
+			 * in SSDT. Opt out when EC is not ready, GP14 is off or PR is already off. */
+			If ((\_SB.PCI0.LPCB.EC0.OKEC == One) && (_STA () == One) && CondRefOf(\_SB.PCI0.GP14.DSLP))
+			{
+				/* Clear slot presence detect */
+				DSLP ()
+
+				/* Backup PCI_PM_CTRL */
+				Local7 = STPM ()
+
+				/* Set PM D0 state */
+				SPMD (0)
+
+				/* Disable ASPM */
+				DASP ()
+
+				/* Restore PCI_PM_CTRL */
+				RSPM (Local7)
+
+				/* Disable link */
+				LDIS ()
+
+				/* Assert reset and disable power */
+				\_SB.PCI0.LPCB.EC0.LORS = Zero
+				\_SB.PCI0.LPCB.EC0.LOPW = Zero
+				Sleep (10)
+
+				/* Clear slot presence detect */
+				DSLP ()
+			}
+		}
+	}
+}
+#endif

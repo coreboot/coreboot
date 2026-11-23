@@ -21,10 +21,10 @@ static const struct soc_amd_gpio gpio_set_stage_ram[] = {
 	PAD_SCI(GPIO_4, PULL_UP, EDGE_LOW),
 	/* MPM_EVENT_L, input or OD output */
 	PAD_GPI(GPIO_5, PULL_UP),
-	/* TPNL_INT_L */
+	/* EC_SCI_L */
 	PAD_SCI(GPIO_6, PULL_UP, EDGE_LOW),
-	/* EC SCI */
-	PAD_SCI(GPIO_7, PULL_UP, EDGE_LOW),
+	/* VDD_MEM_LP_L */
+	PAD_GPI(GPIO_7, PULL_UP),
 	/* TPAD_INT_L */
 	PAD_SCI(GPIO_8, PULL_UP, EDGE_LOW),
 	/* SD_CARD_PRSNT_L */

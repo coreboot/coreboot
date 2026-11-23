@@ -14,4 +14,9 @@ DefinitionBlock (
 
 	#include <soc.asl>
 	#include "acpi/acp.asl"
+
+	Scope(\_SB.PCI0.LPCB)
+	{
+		#include "acpi/ec.asl"
+	}
 }

@@ -68,7 +68,6 @@ void display_stop(void)
 		return;
 
 	pmic_gpio_output(BACKLIGHT_PWM_PMIC_SID, BACKLIGHT_PWM_PMIC_GPIO, false);
-	gpio_output(GPIO_PANEL_BACKLIGHT_PWR, 0);
 	gpio_output(GPIO_PANEL_BACKLIGHT_EN, 0);
 	gpio_output(GPIO_PANEL_POWER_ON, 0);
 

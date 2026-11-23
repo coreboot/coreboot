@@ -47,7 +47,6 @@
 #define GPIO_PANEL_POWER_ON		GPIO(70)  /* edp_reg_en */
 #define GPIO_PANEL_HPD			GPIO(119) /* edp_hpd_ctrl, edp0_hot */
 #define GPIO_PANEL_BACKLIGHT_EN		GPIO(18)  /* edp_bl_en */
-#define GPIO_PANEL_BACKLIGHT_PWR	GPIO(19)  /* edp_bl_reg_en */
 
 /* Backlight PWM enable is a PMIC GPIO (pmk8850_gpios 5), unlike the panel
  * power/backlight-enable lines above which are plain TLMM (AP) GPIOs. */

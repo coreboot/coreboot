@@ -194,7 +194,13 @@ chip soc/amd/glinda
 
 	device domain 0 on
 		device ref iommu on end
-		device ref gpp_bridge_2_1 on end # NVME SSD0
+		device ref gpp_bridge_2_1 on
+			# Required so the NVMe gets placed into D3 when entering S0i3.
+			chip drivers/pcie/rtd3/device
+				register "name" = ""NVME""
+				device pci 00.0 on end
+			end
+		end # NVME SSD0
 		device ref gpp_bridge_2_2 on # SD Express
 			chip drivers/pcie/rtd3/device
 				register "name" = ""SDCD""

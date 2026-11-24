@@ -164,6 +164,7 @@ static struct opal_s3_secret *opal_s3_alloc_secret(struct opal_s3_state *st)
 
 static u32 opal_s3_set_secret(const struct opal_s3_smm_ctx *ctx)
 {
+	struct opal_s3_smm_ctx snapshot;
 	struct opal_s3_state *st = opal_s3_get_state();
 	struct opal_s3_secret *s;
 	uintptr_t scratch_base = 0;
@@ -171,6 +172,7 @@ static u32 opal_s3_set_secret(const struct opal_s3_smm_ctx *ctx)
 	uintptr_t aligned_base = 0;
 	size_t aligned_size = 0;
 	pci_devfn_t nvme_dev;
+	u32 ret = 0;
 
 	if (!ctx)
 		return 1;
@@ -178,24 +180,37 @@ static u32 opal_s3_set_secret(const struct opal_s3_smm_ctx *ctx)
 	if (smm_points_to_smram(ctx, sizeof(*ctx)))
 		return 2;
 
-	if (ctx->signature != OPAL_S3_SMM_CTX_SIGNATURE)
-		return 3;
+	/* The caller's buffer can change while SMM is handling the request. */
+	memcpy(&snapshot, ctx, sizeof(snapshot));
+	ctx = &snapshot;
 
-	if (ctx->version != OPAL_S3_SMM_CTX_VERSION)
-		return 4;
+	if (ctx->signature != OPAL_S3_SMM_CTX_SIGNATURE) {
+		ret = 3;
+		goto out;
+	}
 
-	if (ctx->size < sizeof(*ctx))
-		return 5;
+	if (ctx->version != OPAL_S3_SMM_CTX_VERSION) {
+		ret = 4;
+		goto out;
+	}
 
-	if (ctx->password_len == 0 || ctx->password_len > OPAL_S3_MAX_PASSWORD_LEN)
-		return 6;
+	if (ctx->size < sizeof(*ctx)) {
+		ret = 5;
+		goto out;
+	}
+
+	if (ctx->password_len == 0 || ctx->password_len > OPAL_S3_MAX_PASSWORD_LEN) {
+		ret = 6;
+		goto out;
+	}
 
 	smm_get_opal_s3_scratch_buffer(&scratch_base, &scratch_size);
 	if (!opal_s3_validate_scratch(scratch_base, scratch_size, &aligned_base,
 				      &aligned_size)) {
 		printk(BIOS_ERR, "OPAL: invalid scratch (base=0x%lx size=0x%zx)\n",
 		       (unsigned long)scratch_base, scratch_size);
-		return 7;
+		ret = 7;
+		goto out;
 	}
 
 	nvme_dev = PCI_DEV(ctx->bus, ctx->dev, ctx->func);
@@ -212,8 +227,10 @@ static u32 opal_s3_set_secret(const struct opal_s3_smm_ctx *ctx)
 	s = opal_s3_find_secret(st, ctx);
 	if (!s)
 		s = opal_s3_alloc_secret(st);
-	if (!s)
-		return 8;
+	if (!s) {
+		ret = 8;
+		goto out;
+	}
 
 	opal_explicit_bzero(s, sizeof(*s));
 	s->valid = 1;
@@ -231,7 +248,9 @@ static u32 opal_s3_set_secret(const struct opal_s3_smm_ctx *ctx)
 	s->nvme_bar0_low = pci_read_config32(nvme_dev, PCI_BASE_ADDRESS_0);
 	s->nvme_bar0_high = pci_read_config32(nvme_dev, PCI_BASE_ADDRESS_0 + 4);
 
-	return 0;
+out:
+	opal_explicit_bzero(&snapshot, sizeof(snapshot));
+	return ret;
 }
 
 static void opal_s3_arm_for_s3(void)
@@ -417,6 +436,10 @@ int opal_s3_smi_apmc(u8 apmc)
 
 	switch (subcmd) {
 	case OPAL_SMM_SUBCMD_SET_SECRET:
+		if (rbx != (uintptr_t)rbx) {
+			ret = 1;
+			break;
+		}
 		ret = opal_s3_set_secret((const struct opal_s3_smm_ctx *)(uintptr_t)rbx);
 		break;
 	case OPAL_SMM_SUBCMD_CLEAR_SECRET:

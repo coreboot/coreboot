@@ -69,19 +69,21 @@ static void dsc_program_encoder(struct dsc_enc_regs *enc,
 void mdss_dsc_config(const struct mdss_dsc_params *p)
 {
 	bool is_dual_dsi = !(p->enc_main_conf & BIT(1)); /* BIT(1)=MULTIPLEX_MODE: 0=2-2-2 */
+	bool single_enc = (p->num_encoders == 1);
 
 	/* Step 1: Program DSC common block */
 	write32(&dsc0_cmn->enc_main_conf, p->enc_main_conf);
 
-	/* Step 2: Program both encoders in DSC core 0 */
+	/* Step 2: Program encoder(s) in DSC core 0 */
 	dsc_program_encoder(dsc0_enc0, p);
-	dsc_program_encoder(dsc0_enc1, p);
+	if (!single_enc)
+		dsc_program_encoder(dsc0_enc1, p);
 
 	/*
 	 * Step 2b: For 2-2-2, also program DSC core 1 (drives DSI1).
 	 * Dump confirmed DSC1 enc_main_conf=0x80 (reset) when not programmed.
 	 */
-	if (is_dual_dsi) {
+	if (is_dual_dsi && !single_enc) {
 		write32(&dsc1_cmn->enc_main_conf, p->enc_main_conf);
 		dsc_program_encoder(dsc1_enc0, p);
 		dsc_program_encoder(dsc1_enc1, p);
@@ -89,22 +91,29 @@ void mdss_dsc_config(const struct mdss_dsc_params *p)
 
 	/*
 	 * Step 3: Program DSC wrapper CTL/CFG/DATA_IN_SWAP/CLK_CTRL
-	 * DSC_CFG SPLIT_PANEL bit[13]:
-	 *   2-2-1 (multiplex_mode=1): SPLIT_PANEL=1 -> 0x3801 (encoders merge to 1 INTF)
-	 *   2-2-2 (multiplex_mode=0): SPLIT_PANEL=0 -> 0x1801 (each encoder to own INTF)
-	 * Confirmed from HLOS golden dumps.
+	 * DSC_CFG bit layout, matching HLOS's sde_hw_dsc_config()
+	 * (sde_hw_dsc_1_2.c): bit0=enable, bit11=BPC8 (bits_per_component==8),
+	 * bit12=SPLIT_PANEL, bit13=MULTIPLEX_MODE. BPC8 must be set whenever
+	 * this profile's bpc is 8 (true for every profile this driver
+	 * supports) regardless of topology - it was previously baked into
+	 * the per-topology literals (0x3801/0x1801) and must stay set here
+	 * too, or the DSC wrapper misinterprets the incoming 8bpc pixel
+	 * stream (observed as a full RGB-channel-inverted picture).
 	 */
-	u32 dsc_cfg = is_dual_dsi ? 0x1801 : 0x3801;
+	u32 bpc8_bit = ((p->dsc_main_conf & 0xF) == 8) ? BIT(11) : 0;
+	u32 dsc_cfg = bpc8_bit | (single_enc ? BIT(0) : (is_dual_dsi ? 0x1001 : 0x3001));
 	write32(&dsc0_ctl0->dsc_ctl,          0x0);
 	write32(&dsc0_ctl0->dsc_cfg,          dsc_cfg);
 	write32(&dsc0_ctl0->dsc_data_in_swap, 0x2C688);
 	/* dsc_clk_ctrl: 0x0 - customer confirmed 0xC0000000 causes corruption */
 	write32(&dsc0_ctl0->dsc_clk_ctrl,     0x0);
-	write32(&dsc0_ctl1->dsc_ctl,          0x1);
-	write32(&dsc0_ctl1->dsc_cfg,          dsc_cfg);
-	write32(&dsc0_ctl1->dsc_data_in_swap, 0x2C688);
-	write32(&dsc0_ctl1->dsc_clk_ctrl,     0x0);
-	if (is_dual_dsi) {
+	if (!single_enc) {
+		write32(&dsc0_ctl1->dsc_ctl,          0x1);
+		write32(&dsc0_ctl1->dsc_cfg,          dsc_cfg);
+		write32(&dsc0_ctl1->dsc_data_in_swap, 0x2C688);
+		write32(&dsc0_ctl1->dsc_clk_ctrl,     0x0);
+	}
+	if (is_dual_dsi && !single_enc) {
 		write32(&dsc1_ctl0->dsc_ctl,          0x0);
 		write32(&dsc1_ctl0->dsc_cfg,          dsc_cfg);
 		write32(&dsc1_ctl0->dsc_data_in_swap, 0x2C688);
@@ -120,9 +129,10 @@ void mdss_dsc_config(const struct mdss_dsc_params *p)
 	 * dsc_active: bit 0 = DSC_0, bit 1 = DSC_1 (within core 0, both encoders)
 	 * dsc_flush:  same bits
 	 */
-	write32(&mdp_ctl_0->dsc_active, 0x3);
-	write32(&mdp_ctl_0->dsc_flush,  0x3);
+	u32 dsc_active = single_enc ? 0x1 : 0x3;
+	write32(&mdp_ctl_0->dsc_active, dsc_active);
+	write32(&mdp_ctl_0->dsc_flush,  dsc_active);
 
 	printk(BIOS_INFO, "DSC: configuration complete (topology: %s)\n",
-	       is_dual_dsi ? "2-2-2" : "2-2-1");
+	       single_enc ? "single-encoder" : (is_dual_dsi ? "2-2-2" : "2-2-1"));
 }

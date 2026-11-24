@@ -122,6 +122,43 @@
 #define DP_LINK_RATE_SET        0x0115
 #define DP_LINK_RATE_SET_MASK   0x07
 
+/*
+ * DSC capability block (DP 1.4 / eDP 1.4a sec 2.6, DPCD 0x060..0x06F).
+ * Byte offsets below are relative to DP_DSC_SUPPORT (0x060).
+ */
+#define DP_DSC_SUPPORT                  0x060
+#define DP_DSC_CAP_SIZE                 16
+#define DP_DSC_DECODER_PRESENT          (1 << 0) /* byte 0 */
+#define DP_DSC_SLICE_CAP_1              0x064    /* byte 4 */
+#define DP_DSC_BLOCK_PREDICTION_SUPPORT 0x066    /* byte 6 */
+#define DP_DSC_BLOCK_PRED_EN            (1 << 0)
+#define DP_DSC_COLOR_DEPTH_CAP          0x06a    /* byte 10 */
+#define DP_DSC_8_BPC                    (1 << 1)
+#define DP_DSC_10_BPC                   (1 << 2)
+#define DP_DSC_PEAK_THROUGHPUT          0x06b    /* byte 11 */
+#define DP_DSC_PEAK_THROUGHPUT_MASK     0x0f
+#define DP_DSC_MAX_SLICE_WIDTH          0x06c    /* byte 12 */
+#define DP_DSC_SLICE_WIDTH_MULTIPLIER   320
+#define DP_DSC_SLICE_CAP_2              0x06d    /* byte 13 */
+#define DP_DSC_SLICE_CAP_2_MASK         0x07
+
+/* DP_DSC_ENABLE (DP 1.4 sec 2.11.2): tells the sink to expect compressed video */
+#define DP_DSC_ENABLE                   0x160
+#define DP_DSC_ENABLE_BIT                (1 << 0)
+
+/*
+ * FEC (Forward Error Correction, DP 1.4 sec 2.2.1.1). HLOS gates DSC
+ * capability reading and DSC_ENABLE entirely behind fec_en - DSC is never
+ * attempted for a sink that doesn't report FEC-capable, even on eDP.
+ */
+#define DP_FEC_CAPABILITY               0x090
+#define DP_FEC_CAPABLE                  (1 << 0)
+#define DP_FEC_CONFIGURATION            0x120
+#define DP_FEC_READY_BIT                (1 << 0)
+#define DP_FEC_STATUS                   0x280
+#define DP_FEC_DECODE_EN_DETECTED       (1 << 0)
+#define DP_FEC_DECODE_DIS_DETECTED      (1 << 1)
+
 /* link configuration */
 #define DP_LINK_BW_SET     0x100 // Sets link bit rate (e.g. 1.62/2.7/5.4/8.1 Gbps)
 #define DP_LINK_RATE_TABLE 0x00  // Selects link rate from eDP 1.4 rate table instead of BW code
@@ -402,7 +439,46 @@ struct edp_ctrl_tu {
 	uint32_t lower_boundary_count;      /* Lower boundary Count */
 };
 
+/* Sink DSC capability, decoded from DPCD 0x060..0x06F (DP_DSC_SUPPORT block) */
+struct edp_dsc_caps {
+	bool     dsc_capable;
+	uint8_t  dsc_version_major;
+	uint8_t  dsc_version_minor;
+	bool     block_pred_en;
+	uint8_t  color_depth;     /* raw DSC_COLOR_DEPTH_CAPABILITIES bitmap */
+	uint8_t  peak_throughput; /* raw DSC_PEAK_DSC_THROUGHPUT[3:0] index */
+	uint32_t max_slice_width; /* pixels; 0 if sink didn't report one */
+};
+
+/*
+ * Outcome of the bandwidth-driven DSC decision made in edp_ctrl_on().
+ * Populated for every eDP bring-up (enabled=false when DSC isn't needed
+ * or the panel/link can't support it); consumed by the mainboard to wire
+ * up the DSC encoder, PPS and INTF_5 timing once the 1 LM/2 LM topology
+ * is known.
+ */
+struct edp_dsc_decision {
+	bool     enabled;
+	uint8_t  bpc;             /* color depth used while DSC is active */
+	uint8_t  bpp;             /* chosen compressed bits-per-pixel */
+	uint32_t max_slice_width; /* copied from edp_dsc_caps, for slice geometry */
+	bool     block_pred_en;  /* copied from edp_dsc_caps - DPCD-conditional, not assumed */
+	/*
+	 * DTO (Dynamic Table Output) pixel/byte-clock reconciliation,
+	 * populated by edp_dsc_configure() once slice geometry is known.
+	 * Mandatory per HLOS (dp_panel_config_dsc() sets dto_en=true
+	 * unconditionally whenever DSC is enabled) - not an optional
+	 * refinement. dto_pclk_per_line feeds MMSS_DP_DSC_DTO_COUNT and the
+	 * DISPLAY_DATA_HCTL extra_dto_cycles offset; extra_width is added to
+	 * the compressed-domain active width/back porch.
+	 */
+	uint32_t dto_pclk_per_line;
+	uint32_t extra_width;
+};
+
 int edp_ctrl_on(struct edp_ctrl *ctrl, struct edid *edid, uint8_t *dpcd);
 void edp_ctrl_config_TU(struct edp_ctrl *ctrl, struct edid *edid);
+const struct edp_dsc_decision *edp_get_dsc_decision(void);
+void edp_set_dsc_dto(uint32_t dto_pclk_per_line, uint32_t extra_width);
 
 #endif

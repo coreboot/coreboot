@@ -15,8 +15,150 @@
 #include <soc/display/edp_phy.h>
 #include <soc/display/edp_link_train.h>
 #include <soc/display/mdssreg.h>
+#include <soc/display/mdss_dsc_calc.h>
 
 #define BPC_TO_ENUM(bpc) ((enum edp_color_depth)((bpc / 2) - 3))
+
+/* MAINLINK_CTRL bits for FEC, ported from dp_catalog_ctrl_fec_config() */
+#define EDP_MAINLINK_CTRL_FEC_EN       BIT(12)
+#define EDP_MAINLINK_CTRL_FEC_SEQ_MODE BIT(22)
+#define EDP_MAINLINK_CTRL_FEC_FLUSH    (BIT(23) | BIT(24))
+
+/* Result of the bandwidth-driven DSC decision, exposed via edp_get_dsc_decision() */
+static struct edp_dsc_decision g_dsc_decision;
+
+const struct edp_dsc_decision *edp_get_dsc_decision(void)
+{
+	return &g_dsc_decision;
+}
+
+void edp_set_dsc_dto(uint32_t dto_pclk_per_line, uint32_t extra_width)
+{
+	g_dsc_decision.dto_pclk_per_line = dto_pclk_per_line;
+	g_dsc_decision.extra_width = extra_width;
+}
+
+/*
+ * Read and decode the sink's DSC capability block (DPCD 0x060..0x06F).
+ * Returns 0 on success (regardless of whether the panel reports DSC
+ * support), -1 on AUX failure.
+ */
+static int edp_read_dsc_caps(struct edp_dsc_caps *caps)
+{
+	uint8_t dsc_dpcd[DP_DSC_CAP_SIZE] = {0};
+	int ret;
+
+	memset(caps, 0, sizeof(*caps));
+
+	ret = edp_aux_transfer(DP_DSC_SUPPORT, DP_AUX_NATIVE_READ, dsc_dpcd, DP_DSC_CAP_SIZE);
+	if (ret < 0) {
+		printk(BIOS_ERR, "DSC caps read (DPCD 0x%03x) failed: ret=%d\n",
+		       DP_DSC_SUPPORT, ret);
+		return -1;
+	}
+
+	caps->dsc_capable = !!(dsc_dpcd[0] & DP_DSC_DECODER_PRESENT);
+	caps->dsc_version_major = (dsc_dpcd[1] >> 4) & 0xf;
+	caps->dsc_version_minor = dsc_dpcd[1] & 0xf;
+	caps->block_pred_en = !!(dsc_dpcd[6] & DP_DSC_BLOCK_PRED_EN);
+	caps->color_depth = dsc_dpcd[10];
+	caps->peak_throughput = dsc_dpcd[11] & DP_DSC_PEAK_THROUGHPUT_MASK;
+	caps->max_slice_width = (uint32_t)dsc_dpcd[12] * DP_DSC_SLICE_WIDTH_MULTIPLIER;
+
+	printk(BIOS_DEBUG,
+	       "eDP DSC caps: capable=%d version=%d.%d block_pred=%d color_depth=0x%x "
+	       "max_slice_width=%u\n",
+	       caps->dsc_capable, caps->dsc_version_major, caps->dsc_version_minor,
+	       caps->block_pred_en, caps->color_depth, caps->max_slice_width);
+
+	return 0;
+}
+
+/* Tell the sink DSC is (or isn't) active on the main link, DPCD 0x160 */
+static int edp_dsc_enable_dpcd(bool enable)
+{
+	uint8_t value = enable ? DP_DSC_ENABLE_BIT : 0;
+
+	if (edp_aux_transfer(DP_DSC_ENABLE, DP_AUX_NATIVE_WRITE, &value, 1) < 1) {
+		printk(BIOS_ERR, "failed to write DP_DSC_ENABLE\n");
+		return -1;
+	}
+	return 0;
+}
+
+/*
+ * Whether the sink reports FEC-capable (DPCD 0x090). HLOS's
+ * dp_panel_init_panel_info() computes this unconditionally (independent of
+ * whether a given mode ends up needing DSC) and gates both the DSC caps
+ * read and DSC_ENABLE on it - ported here the same way.
+ */
+static bool edp_read_fec_capable(void)
+{
+	uint8_t fec_cap = 0;
+
+	if (edp_aux_transfer(DP_FEC_CAPABILITY, DP_AUX_NATIVE_READ, &fec_cap, 1) < 1) {
+		printk(BIOS_ERR, "failed to read DP_FEC_CAPABILITY\n");
+		return false;
+	}
+
+	printk(BIOS_DEBUG, "eDP FEC: sink DPCD 0x090=0x%02x capable=%d\n",
+	       fec_cap, !!(fec_cap & DP_FEC_CAPABLE));
+
+	return !!(fec_cap & DP_FEC_CAPABLE);
+}
+
+/*
+ * Tell the sink to get ready for FEC-encoded symbols, DPCD 0x120. Ported
+ * from dp_ctrl_setup_main_link(), which writes this once, right before
+ * link training starts (not after - the sink needs FEC_READY set before
+ * the source later turns on FEC on the main link).
+ */
+static int edp_fec_configure_sink(bool enable)
+{
+	uint8_t value = enable ? DP_FEC_READY_BIT : 0;
+
+	if (edp_aux_transfer(DP_FEC_CONFIGURATION, DP_AUX_NATIVE_WRITE, &value, 1) < 1) {
+		printk(BIOS_ERR, "failed to write DP_FEC_CONFIGURATION\n");
+		return -1;
+	}
+	return 0;
+}
+
+/*
+ * Turn on FEC on the source (MAINLINK_CTRL) and confirm the sink detected
+ * it (DPCD 0x280). Ported from dp_ctrl_fec_setup(): called after the main
+ * link is already sending video, retried up to 3 times because the sink
+ * can miss the first FEC sequence due to BS-symbol collisions, and only
+ * warns (doesn't fail video bring-up) if the sink never confirms -
+ * mirrored here the same way.
+ */
+static void edp_fec_enable_source(void)
+{
+	bool detected = false;
+	int attempt;
+
+	for (attempt = 0; attempt < 3; attempt++) {
+		uint8_t fec_sts = 0;
+
+		write32(&edp_lclk->mainlink_ctrl,
+			0x2000001 | EDP_MAINLINK_CTRL_FEC_EN | EDP_MAINLINK_CTRL_FEC_SEQ_MODE |
+				EDP_MAINLINK_CTRL_FEC_FLUSH);
+
+		udelay(1000);
+
+		edp_aux_transfer(DP_FEC_STATUS, DP_AUX_NATIVE_READ, &fec_sts, 1);
+		if (fec_sts & DP_FEC_DECODE_EN_DETECTED) {
+			detected = true;
+			break;
+		}
+	}
+
+	if (!detected)
+		printk(BIOS_WARNING, "eDP FEC: sink never reported FEC decode detected\n");
+	else
+		printk(BIOS_DEBUG, "eDP FEC: sink detected FEC after %d attempt(s)\n",
+		       attempt + 1);
+}
 
 static uint8_t dp_get_lane_status(const uint8_t link_status[DP_LINK_STATUS_SIZE], int lane)
 {
@@ -558,19 +700,105 @@ static int edp_ctrl_pixel_clock_dividers(struct edp_ctrl *ctrl, uint32_t *pixel_
 	return 0;
 }
 
-static int edp_check_link_bandwidth(uint32_t pixel_clock_khz, uint32_t link_rate_khz,
-				 uint32_t lane_count, uint32_t bits_per_color)
+static bool edp_check_bandwidth_bpp(uint32_t pixel_clock_khz, uint32_t link_rate_khz,
+				    uint32_t lane_count, uint32_t bpp, bool fec_en)
 {
-	uint32_t bpp = bits_per_color * 3;
-
 	uint64_t pixel_data_rate_bps = (uint64_t)pixel_clock_khz * 1000ULL * bpp;
 
 	uint64_t raw_link_bps = (uint64_t)link_rate_khz * 1000ULL * 10ULL * lane_count;
 
-	/* payload shrink */
+	/* payload shrink (8b/10b overhead) */
 	uint64_t effective_link_bps = (raw_link_bps * 8ULL) / 10ULL;
 
+	/*
+	 * FEC adds ~2.4% payload overhead, ported from HLOS's
+	 * dp_panel_get_supported_bpp() (dp_panel.c): rate_fp is divided by
+	 * fec_overhead_fp = 100000/97582 whenever fec_en, i.e. the usable
+	 * rate is scaled by 97582/100000. DSC always implies FEC here (see
+	 * edp_ctrl_on()), so this must be accounted for before deciding a
+	 * compressed bpp actually fits.
+	 */
+	if (fec_en)
+		effective_link_bps = (effective_link_bps * 97582ULL) / 100000ULL;
+
 	return pixel_data_rate_bps <= effective_link_bps;
+}
+
+static int edp_check_link_bandwidth(uint32_t pixel_clock_khz, uint32_t link_rate_khz,
+				 uint32_t lane_count, uint32_t bits_per_color)
+{
+	return edp_check_bandwidth_bpp(pixel_clock_khz, link_rate_khz, lane_count,
+				       bits_per_color * 3, false);
+}
+
+/*
+ * Target compressed bpp for DSC. Matches the HLOS DP driver exactly:
+ * DSC_TGT_BPP is a fixed constant (dp_panel.c), not a search space - for
+ * RGB444, neither the UEFI HAL profile table nor the HLOS SDE RC-parameter
+ * table (sde_dsc_helper.c sde_dsc_index_map[]) defines anything above
+ * bpp=10, and DP always targets exactly 8 regardless of source bpc/bpp.
+ * Compressed bandwidth depends only on this value, not on bpc, so bpc
+ * selection below is a quality choice (how much the encoder preserves
+ * pre-compression), not a bandwidth lever.
+ */
+#define EDP_DSC_TGT_BPP 8
+
+/* bpc candidates, best quality first; bpp is always EDP_DSC_TGT_BPP. */
+static const uint8_t dsc_bpc_candidates[] = { 10, 8 };
+
+/*
+ * Whether the sink's DSC_COLOR_DEPTH_CAPABILITIES (DPCD 0x06a) allows this
+ * bpc, ported from HLOS's dp_panel_get_supported_bpp() bpp-selection loop
+ * (dp_panel.c): bpp==30 (10bpc) is skipped unless DP_DSC_10_BPC is set,
+ * bpp==24 (8bpc) is skipped unless DP_DSC_8_BPC is set - except HLOS's own
+ * loop only ever reaches that second check when it started above 24bpp;
+ * when the search ceiling is 24bpp to begin with (the common case for
+ * panels capped to 8bpc DSC), the loop's `for (; bpp > min_supported_bpp;
+ * ...)` condition is false before the body runs even once, so 8bpc is
+ * taken unconditionally as the DSC 1.1 RGB444 baseline without ever
+ * re-checking DP_DSC_8_BPC. Reproduced here the same way: 8bpc is always
+ * considered capable.
+ */
+static bool edp_dsc_bpc_capable(const struct edp_dsc_caps *caps, uint8_t bpc)
+{
+	switch (bpc) {
+	case 10:
+		return !!(caps->color_depth & DP_DSC_10_BPC);
+	case 8:
+	default:
+		return true;
+	}
+}
+
+/*
+ * Pick the best bpc that the sink advertises (DPCD color depth caps) and
+ * that has RC parameters for EDP_DSC_TGT_BPP, after confirming the link
+ * can carry the fixed target bpp at all. Returns false if the link can't
+ * support DSC_TGT_BPP (DSC can't help) or no candidate bpc is both
+ * sink-capable and has RC parameters (shouldn't happen - 8bpc is always
+ * accepted and always has RC parameters).
+ */
+static bool edp_select_dsc_bpp(uint32_t pixel_clock_khz, uint32_t link_rate_khz,
+			       uint32_t lane_count, const struct edp_dsc_caps *caps,
+			       uint8_t *out_bpc, uint8_t *out_bpp)
+{
+	if (!edp_check_bandwidth_bpp(pixel_clock_khz, link_rate_khz, lane_count,
+				     EDP_DSC_TGT_BPP, /*fec_en=*/true))
+		return false;
+
+	for (size_t i = 0; i < ARRAY_SIZE(dsc_bpc_candidates); i++) {
+		uint8_t bpc = dsc_bpc_candidates[i];
+
+		if (!edp_dsc_bpc_capable(caps, bpc))
+			continue;
+		if (!mdss_dsc_profile_supported(bpc, EDP_DSC_TGT_BPP))
+			continue;
+
+		*out_bpc = bpc;
+		*out_bpp = EDP_DSC_TGT_BPP;
+		return true;
+	}
+	return false;
 }
 
 static uint32_t choose_best_color_depth(struct edid *edid, uint32_t link_rate_khz,
@@ -899,6 +1127,49 @@ int edp_ctrl_on(struct edp_ctrl *ctrl, struct edid *edid, uint8_t *dpcd)
 	edid->panel_bits_per_color =
 		choose_best_color_depth(edid, ctrl->link_rate_khz, ctrl->lane_cnt);
 
+	memset(&g_dsc_decision, 0, sizeof(g_dsc_decision));
+
+	if (!edid->panel_bits_per_color) {
+		/*
+		 * HLOS (dp_panel_init_panel_info()) never reads the sink's DSC
+		 * caps, let alone enables DSC, unless the sink is FEC-capable -
+		 * true even for eDP in this driver. Mirror that gate exactly
+		 * rather than treating FEC as eDP-optional.
+		 */
+		if (!edp_read_fec_capable()) {
+			printk(BIOS_ERR,
+			       "eDP: uncompressed bandwidth insufficient and sink is not "
+			       "FEC-capable - DSC unavailable\n");
+		} else {
+			struct edp_dsc_caps dsc_caps;
+			uint8_t dsc_bpc = 0, dsc_bpp = 0;
+			bool dsc_fits = false;
+
+			if (edp_read_dsc_caps(&dsc_caps) == 0 && dsc_caps.dsc_capable)
+				dsc_fits = edp_select_dsc_bpp(edid->mode.pixel_clock,
+							      ctrl->link_rate_khz,
+							      ctrl->lane_cnt, &dsc_caps,
+							      &dsc_bpc, &dsc_bpp);
+
+			if (dsc_fits) {
+				printk(BIOS_INFO,
+				       "eDP: uncompressed bandwidth insufficient, enabling "
+				       "DSC (bpc=%u bpp=%u, panel DPCD-capable)\n", dsc_bpc,
+				       dsc_bpp);
+				edid->panel_bits_per_color = dsc_bpc;
+				g_dsc_decision.enabled = true;
+				g_dsc_decision.bpc = dsc_bpc;
+				g_dsc_decision.bpp = dsc_bpp;
+				g_dsc_decision.max_slice_width = dsc_caps.max_slice_width;
+				g_dsc_decision.block_pred_en = dsc_caps.block_pred_en;
+			} else {
+				printk(BIOS_ERR,
+				       "Searching for suitable color width (with or "
+				       "without DSC) failed\n");
+			}
+		}
+	}
+
 	edid->panel_bits_per_pixel = edid->panel_bits_per_color * 3;
 	ctrl->color_depth = edid->panel_bits_per_color;
 	ctrl->pixel_rate = edid->mode.pixel_clock;
@@ -938,6 +1209,14 @@ int edp_ctrl_on(struct edp_ctrl *ctrl, struct edid *edid, uint8_t *dpcd)
 		udelay(1000);
 	}
 
+	/*
+	 * Tell the sink to get FEC-ready before link training starts, ported
+	 * from dp_ctrl_setup_main_link() (which writes this right after the
+	 * controller reset, ahead of dp_ctrl_link_train()).
+	 */
+	if (g_dsc_decision.enabled)
+		edp_fec_configure_sink(true);
+
 	edp_ctrl_irq_enable(1);
 	edp_ctrl_link_enable(ctrl, edid, dpcd, 1);
 
@@ -952,12 +1231,26 @@ int edp_ctrl_on(struct edp_ctrl *ctrl, struct edid *edid, uint8_t *dpcd)
 
 	printk(BIOS_DEBUG,
 	       "====================Link Training Ends here ========================\n\n\n\n");
+
 	edp_state_ctrl(SW_SEND_VIDEO);
 
 	write32(&edp_lclk->mainlink_ctrl, 0x2000000);
 	write32(&edp_lclk->mainlink_ctrl, 0x2000002);
 	write32(&edp_lclk->mainlink_ctrl, 0x2000000);
 	write32(&edp_lclk->mainlink_ctrl, 0x2000001);
+
+	/*
+	 * FEC and DSC_ENABLE are both turned on only after the main link is
+	 * already sending video, ported from dp_ctrl_fec_setup()/
+	 * dp_ctrl_dsc_setup() - both run after dp_ctrl_send_video() and the
+	 * mainlink-ready check, not before. Writing DSC_ENABLE earlier (as
+	 * this used to do, right after link training) doesn't match HLOS and
+	 * risks the sink seeing DSC_ENABLE before FEC is actually live.
+	 */
+	if (g_dsc_decision.enabled) {
+		edp_fec_enable_source();
+		edp_dsc_enable_dpcd(true);
+	}
 
 	edp_config_ctrl(ctrl, dpcd);
 	edp_ctrl_config_misc(ctrl);

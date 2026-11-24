@@ -61,6 +61,19 @@ static inline uint32_t mdss_dsc_compressed_ha(uint32_t ha,
 #define MDSS_MDP_CLK_FUDGE_FACTOR_NUMER 105U
 #define MDSS_MDP_CLK_FUDGE_FACTOR_DENOM 100U
 
+/*
+ * Max line width a single DSC encoder can handle, independent of LM
+ * pixel-throughput limits. Matches HLOS's default max_dsc_width
+ * (sde_kms_get_dsc_count(), DEFAULT_SDE_LINE_WIDTH in sde_hw_catalog.c) -
+ * note this is *smaller* than MDSS_MAX_SINGLE_PIPE_PIXEL_WIDTH above, so a
+ * mode can need 2 DSC encoders (and therefore 2 LMs, since DP/eDP only
+ * ever merges rather than running encoders to separate INTFs) purely from
+ * this width check even when pixel throughput alone would fit in 1 LM.
+ * HLOS always takes max(num_lm_from_throughput, num_dsc_from_width) and
+ * raises num_lm to match (dp_display_validate_topology(): "num_lm = num_dsc").
+ */
+#define MDSS_MAX_DSC_ENCODER_WIDTH 2048U
+
 #ifndef WRITE32_LOG
 #define WRITE32_LOG(addr, val)                                                               \
 	do {                                                                                 \
@@ -412,7 +425,8 @@ struct mdp_intf_regs {
 	uint32_t tp_color1;                  // 0x05C
 	uint32_t intf_config2;               // 0x060
 	uint32_t display_data_hctl;          // 0x064
-	uint32_t reserved0[10];              // 0x068-0x08C
+	uint32_t intf_active_data_hctl;      // 0x068
+	uint32_t reserved0[9];               // 0x06C-0x08C
 	uint32_t intf_panel_format;          // 0x090
 	uint32_t reserved1[55];              // 0x094-0x16C
 	uint32_t intf_prof_fetch_start;      // 0x170
@@ -1103,5 +1117,18 @@ void mdss_source_pipe_config(struct edid *edid, uintptr_t dram_display,
 void mdss_layer_mixer_setup(struct edid *edid,
 				    const struct mdss_panel_config *cfg);
 uint32_t calculate_mode_mdp_clk(const struct edid_mode *mode);
+
+/*
+ * Whether a mode needs 2 layer mixers (dual pipe) given MDP's single-pipe
+ * width/clock limits. Shared between the mainboard's pipe_count decision
+ * and the eDP driver's DSC slice/encoder-count decision so both agree
+ * without duplicating the formula. Placed after the calculate_mode_mdp_clk()
+ * prototype above so it can call it without a second (redundant) declaration.
+ */
+static inline bool mdss_needs_dual_pipe(const struct edid_mode *mode)
+{
+	return (mode->ha > MDSS_MAX_SINGLE_PIPE_PIXEL_WIDTH) ||
+	       (calculate_mode_mdp_clk(mode) > MDSS_MAX_MDP_CLK);
+}
 
 #endif // _SOC_DISPLAY_MDSS_REG_H_

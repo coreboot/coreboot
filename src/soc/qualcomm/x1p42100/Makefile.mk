@@ -70,6 +70,7 @@ ramstage-y += display/mdp_intf_TG.c
 ramstage-y += display/vbif.c
 ramstage-y += display/sspp.c
 ramstage-y += display/edp_panel_tu.c
+ramstage-y += display/edp_dsc.c
 ramstage-y += display/mdss_dsc_calc.c
 ramstage-$(CONFIG_MIPI_PANEL_VIS_R66451) += display/dsi_panel_r66451.c
 ramstage-$(CONFIG_MIPI_PANEL_VIS_R66451_CPHY_DSI1) += display/dsi_panel_r66451_cphy_dsi1.c

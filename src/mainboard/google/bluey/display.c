@@ -14,6 +14,8 @@
 #include <mipi/panel.h>
 #include <soc/clock.h>
 #include <soc/display/edp_ctrl.h>
+#include <soc/display/edp_dsc.h>
+#include <soc/display/edp_link_train.h>
 #include <soc/display/edp_reg.h>
 #include <soc/display/mdssreg.h>
 #include <soc/display/mipi_dsi.h>
@@ -314,11 +316,20 @@ static void qcom_mdss_edp_init(struct edid *edid, uintptr_t fb_addr)
 		return;
 	}
 
-	bool dual = (edid->mode.ha > MDSS_MAX_SINGLE_PIPE_PIXEL_WIDTH) ||
-		    (calculate_mode_mdp_clk(&edid->mode) > MDSS_MAX_MDP_CLK);
+	const struct edp_dsc_decision *dsc = edp_get_dsc_decision();
+	/*
+	 * DSC's own max encoder line width (MDSS_MAX_DSC_ENCODER_WIDTH) can
+	 * force 2 LMs/encoders even when pixel-throughput alone fits in 1 -
+	 * HLOS always takes max(num_lm_from_throughput, num_dsc_from_width)
+	 * (dp_display_validate_topology()). Only relevant once DSC is
+	 * active; a non-DSC mode is bounded by MDSS_MAX_SINGLE_PIPE_PIXEL_
+	 * WIDTH regardless.
+	 */
+	bool dual = mdss_needs_dual_pipe(&edid->mode) ||
+		    (dsc->enabled && edid->mode.ha > MDSS_MAX_DSC_ENCODER_WIDTH);
 	struct mdss_panel_config edp_panel_config = {
 		.pipe_count = dual ? 2 : 1,
-		.dsc_ratio_x1000 = 0,
+		.dsc_ratio_x1000 = dsc->enabled ? (dsc->bpc * 3 * 1000) / dsc->bpp : 0,
 		.intf_num   = 5,  /* eDP uses INTF_5 on x1p42100 */
 		.dsi_count  = 1,
 	};
@@ -326,6 +337,9 @@ static void qcom_mdss_edp_init(struct edid *edid, uintptr_t fb_addr)
 	configure_vbif_qos();
 	mdss_layer_mixer_setup(edid, cfg);
 	mdss_source_pipe_config(edid, fb_addr, cfg);
+
+	if (dsc->enabled)
+		edp_dsc_configure(edid, cfg, dsc);
 
 	intf_tg_setup(edid, cfg);
 	intf_fetch_start_config(edid, cfg);
@@ -336,10 +350,18 @@ static void qcom_mdss_edp_init(struct edid *edid, uintptr_t fb_addr)
 	 * eDP-specific: compression mode registers.
 	 * These were previously in merge_3d_active() eDP block but belong here
 	 * since they are eDP-only and should not affect DSI path.
+	 *
+	 * compression_mode_ctrl and intf_config2 are skipped when DSC is
+	 * active: edp_dsc_configure() and intf_tg_setup() already programmed
+	 * them with the DSC-enabled values (dsc_en bit, compress bit) above,
+	 * and this unconditional 0x2800/0x111 (DSC disabled) would clobber
+	 * them.
 	 */
 	write32(&edp_lclk->vsc_db16_db17_db18_pb8, 0x10100);
-	write32(&edp_lclk->compression_mode_ctrl, 0x2800);
-	write32(&mdp_edp_intf->intf_config2, 0x111);
+	if (!dsc->enabled) {
+		write32(&edp_lclk->compression_mode_ctrl, 0x2800);
+		write32(&mdp_edp_intf->intf_config2, 0x111);
+	}
 	write32(&edp_lclk->db_ctrl, 0x01);
 	write32(&mdp_edp_intf->intf_config, 0x800000);
 }

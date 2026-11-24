@@ -13,6 +13,7 @@
  * Source: UEFI hal_mdp_dsc.h + HAL_MDP_DSC_ENC_Commit() register layout.
  */
 struct mdss_dsc_params {
+	u32 num_encoders;        /* 1 or 2 - how many DSC encoders to program/activate */
 	u32 enc_main_conf;       /* DSC_CMN: SPLIT_PANEL, MULTIPLEX_MODE, NUM_OF_SS */
 	u32 enc_df_ctrl;         /* ENC_DF_CTRL: INITIAL_LINES, VIDEO_MODE, OB_MAX_ADDR */
 	u32 dsc_main_conf;       /* BPC, BPP, BLOCK_PRED, DSC_MINOR */

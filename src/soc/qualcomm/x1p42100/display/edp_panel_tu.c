@@ -8,6 +8,7 @@
 #include <edid.h>
 #include <soc/display/edp_reg.h>
 #include <soc/display/edp_aux.h>
+#include <soc/display/edp_dsc.h>
 #include <soc/display/edp_link_train.h>
 #include <soc/display/mdssreg.h>
 
@@ -920,6 +921,7 @@ static void dp_tu_calculate(struct dp_tu_calc_input *in)
 void edp_ctrl_config_TU(struct edp_ctrl *ctrl, struct edid *edid)
 {
 	struct dp_tu_calc_input inp;
+	const struct edp_dsc_decision *dsc = edp_get_dsc_decision();
 
 	/* link clock (MHz) */
 	inp.lclk = ctrl->link_rate_khz / 1000;
@@ -934,18 +936,49 @@ void edp_ctrl_config_TU(struct edp_ctrl *ctrl, struct edid *edid)
 	/* lanes */
 	inp.nlanes = ctrl->lane_cnt;
 
-	/* bits per pixel from EDID */
+	/* bits per pixel from EDID (uncompressed, used for pre-DSC byte accounting) */
 	inp.bpp = edid->panel_bits_per_pixel;
 
 	/* Defaults unless advertised */
 	inp.pixel_enc = 444;
-	inp.dsc_en = 0;
-	inp.fec_en = 0;
 	inp.async_en = 0;
-	inp.compress_ratio = 0;
-	inp.num_of_dsc_slices = 0;
-	inp.comp_bpp = 0;
 	inp.ppc_div_factor = 1;
+
+	if (dsc->enabled) {
+		inp.dsc_en = 1;
+		/*
+		 * HLOS gates DSC itself on fec_en (dp_panel_init_panel_info()/
+		 * dp_ctrl_dsc_setup()) - by the time dsc->enabled is set here,
+		 * FEC was already required to even attempt DSC (see
+		 * edp_ctrl_on()), so TU accounting must include its ~2.4%
+		 * payload overhead the same way HLOS's dp_tu_calculate() does.
+		 */
+		inp.fec_en = 1;
+		/* dp_tu_calc_input.compress_ratio units are x100 (3:1 -> 300),
+		 * vs mdss_panel_config.dsc_ratio_x1000 (3:1 -> 3000). */
+		inp.compress_ratio = (dsc->bpc * 3 * 100) / dsc->bpp;
+		inp.comp_bpp = dsc->bpp;
+		/*
+		 * Must match the slice count edp_dsc_configure() will actually
+		 * program, not just edp_dsc_num_slices() in isolation - same
+		 * dual-pipe decision bluey/display.c uses, since the encoder
+		 * count (and therefore the slices-must-divide-evenly rounding)
+		 * isn't known from the sink's DPCD cap alone.
+		 */
+		{
+			bool dual = mdss_needs_dual_pipe(&edid->mode) ||
+				    (edid->mode.ha > MDSS_MAX_DSC_ENCODER_WIDTH);
+
+			inp.num_of_dsc_slices = edp_dsc_resolve_num_slices(
+				edid->mode.ha, dsc->max_slice_width, dual ? 2 : 1);
+		}
+	} else {
+		inp.dsc_en = 0;
+		inp.fec_en = 0;
+		inp.compress_ratio = 0;
+		inp.num_of_dsc_slices = 0;
+		inp.comp_bpp = 0;
+	}
 
 	dp_tu_calculate(&inp);
 }

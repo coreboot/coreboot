@@ -6,6 +6,10 @@
 #include <types.h>
 #include <soc/addressmap.h>
 
+/* PPS SDP payload words, and the registers holding their parity bytes */
+#define EDP_PPS_NUM_WORDS        22
+#define EDP_PPS_NUM_PARITY_WORDS 7
+
 struct __packed edp_ahbclk_regs {   // 0xAEA0000
 	uint32_t hw_version;        // 0x0000
 	uint32_t reserved0[3];      // 0x0004, 0x0008, 0x000C
@@ -71,8 +75,50 @@ struct __packed edp_lclk_regs {                   // 0xAEA0400
 
 	uint32_t vsc_db16_db17_db18_pb8; // 0x017C (abs 0xAEA057C)
 	uint32_t compression_mode_ctrl;  // 0x0180 (abs 0xAEA0580)
+
+	/*
+	 * DSC PPS (Picture Parameter Set) SDP shadow registers.
+	 * Offsets confirmed against the HLOS DP driver's dp_reg.h
+	 * (DP_PPS_HB_0_3=0x184 .. DP_PPS_PPS_28_31=0x1C4, same IP block,
+	 * same base as compression_mode_ctrl above). Software builds the
+	 * full PPS SDP (header + parity + 128 PPS bytes) here, then
+	 * triggers pps_flush to commit it to the live registers the
+	 * hardware transmits as a periodic SDP over the main link.
+	 */
+	uint32_t pps_hb_0_3;      // 0x0184: fixed SDP header (0x7F1000)
+	uint32_t pps_pb_0_3;      // 0x0188: fixed SDP header (0xA22300)
+	uint32_t pps_pb_4_7;      // 0x018C: parity word 0
+	uint32_t pps_pb_8_11;     // 0x0190: parity word 1
+	uint32_t pps_pb_12_15;    // 0x0194: parity word 2
+	uint32_t pps_pb_16_19;    // 0x0198: parity word 3
+	uint32_t pps_pb_20_23;    // 0x019C: parity word 4
+	uint32_t pps_pb_24_27;    // 0x01A0: parity word 5
+	uint32_t pps_pb_28_31;    // 0x01A4: parity word 6
+	/*
+	 * First 88 bytes (22 words) of the 128-byte PPS structure, packed
+	 * little-endian 4 bytes per word. Bytes 88..127 (DSC 1.2 fields +
+	 * reserved) are always zero for the DSC 1.1 RGB444 profiles this
+	 * driver supports and are not transmitted via registers - matches
+	 * HLOS, which only ever writes pps_word_len = pps_len>>2 = 22 words.
+	 */
+	uint32_t pps_pps_word[EDP_PPS_NUM_WORDS]; // 0x01A8..0x01FC
+
+	uint32_t reserved3[(0x2F8 - 0x200) / 4]; // 0x0200 .. 0x02F4
+
+	/*
+	 * MMSS_DP_FLUSH equivalent. Bit 0 = PPS_FLUSH: commits the shadow
+	 * PPS registers above so hardware starts sending the PPS SDP.
+	 * Source: HLOS dp_catalog.c dp_catalog_panel_dp_flush()/
+	 * enum dp_flush_bit (DP_PPS_FLUSH=0, DP_DHDR_FLUSH=1).
+	 */
+	uint32_t pps_flush; // 0x02F8 (abs 0xAEA06F8)
 };
 check_member(edp_lclk_regs, tu, 0x4C);
+check_member(edp_lclk_regs, pps_hb_0_3, 0x184);
+check_member(edp_lclk_regs, pps_pps_word[0], 0x1A8);
+check_member(edp_lclk_regs, pps_flush, 0x2F8);
+
+#define EDP_PPS_FLUSH BIT(0)
 
 struct __packed edp_p0clk_regs {            // 0xAEA1000
 	uint32_t bist_enable;               // 0x0000

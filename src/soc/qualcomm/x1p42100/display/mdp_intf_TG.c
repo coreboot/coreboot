@@ -4,11 +4,26 @@
 #include <soc/clock.h>
 #include <soc/display/mdssreg.h>
 #include <console/console.h>
+#include <soc/display/edp_link_train.h>
 #include <soc/display/edp_reg.h>
 #include <soc/qcom_spmi.h>
 #include <gpio.h>
 
 #define MDSS_MDP_MAX_PREFILL_FETCH 24
+
+/*
+ * INTF_POLARITY_CTL: bit0=HSYNC, bit1=VSYNC (1=negative polarity), bit2=DEN
+ * (always 0, HDMI-only). Ported from sde_hw_intf_setup_timing_engine()'s
+ * INTF_DP branch (hsync_polarity/vsync_polarity = the mode's actual negative-
+ * sync flags). m->phsync/pvsync are '+'/'-' chars (edid.h), not booleans -
+ * a plain truthiness check against them is always true (both chars are
+ * non-zero), which is why this was previously always 0x3 regardless of the
+ * mode's real polarity.
+ */
+static uint32_t edp_polarity_ctl(const struct edid_mode *m)
+{
+	return (m->phsync == '-' ? BIT(0) : 0) | (m->pvsync == '-' ? BIT(1) : 0);
+}
 
 void intf_tg_setup(struct edid *edid, const struct mdss_panel_config *cfg)
 {
@@ -27,7 +42,113 @@ void intf_tg_setup(struct edid *edid, const struct mdss_panel_config *cfg)
 	v_total = m->va + m->vbl;
 	v_pw    = m->vspw;
 
-	if (cfg->dsc_ratio_x1000 > 0) {
+	if (cfg->dsc_ratio_x1000 > 0 && cfg->intf_num == 5) {
+		/*
+		 * eDP + DSC: INTF_5 sees the DSC-compressed active width,
+		 * combined with eDP's existing wide_bus=2 (2 pixels/clk)
+		 * halving. edp_lclk's own timing registers (programmed
+		 * separately in edp_ctrl_timing_cfg()) stay uncompressed -
+		 * those describe the real panel timing sent as MSA, while
+		 * this INTF sits upstream of the DSC encoder in the MDP
+		 * pipeline and times the compressed pixel stream feeding it.
+		 *
+		 * Horizontal decomposition ported component-by-component from
+		 * HLOS's drm_mode_to_intf_timing_params() + sde_hw_intf_setup_
+		 * timing_engine() (sde_encoder_phys_vid.c / sde_hw_intf.c),
+		 * rather than the single merged h_total/h_start this driver
+		 * uses for the non-DSC eDP path below - DSC's DTO correction
+		 * needs the active-width and back-porch terms kept separate:
+		 *   xres          = compressed active width (wide_bus-divided)
+		 *   back_porch    = (hbl - hspw) / wide_bus, i.e. hbl with the
+		 *                   sync pulse width split back out - DP/eDP
+		 *                   folds front porch entirely into back porch
+		 *                   (hso drops out), confirmed by hbl/wide_bus
+		 *                   alone already being the correct hsync_start_x
+		 *                   for the existing non-DSC eDP path below.
+		 *   extra_width   = DSC DTO active-width/back-porch correction
+		 *                   (edp_dsc_configure(), HLOS's dsc_extra_disp_
+		 *                   width) - added to width AND back_porch
+		 *                   independently, each growing the line by it.
+		 *   hsync_start_x = back_porch + extra_width + hspw
+		 *   width         = xres + extra_width  (hsync_period term only)
+		 *   active_h_end  = hsync_start_x + xres - 1  (uses xres, NOT
+		 *                   width - HLOS keeps these distinct)
+		 *   hsync_period  = hspw + (back_porch + extra_width) + width
+		 * DISPLAY_DATA_HCTL/ACTIVE_DATA_HCTL additionally offset their
+		 * end field by dto_pclk_per_line (a *different* DTO quantity
+		 * than extra_width - HLOS's dsc_extra_pclk_cycle_cnt vs.
+		 * dsc_extra_disp_width, both from dp_panel_dsc_pclk_param_calc()
+		 * but used for different registers):
+		 *   active_data_hctl = (hsync_start_x+dto_pclk_per_line)<<16
+		 *                      | hsync_start_x
+		 * For DP/eDP, DISPLAY_HCTL==ACTIVE_HCTL and DISPLAY_DATA_HCTL==
+		 * ACTIVE_DATA_HCTL (sde_hw_intf.c's `if (dp_intf || hdmi_intf)`
+		 * branch collapses them), so both register pairs get the same
+		 * value written.
+		 */
+		const struct edp_dsc_decision *dsc = edp_get_dsc_decision();
+		uint32_t wide_bus = 2;
+		/*
+		 * xres (and h_total/hsync_period/active_h_end derived from it below)
+		 * uses the panel's UNCOMPRESSED active width here, matching HLOS's
+		 * sde_hw_intf_setup_timing_engine() (INTF_ACTIVE_HCTL/DISPLAY_HCTL and
+		 * the hsync_period/h_total built from them always use p->xres, the
+		 * uncompressed width - only active_data_hctl below carries the
+		 * DSC-compressed window, via hsync_start_x/dto_pclk_per_line, neither
+		 * of which depends on xres). Programming this INTF timing with the
+		 * compressed width instead (as before this fix) leaves the panel blank.
+		 */
+		uint32_t xres = m->ha / wide_bus;
+		uint32_t h_pw = m->hspw / wide_bus;
+		uint32_t back_porch = m->hbl / wide_bus - h_pw;
+		uint32_t extra_width = dsc->extra_width;
+
+		uint32_t hsync_start_x = back_porch + extra_width + h_pw;
+		uint32_t width = xres + extra_width;
+		uint32_t hsync_period = h_pw + (back_porch + extra_width) + width;
+		uint32_t active_h_end = hsync_start_x + xres - 1;
+
+		h_total = hsync_period;
+		v_start = m->vbl;
+
+		/*
+		 * DP vertical-timing shift (sde_hw_intf_setup_timing_engine()):
+		 * display_v_start (the actual DISPLAY_V_START_F0 value, not a
+		 * separate copy) is shifted forward by hsync_start_x;
+		 * DISPLAY_V_END needs no shift (h_front_porch folds to 0 for
+		 * DP/eDP). ACTIVE_V_START/END were missing entirely - see the
+		 * non-DSC eDP branch below for the full derivation; same
+		 * formulas apply here with this branch's (extra_width-
+		 * inclusive) hsync_start_x.
+		 */
+		uint32_t disp_v_start = v_start * h_total + hsync_start_x;
+		uint32_t disp_v_end   = (uint32_t)(((uint64_t)v_total * (uint64_t)h_total) - 1ULL);
+
+		write32(&mdp_edp_intf->intf_mux, 0xF0000);
+		write32(&mdp_edp_intf->intf_hsync_ctl, (hsync_period << 16) | h_pw);
+		write32(&mdp_edp_intf->intf_vysnc_period_f0, v_total * h_total);
+		write32(&mdp_edp_intf->intf_vysnc_pulse_width_f0, v_pw * h_total);
+		write32(&mdp_edp_intf->intf_disp_v_start_f0,   disp_v_start);
+		write32(&mdp_edp_intf->intf_disp_v_end_f0,     disp_v_end);
+		write32(&mdp_edp_intf->intf_active_v_start_f0, disp_v_start);
+		write32(&mdp_edp_intf->intf_active_v_end_f0,   disp_v_end + hsync_start_x);
+
+		uint32_t active_hctl = (active_h_end << 16) | hsync_start_x;
+		uint32_t active_data_hctl =
+			((hsync_start_x + dsc->dto_pclk_per_line) << 16) | hsync_start_x;
+
+		write32(&mdp_edp_intf->intf_disp_hctl,        active_hctl);
+		write32(&mdp_edp_intf->intf_active_hctl,      active_hctl);
+		write32(&mdp_edp_intf->display_data_hctl,     active_data_hctl);
+		write32(&mdp_edp_intf->intf_active_data_hctl, active_data_hctl);
+		write32(&mdp_edp_intf->polarity_ctl, edp_polarity_ctl(m));
+		write32(&mdp_edp_intf->intf_panel_format, 0x2100);
+		write32(&mdp_edp_intf->intf_config2,
+			INTF_CONFIG2_DCE_DATA_COMPRESS |
+			INTF_CONFIG2_DATA_HCTL_EN |
+			INTF_CONFIG2_DATABUS_WIDEN);
+		write32(&mdp_edp_intf->intf_prof_fetch_start, 0);
+	} else if (cfg->dsc_ratio_x1000 > 0) {
 		/*
 		 * DSC path: INTF sees compressed active width per interface.
 		 * For 2-2-2: each INTF sees ha/dsi_count pixels.
@@ -100,27 +221,50 @@ void intf_tg_setup(struct edid *edid, const struct mdss_panel_config *cfg)
 				INTF_CONFIG2_DATABUS_WIDEN);
 		}
 	} else {
-		/* eDP path: no DSC, wide_bus=2 divides h_total */
+		/*
+		 * eDP path: no DSC, wide_bus=2 divides h_total.
+		 *
+		 * Per HLOS's sde_hw_intf_setup_timing_engine(): for dp_intf,
+		 * display_v_start (and therefore DISPLAY_V_START_F0 itself,
+		 * not just a separate ACTIVE_V_START copy) is shifted forward
+		 * by `hsync_pulse_width + h_back_porch`, which - using the
+		 * same DP/eDP front-porch-folded-into-back-porch identity
+		 * already relied on below (h_start == hsync_start_x) - is
+		 * just `+ h_start`. DISPLAY_V_END needs no corresponding
+		 * shift (h_front_porch folds to 0 for DP/eDP, so the `-=
+		 * h_front_porch` term vanishes). ACTIVE_HCTL/ACTIVE_V_START/
+		 * ACTIVE_V_END were missing entirely - for DP/eDP, ACTIVE_
+		 * HCTL and DISPLAY_HCTL are the same value (sde_hw_intf.c's
+		 * `if (dp_intf || hdmi_intf) display_hctl = active_hctl;`),
+		 * and ACTIVE_DATA_HCTL stays 0 when compression isn't
+		 * active (only populated inside the `if (compression_en)`
+		 * branch there).
+		 */
 		uint32_t wide_bus = 2;
 		uint32_t full_h_total = m->ha + m->hbl;
 		h_total    = full_h_total / wide_bus;
-		h_start    = m->hbl / wide_bus;
+		h_start    = m->hbl / wide_bus; /* == hsync_start_x (DP/eDP fold) */
 		uint32_t h_pw = m->hspw / wide_bus;
 		h_end      = h_total - 1;
 		v_start    = m->vbl;
+
+		uint32_t disp_v_start = v_start * h_total + h_start;
+		uint32_t disp_v_end   = (uint32_t)(((uint64_t)v_total * (uint64_t)h_total) - 1ULL);
 
 		write32(&mdp_edp_intf->intf_mux, 0xF0000);
 		write32(&mdp_edp_intf->intf_hsync_ctl, (h_total << 16) | h_pw);
 		write32(&mdp_edp_intf->intf_vysnc_period_f0, v_total * h_total);
 		write32(&mdp_edp_intf->intf_vysnc_pulse_width_f0, v_pw * h_total);
-		write32(&mdp_edp_intf->intf_disp_v_start_f0, v_start * h_total);
-		write32(&mdp_edp_intf->intf_disp_v_end_f0,
-			(uint32_t)(((uint64_t)v_total * (uint64_t)h_total) - 1ULL));
+		write32(&mdp_edp_intf->intf_disp_v_start_f0,   disp_v_start);
+		write32(&mdp_edp_intf->intf_disp_v_end_f0,     disp_v_end);
+		write32(&mdp_edp_intf->intf_active_v_start_f0, disp_v_start);
+		write32(&mdp_edp_intf->intf_active_v_end_f0,   disp_v_end + h_start);
 		uint32_t disp_hctl = (h_end << 16) | h_start;
-		write32(&mdp_edp_intf->intf_disp_hctl,    disp_hctl);
-		write32(&mdp_edp_intf->display_data_hctl, disp_hctl);
-		write32(&mdp_edp_intf->polarity_ctl,
-			(m->phsync ? 0x1 : 0x0) | (m->pvsync ? 0x2 : 0x0));
+		write32(&mdp_edp_intf->intf_disp_hctl,        disp_hctl);
+		write32(&mdp_edp_intf->intf_active_hctl,      disp_hctl);
+		write32(&mdp_edp_intf->display_data_hctl,     disp_hctl);
+		write32(&mdp_edp_intf->intf_active_data_hctl, 0);
+		write32(&mdp_edp_intf->polarity_ctl, edp_polarity_ctl(m));
 		write32(&mdp_edp_intf->intf_panel_format, 0x2100);
 		write32(&mdp_edp_intf->intf_prof_fetch_start, 0);
 	}
@@ -134,6 +278,15 @@ void intf_tg_setup(struct edid *edid, const struct mdss_panel_config *cfg)
 void intf_fetch_start_config(struct edid *edid, const struct mdss_panel_config *cfg)
 {
 	uint32_t fetch_start = 0;
+
+	/*
+	 * eDP + DSC: intf_prof_fetch_start is already set to 0 directly in
+	 * intf_tg_setup()'s eDP+DSC branch. The DSI-specific logic below
+	 * (mdp_intf/mdp_intf2 pointers, hardcoded 3504x2190 mode sanity
+	 * check, cfg->prefetch_lines/command_mode) doesn't apply to eDP.
+	 */
+	if (cfg->dsc_ratio_x1000 > 0 && cfg->intf_num == 5)
+		return;
 
 	if (cfg->dsc_ratio_x1000 > 0) {
 		const struct edid_mode *m = &edid->mode;

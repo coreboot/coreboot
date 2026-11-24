@@ -108,9 +108,15 @@ static int dsc_find_profile(u8 bpc, u8 bpp, u8 dsc_minor, u8 scr)
 		if (bpc == 8  && bpp == 12) return DSC_V1_1_RGB444_8BPC_12BPP;
 		if (bpc == 10 && bpp == 8)  return DSC_V1_1_RGB444_10BPC_8BPP;
 	}
-	printk(BIOS_ERR, "DSC: unsupported profile bpc=%d bpp=%d minor=%d scr=%d\n",
+	printk(BIOS_DEBUG, "DSC: unsupported profile bpc=%d bpp=%d minor=%d scr=%d\n",
 	       bpc, bpp, dsc_minor, scr);
 	return -1;
+}
+
+/* Checks the DSC 1.1 (minor version 1, SCR 0) profiles, the set eDP uses */
+bool mdss_dsc_profile_supported(u8 bpc, u8 bpp)
+{
+	return dsc_find_profile(bpc, bpp, 1, 0) >= 0;
 }
 
 /*
@@ -245,7 +251,7 @@ enum cb_err mdss_dsc_calc(const struct mdss_dsc_config *cfg,
 	 *   1ss (num_ss=1): ob_max_addr_1ss = 2399 (8bpc), 4799 (10bpc)
 	 *   2ss (num_ss=2): ob_max_addr_2ss = 1199 (8bpc), 2399 (10bpc)
 	 */
-	u32 num_active_hs = 2;  /* 2 DSC encoders for 2-2-1 and 2-2-2 */
+	u32 num_active_hs = cfg->num_encoders ? cfg->num_encoders : 2;
 	u32 num_ss = pic_w / cfg->slice_width / num_active_hs;
 	if (num_ss == 0)
 		num_ss = 1;  /* minimum 1 */
@@ -255,8 +261,18 @@ enum cb_err mdss_dsc_calc(const struct mdss_dsc_config *cfg,
 
 	u32 initial_lines = cfg->initial_lines ? cfg->initial_lines : 3;
 
-	/* enc_main_conf */
-	out->enc_main_conf = (1 << 0) |
+	out->num_encoders = num_active_hs;
+
+	/*
+	 * enc_main_conf: SPLIT_PANEL[0] MULTIPLEX_MODE[1] NUM_OF_SS[8:7].
+	 * Per HLOS (sde_hw_dsc_1_2.c's DSC_CMN_MAIN_CNF programming):
+	 * SPLIT_PANEL is set whenever more than one DSC encoder is active
+	 * (num_dsc > 1), not unconditionally - only num_active_hs==2
+	 * (the only case this function previously supported) always had
+	 * SPLIT_PANEL=1, which is why this was hardcoded before num_encoders
+	 * existed.
+	 */
+	out->enc_main_conf = ((num_active_hs > 1) << 0) |
 			     (cfg->multiplex_mode << 1) |
 			     (num_ss << 7);
 

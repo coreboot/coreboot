@@ -24,6 +24,14 @@ struct mdss_dsc_config {
 	u32 slices_per_pkt;    /* DSC slices per DSI packet (from DTSI) */
 	u32 num_interfaces;    /* number of DSI interfaces (1=2-2-1, 2=2-2-2) */
 	/*
+	 * Number of DSC encoders processing this picture in parallel
+	 * (1 or 2, within one DSC core). 0 means "use the legacy default
+	 * of 2", kept for existing DSI callers that predate this field.
+	 * eDP callers should set this explicitly: 1 for a single LM/single
+	 * encoder topology, 2 for the dual-LM DSC-merge topology.
+	 */
+	u32 num_encoders;
+	/*
 	 * Override initial_dec_delay (0 = calculate from slice geometry).
 	 */
 	u32 initial_dec_delay;
@@ -46,6 +54,14 @@ struct mdss_dsc_config {
 enum cb_err mdss_dsc_calc(const struct mdss_dsc_config *cfg,
 			  const struct edid_mode *mode,
 			  struct mdss_dsc_params *out);
+
+/*
+ * mdss_dsc_profile_supported() - whether mdss_dsc_calc() has RC parameters
+ * for this (bpc, bpp) combination. Used by callers that need to pick a
+ * compressed bpp at runtime (e.g. eDP's bandwidth-driven DSC selection)
+ * without duplicating the profile table.
+ */
+bool mdss_dsc_profile_supported(u8 bpc, u8 bpp);
 
 /*
  * mdss_dsc_calc_video_compression_ctrl() - calculate DSI VIDEO_COMPRESSION_MODE_CTRL.

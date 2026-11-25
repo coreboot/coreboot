@@ -314,6 +314,8 @@ typedef struct _PPR_RESULT_COLUMNS_HOB {
   - MFG ID fields: use HOB_MANUFACTURER_ID_CODE instead of UINT16 for easier parsing
   <b>Revision 4:</b>
   - Added FailingChannelMask
+  <b>Revision 5:</b>
+  - Added IsIbeccEccGranularity32BEn
 **/
 typedef struct {
   UINT8             Revision;
@@ -365,6 +367,7 @@ typedef struct {
   UINT16            PprFailingChannelBitMask;          ///< PPR failing channel mask
   BOOLEAN           PprTargetedStatus[PPR_REQUEST_MAX]; ///< PPR status of each Targeted PPR request (0 = Targeted PPR was successful, 1 = PPR failed)
   UINT8             FailingChannelMask;                ///< Limp Home mode failing channel bitmask
+  BOOLEAN           IsIbeccEccGranularity32BEn;        ///< TRUE if IBECC is enabled and its ECC granularity is 32B. FALSE if IBECC is disabled or its granularity is 64B
 } MEMORY_INFO_DATA_HOB;
 
 /**

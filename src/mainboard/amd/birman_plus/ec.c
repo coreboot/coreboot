@@ -132,16 +132,17 @@ static void configure_ec_gpio(void)
 		tmp &= ~ECF_SD_MAIN_PWR_EN;
 	}
 
+	/* Configure dual port PCIe mux for PCIe port 13 and 14 */
 	if (CONFIG(ENABLE_WLAN02_BIRMANPLUS)) {
-		tmp &= ~ECF_GBE_N_WWAN1_SW;  // Enable x2 WLAN, SD disable
+		tmp &= ~ECF_SDE_N_WLAN1_SW; // Enable x2 WLAN, SD disable
 	} else {
-		tmp |= ECF_GBE_N_WWAN1_SW;  // Default  GBE x1 WWAN x1
+		tmp |= ECF_SDE_N_WLAN1_SW; // Default WLAN x1, SD x1
 	}
 
 	if (CONFIG(ENABLE_WWAN02_BIRMANPLUS)) {
-		tmp &= ~ECF_SDE_N_WLAN1_SW;  // Enable x2 WWAN, GBE disable
+		tmp &= ~ECF_GBE_N_WWAN1_SW; // Enable x2 WWAN, GBE disable
 	} else {
-		tmp |= ECF_SDE_N_WLAN1_SW; // Default SDCard x1 WLAN x1
+		tmp |= ECF_GBE_N_WWAN1_SW; // Default WWAN x1, GBE x1
 	}
 
 	printk(BIOS_SPEW, "Write reg [0x%02x] = 0x%02x\n", EC_GPIO_F_ADDR, tmp);

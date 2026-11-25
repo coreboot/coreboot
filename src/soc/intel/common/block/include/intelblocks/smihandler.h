@@ -3,6 +3,8 @@
 #ifndef SOC_INTEL_COMMON_BLOCK_SMI_HANDLER_H
 #define SOC_INTEL_COMMON_BLOCK_SMI_HANDLER_H
 
+#include <commonlib/bsd/cb_err.h>
+
 #include <cpu/x86/save_state.h>
 #include <device/device.h>
 #include <stdint.h>
@@ -106,8 +108,8 @@ void smihandler_southbridge_espi(
 
 /* SoC overrides. */
 
-/* Specific SOC SMI handler during ramstage finalize phase */
-void smihandler_soc_at_finalize(void);
+/* Specific SOC SMI handler during ramstage finalize phase. Returns CB_SUCCESS on success. */
+enum cb_err smihandler_soc_at_finalize(void);
 
 /*
  * This function returns a 1 or 0 depending on whether disable_busmaster

@@ -14,10 +14,12 @@
  * restriction in place from CNP chipset. Hence create SMI Handler to
  * perform CSME function disabling logic during SMM mode.
  */
-void smihandler_soc_at_finalize(void)
+enum cb_err smihandler_soc_at_finalize(void)
 {
 	if (soc_disable_heci1_at_pre_boot() && CONFIG(HECI_DISABLE_USING_SMM))
-		heci1_disable();
+		return heci1_disable();
+
+	return CB_SUCCESS;
 }
 
 const smi_handler_t southbridge_smi[SMI_STS_BITS] = {

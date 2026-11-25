@@ -13,10 +13,12 @@
  * restriction in place from JSP chipset. Hence create SMI Handler to
  * perform CSME function disabling logic during SMM mode.
  */
-void smihandler_soc_at_finalize(void)
+enum cb_err smihandler_soc_at_finalize(void)
 {
 	if (soc_disable_heci1_at_pre_boot())
-		heci1_disable();
+		return heci1_disable();
+
+	return CB_SUCCESS;
 }
 
 int smihandler_soc_disable_busmaster(pci_devfn_t dev)

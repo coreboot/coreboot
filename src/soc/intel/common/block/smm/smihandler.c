@@ -51,9 +51,9 @@ __weak const struct smm_save_state_ops *get_smm_save_state_ops(void)
 }
 
 /* Specific SOC SMI handler during ramstage finalize phase */
-__weak void smihandler_soc_at_finalize(void)
+__weak enum cb_err smihandler_soc_at_finalize(void)
 {
-	/* no-op */
+	return CB_SUCCESS;
 }
 
 __weak int smihandler_soc_disable_busmaster(pci_devfn_t dev)
@@ -400,10 +400,10 @@ static void enable_smm_code_access_check(void)
 	printk(BIOS_DEBUG, "Enabled SMM code access check\n");
 }
 
-static int finalize(void)
+static enum cb_err finalize(void)
 {
 	static int finalize_done;
-	static int finalize_result;
+	static enum cb_err finalize_result = CB_SUCCESS;
 
 	if (finalize_done) {
 		printk(BIOS_DEBUG, "SMM already finalized.\n");
@@ -429,14 +429,15 @@ static int finalize(void)
 	 * therefore, this call must precede smihandler_soc_at_finalize().
 	 */
 	if (mainboard_smi_finalize())
-		finalize_result = -1;
+		finalize_result = CB_ERR;
 
 	/* Lock down all GPIOs that may have been requested by the SoC and/or the mainboard. */
 	if (CONFIG(SOC_INTEL_COMMON_BLOCK_SMM_LOCK_GPIO_PADS) && soc_lock_gpios())
-		finalize_result = -1;
+		finalize_result = CB_ERR;
 
 	/* Specific SOC SMI handler during ramstage finalize phase */
-	smihandler_soc_at_finalize();
+	if (smihandler_soc_at_finalize())
+		finalize_result = CB_ERR;
 	finalize_done = 1;
 
 	return finalize_result;

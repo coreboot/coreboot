@@ -4,9 +4,10 @@
 #include <intelblocks/smihandler.h>
 #include <soc/pm.h>
 
-void smihandler_soc_at_finalize(void)
+enum cb_err smihandler_soc_at_finalize(void)
 {
 	fast_spi_enable_wp();
+	return CB_SUCCESS;
 }
 
 const smi_handler_t southbridge_smi[SMI_STS_BITS] = {

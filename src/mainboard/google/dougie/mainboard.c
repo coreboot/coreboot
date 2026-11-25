@@ -16,6 +16,7 @@
 #include <soc/pcie.h>
 #include <soc/pmic_gpio.h>
 #include <soc/qcom_qup_se.h>
+#include <soc/qcom_spmi.h>
 #include <soc/qup_se_handlers_common.h>
 #include <soc/qupv3_config_common.h>
 #include <soc/sdhci.h>
@@ -53,6 +54,24 @@ static bool mainboard_has_emmc(void)
 		return true;
 
 	return fw_config_probe(FW_CONFIG(STORAGE_TYPE, STORAGE_TYPE_EMMC));
+}
+
+/*
+ * L7B comes up at 2.952 V, which suits eMMC (3.0 V) but is above the
+ * 2.5 V UFS supply. Lower it on UFS SKUs before the payload uses UFS.
+ */
+static void configure_ufs_vcc(void)
+{
+	uint32_t base = SPMI_ADDR(UFS_VCC_PMIC_SID, UFS_VCC_LDO_BASE);
+
+	if (!fw_config_probe(FW_CONFIG(STORAGE_TYPE, STORAGE_TYPE_UFS)))
+		return;
+
+	spmi_write8(base + LDO_VSET_LB, UFS_VCC_MV & 0xff);
+	spmi_write8(base + LDO_VSET_UB, UFS_VCC_MV >> 8);
+	udelay(LDO_VSET_SETTLE_US);
+	printk(BIOS_INFO, "UFS VCC (L7B) set to %d mV\n",
+	       spmi_read8(base + LDO_VSET_VALID_UB) << 8 | spmi_read8(base + LDO_VSET_VALID_LB));
 }
 
 static void edp_configure_gpios(void)
@@ -116,6 +135,8 @@ bool mainboard_needs_pcie_init(void)
 
 static void mainboard_init(struct device *dev)
 {
+	configure_ufs_vcc();
+
 	if (mainboard_has_emmc()) {
 		/* Configure clock and early CMD1 for eMMC */
 		clock_configure_sdcc1(384 * MHz);

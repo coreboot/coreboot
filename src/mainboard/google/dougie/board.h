@@ -21,6 +21,16 @@
 /* Bottom margin (pixels) of the firmware splash footer logo */
 #define SPLASH_LOGO_BOTTOM_MARGIN	200
 
+/* UFS VCC (VREG_L7B_2P5): PM7325 (SPMI SID 1) LDO7, setpoint in mV */
+#define UFS_VCC_PMIC_SID	1
+#define UFS_VCC_LDO_BASE	0xC700
+#define LDO_VSET_LB		0x40
+#define LDO_VSET_UB		0x41
+#define LDO_VSET_VALID_LB	0x42
+#define LDO_VSET_VALID_UB	0x43
+#define LDO_VSET_SETTLE_US	1000
+#define UFS_VCC_MV		2504
+
 void setup_chromeos_gpios(void);
 
 #endif /* _COREBOOT_SRC_MAINBOARD_GOOGLE_DOUGIE_BOARD_H_ */

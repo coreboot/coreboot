@@ -59,10 +59,25 @@ Device(LPCB) {
 	/* Real Time Clock Device */
 	Device(RTC0) {
 		Name(_HID, EISAID("PNP0B00"))   /* AT Real Time Clock (not PIIX4 compatible) */
-		Name(_CRS, ResourceTemplate() {
+		Name (CRS0, ResourceTemplate () {
+			IO (Decode16,0x70,0x70,0x01,0x02)
+			IO (Decode16,0x72,0x72,0x01,0x02)
 			IRQ(Edge, ActiveHigh, Shared){8}
-			IO(Decode16,0x0070, 0x0070, 0, 2)
 		})
+
+		Name (CRS1, ResourceTemplate () {
+			IO (Decode16,0x70,0x70,0x01,0x02)
+			IO (Decode16,0x72,0x72,0x01,0x02)
+		})
+
+		Method (_CRS, 0) {
+			If (^^HPET.LGEN)
+			{
+				Return (CRS1)
+			}
+
+			Return (CRS0)
+		}
 	} /* End Device(_SB.PCI0.LpcIsaBr.RTC0) */
 
 	Device(TMR) {	/* Timer */

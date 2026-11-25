@@ -84,11 +84,12 @@ static int dptx_get_edid(struct mtk_dp *mtk_dp, struct edid *out)
 	struct stopwatch sw;
 
 	stopwatch_init(&sw);
-	dptx_auxwrite_dpcd(mtk_dp, DP_AUX_I2C_WRITE, 0x50, 0x1, &tmp);
+	/* Write I2C offset (0x00) with MOT */
+	dptx_auxwrite_dpcd(mtk_dp, DP_AUX_I2C_WRITE | DP_AUX_I2C_MOT, 0x50, 0x1, &tmp);
 
-	/* Read 1st block */
+	/* Read 1st block with MOT */
 	for (tmp = 0; tmp < EDID_BLOCK_SIZE / DP_AUX_MAX_PAYLOAD_BYTES; tmp++)
-		dptx_auxread_dpcd(mtk_dp, DP_AUX_I2C_READ,
+		dptx_auxread_dpcd(mtk_dp, DP_AUX_I2C_READ | DP_AUX_I2C_MOT,
 				  0x50, DP_AUX_MAX_PAYLOAD_BYTES,
 				  edid + tmp * DP_AUX_MAX_PAYLOAD_BYTES);
 
@@ -102,13 +103,17 @@ static int dptx_get_edid(struct mtk_dp *mtk_dp, struct edid *out)
 		total_size = EDID_BUF_SIZE;
 	}
 
+	/* Read extension blocks with MOT */
 	if (total_size > EDID_BLOCK_SIZE) {
 		for (tmp = EDID_BLOCK_SIZE / DP_AUX_MAX_PAYLOAD_BYTES;
 		     tmp < total_size / DP_AUX_MAX_PAYLOAD_BYTES; tmp++)
-			dptx_auxread_dpcd(mtk_dp, DP_AUX_I2C_READ,
+			dptx_auxread_dpcd(mtk_dp, DP_AUX_I2C_READ | DP_AUX_I2C_MOT,
 					  0x50, DP_AUX_MAX_PAYLOAD_BYTES,
 					  edid + tmp * DP_AUX_MAX_PAYLOAD_BYTES);
 	}
+
+	/* End I2C transaction: send a bare address packet without MOT */
+	dptx_auxread_bytes(mtk_dp, DP_AUX_I2C_READ, 0x50, 0, NULL);
 
 	ret = decode_edid(edid, total_size, out);
 	if (ret != EDID_CONFORMANT) {

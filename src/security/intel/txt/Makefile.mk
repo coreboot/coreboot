@@ -36,21 +36,6 @@ $(call add_intermediate, add_acm_fit, $(IFITTOOL) set_fit_ptr)
 	$(IFITTOOL) -r COREBOOT -a -n $(CONFIG_INTEL_TXT_CBFS_BIOS_ACM) -t 2 \
 		-s $(CONFIG_CPU_INTEL_NUM_FIT_ENTRIES) -f $<
 
-# CBnT does not use FIT for IBB
-ifneq ($(CONFIG_INTEL_CBNT_SUPPORT),y)
-# Initial BootBlock files
-ibb-files := $(foreach file,$(cbfs-files), \
-	$(if $(shell echo '$(call extract_nth,7,$(file))'|grep -- --ibb), \
-		$(call extract_nth,2,$(file)),))
-
-ibb-files += bootblock
-
-$(call add_intermediate, add_ibb_fit, $(IFITTOOL) set_fit_ptr)
-	$(foreach file, $(ibb-files), $(shell $(IFITTOOL) -f $< -a -n $(file) -t 7 \
-		-s $(CONFIG_CPU_INTEL_NUM_FIT_ENTRIES) -r COREBOOT)) true
-
-endif # INTEL_CBNT_SUPPORT
-
 endif # CPU_INTEL_FIRMWARE_INTERFACE_TABLE
 
 endif # INTEL_TXT

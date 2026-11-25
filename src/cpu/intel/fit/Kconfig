@@ -26,3 +26,11 @@ config PBP_BIN_PATH
 	string "Path and filename of the platform boot policy file"
 	default "site-local/mainboard/\$(MAINBOARDDIR)/pbp.bin"
 	depends on HAVE_PBP_BIN
+
+config IBB_IN_FIT
+	bool
+	default n
+	default y if INTEL_TXT && !INTEL_CBNT_SUPPORT
+	depends on CPU_INTEL_FIRMWARE_INTERFACE_TABLE
+	help
+	  Enable the IBB segment in the FIT table

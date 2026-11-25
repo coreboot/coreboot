@@ -74,3 +74,18 @@ $(call add_intermediate, add_pbp_fit, set_fit_ptr $(IFITTOOL))
 endif # CONFIG_HAVE_PBP_BIN
 
 endif # CONFIG_UPDATE_IMAGE
+
+ifeq ($(CONFIG_IBB_IN_FIT),y)
+
+# Initial BootBlock files
+ibb-files := $(foreach file,$(cbfs-files), \
+	$(if $(shell echo '$(call extract_nth,7,$(file))'|grep -- --ibb), \
+		$(call extract_nth,2,$(file)),))
+
+ibb-files += bootblock
+
+$(call add_intermediate, add_ibb_fit, $(IFITTOOL) set_fit_ptr)
+	$(foreach file, $(ibb-files), $(shell $(IFITTOOL) -f $< -a -n $(file) -t 7 \
+		-s $(CONFIG_CPU_INTEL_NUM_FIT_ENTRIES) -r COREBOOT)) true
+
+endif # CONFIG_IBB_IN_FIT

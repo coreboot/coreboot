@@ -8,10 +8,15 @@
 #define PEPD_DSM_NOTIFICATIONS_UUID			"11e00d56-ce64-47ce-837b-1f898f9aa461"
 #define  PEPD_DSM_NOTIFICATION_ENUM_FUNCTIONS		0
 #define   PEPD_DSM_NOTIFICATION_ADDITIONAL_FUNCTIONS	1
+#define  PEPD_DSM_NOTIFICATION_DISPLAY_OFF		3
+#define  PEPD_DSM_NOTIFICATION_DISPLAY_ON		4
 #define  PEPD_DSM_NOTIFICATION_LOW_POWER_ENTRY		5
 #define  PEPD_DSM_NOTIFICATION_LOW_POWER_EXIT		6
+#define  PEPD_DSM_NOTIFICATION_MS_ENTRY			7
+#define  PEPD_DSM_NOTIFICATION_MS_EXIT			8
 
 External(\_SB.MS0X, MethodObj)
+External(\_SB.MPHK, MethodObj)
 
 /*
  * Power Engine Plug-in Device
@@ -94,26 +99,66 @@ Scope (\_SB) {
 				 * this UUID.
 				 */
 				Case (PEPD_DSM_NOTIFICATION_ENUM_FUNCTIONS) {
-					Local0 = Buffer { 0x00 }
-					CreateByteField(Local0, 0x00, SUPP)
+					Local0 = Buffer { 0x00, 0x00 }
+					CreateWordField(Local0, 0x00, SUPP)
 
 					SUPP = PEPD_DSM_NOTIFICATION_ADDITIONAL_FUNCTIONS
 					SUPP |= 1 << PEPD_DSM_NOTIFICATION_LOW_POWER_ENTRY
 					SUPP |= 1 << PEPD_DSM_NOTIFICATION_LOW_POWER_EXIT
 
+					/*
+					 * Boards with a modern-standby hook support the full
+					 * notification set used by the reference firmware.
+					 */
+					If (CondRefOf (\_SB.MPHK)) {
+						SUPP |= 1 << PEPD_DSM_NOTIFICATION_DISPLAY_OFF
+						SUPP |= 1 << PEPD_DSM_NOTIFICATION_DISPLAY_ON
+						SUPP |= 1 << PEPD_DSM_NOTIFICATION_MS_ENTRY
+						SUPP |= 1 << PEPD_DSM_NOTIFICATION_MS_EXIT
+					}
+
 					Return (Local0)
 				}
+				Case (PEPD_DSM_NOTIFICATION_DISPLAY_OFF) {
+					If (CondRefOf (\_SB.MPHK)) {
+						\_SB.MPHK(PEPD_DSM_NOTIFICATION_DISPLAY_OFF)
+					}
+					Return (Buffer() { 0x00 })
+				}
+				Case (PEPD_DSM_NOTIFICATION_DISPLAY_ON) {
+					If (CondRefOf (\_SB.MPHK)) {
+						\_SB.MPHK(PEPD_DSM_NOTIFICATION_DISPLAY_ON)
+					}
+					Return (Buffer() { 0x00 })
+				}
 				Case (PEPD_DSM_NOTIFICATION_LOW_POWER_ENTRY) {
-					/* provide board level S0ix hook */
+					/* Notify EC of low-power entry, then board S0ix hook */
+					If (CondRefOf (\_SB.MPHK)) {
+						\_SB.MPHK(PEPD_DSM_NOTIFICATION_LOW_POWER_ENTRY)
+					}
 					If (CondRefOf (\_SB.MS0X)) {
 						\_SB.MS0X(1)
 					}
 					Return (Buffer() { 0x00 })
 				}
 				Case (PEPD_DSM_NOTIFICATION_LOW_POWER_EXIT) {
-					/* provide board level S0ix hook */
+					If (CondRefOf (\_SB.MPHK)) {
+						\_SB.MPHK(PEPD_DSM_NOTIFICATION_LOW_POWER_EXIT)
+					}
 					If (CondRefOf (\_SB.MS0X)) {
 						\_SB.MS0X(0)
+					}
+					Return (Buffer() { 0x00 })
+				}
+				Case (PEPD_DSM_NOTIFICATION_MS_ENTRY) {
+					If (CondRefOf (\_SB.MPHK)) {
+						\_SB.MPHK(PEPD_DSM_NOTIFICATION_MS_ENTRY)
+					}
+					Return (Buffer() { 0x00 })
+				}
+				Case (PEPD_DSM_NOTIFICATION_MS_EXIT) {
+					If (CondRefOf (\_SB.MPHK)) {
+						\_SB.MPHK(PEPD_DSM_NOTIFICATION_MS_EXIT)
 					}
 					Return (Buffer() { 0x00 })
 				}

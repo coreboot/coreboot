@@ -63,8 +63,15 @@ static const struct soc_amd_gpio gpio_set_stage_ram[] = {
 	PAD_NF(GPIO_29, SPI_TPM_CS_L, PULL_NONE),
 	/* ESPI_CS_L */
 	PAD_NF(GPIO_30, ESPI_CS_L, PULL_NONE),
-	/* INT_CLKREQ_L */
-	PAD_INT(GPIO_31, PULL_NONE, EDGE_LOW, STATUS_DELIVERY),
+	/*
+	 * INT_CLKREQ_L: plain input (no GPIO interrupt). Configuring this pin
+	 * as a GPIO interrupt (STATUS_DELIVERY) generates edge interrupts that
+	 * no OS driver services; the kernel then flags GPIO 31 as an unserviced
+	 * interrupt (pinctrl_amd unserviced-IRQ marker) which blocks s2idle hw
+	 * sleep (amd-s2idle prerequisite "GPIO interrupt is not serviced").
+	 * Nothing in the OS/ACPI owns this pin, so do not deliver an interrupt.
+	 */
+	PAD_GPI(GPIO_31, PULL_NONE),
 	/* LPC_RST_L */
 	PAD_NF(GPIO_32, LPC_RST_L, PULL_NONE),
 	/* GPIO_33 - GPIO_37: Not available */

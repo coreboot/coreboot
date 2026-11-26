@@ -400,7 +400,7 @@ static int allocate_cpu_devices(struct bus *cpu_bus, struct mp_params *p)
 	for (i = 1; i < max_cpus; i++) {
 		/* Assuming linear APIC space allocation. AP will set its own
 		   APIC id in the ap_init() path above. */
-		struct device *new = add_cpu_device(cpu_bus, info->cpu->path.apic.apic_id + i, 1);
+		struct device *new = add_cpu_device(cpu_bus, info->cpu->path.apic.apic_id + i);
 		if (new == NULL) {
 			printk(BIOS_CRIT, "Could not allocate CPU device\n");
 			max_cpus--;
@@ -592,7 +592,7 @@ static enum cb_err init_bsp(struct bus *cpu_bus)
 	enable_lapic();
 	setup_lapic_interrupts();
 
-	struct device *bsp = add_cpu_device(cpu_bus, lapicid(), 1);
+	struct device *bsp = add_cpu_device(cpu_bus, lapicid());
 	if (bsp == NULL) {
 		printk(BIOS_CRIT, "Failed to find or allocate BSP struct device\n");
 		return CB_ERR;

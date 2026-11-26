@@ -234,8 +234,7 @@ DEVTREE_CONST struct device *dev_find_path(
 		enum device_path_type path_type);
 struct device *dev_find_lapic(unsigned int apic_id);
 int dev_count_cpu(void);
-struct device *add_cpu_device(struct bus *cpu_bus, unsigned int apic_id,
-				int enabled);
+struct device *add_cpu_device(struct bus *cpu_bus, unsigned int apic_id);
 void mp_init_cpus(DEVTREE_CONST struct bus *cpu_bus);
 static inline void mp_cpu_bus_init(struct device *dev)
 {

@@ -503,9 +503,17 @@ struct mdp_qseed3_regs {
 
 struct mdss_hw_regs {
 	uint32_t hw_version;
+	uint32_t reserved0[(0x144 - 0x004) / 4];
+	uint32_t ubwc_static_ctrl;
+	uint32_t reserved1[2];
+	uint32_t ubwc_ctrl_2;
+	uint32_t ubwc_prediction_mode;
 };
 
 check_member(mdss_hw_regs, hw_version, 0x0);
+check_member(mdss_hw_regs, ubwc_static_ctrl, 0x144);
+check_member(mdss_hw_regs, ubwc_ctrl_2, 0x150);
+check_member(mdss_hw_regs, ubwc_prediction_mode, 0x154);
 
 struct vbif_rt_regs {
 	uint32_t _rsvd_0000;                             // 0x0000
@@ -573,6 +581,8 @@ struct vbif_nrt_regs {
 };
 
 check_member(vbif_rt_regs, vbif_out_axi_amemtype_conf0, 0x160);
+check_member(vbif_rt_regs, vbif_out_axi_amemtype_conf1, 0x164);
+check_member(vbif_rt_regs, vbif_out_axi_ashared, 0x170);
 check_member(vbif_rt_regs, qos_rp_remap[0], 0x550);
 
 struct mdp_periph_top1_regs {
@@ -831,6 +841,7 @@ static struct dsi_regs *const dsi0 = (void *)DSI0_CTL_BASE;
 static struct dsi_phy_regs *const dsi0_phy = (void *)DSI0_PHY_BASE;
 static struct dsi_phy_pll_qlink_regs *const phy_pll_qlink = (void *)DSI0_PHY_PLL_QLINK_COM;
 
+static struct mdss_hw_regs *const mdss_hw = (void *)MDSS_HW_REG_BASE;
 static struct mdp_intf_regs *const mdp_intf = (void *)MDP_5_INTF_BASE;
 static struct mdp_ctl_regs *const mdp_ctl_0 = (void *)MDP_0_CTL_BASE;
 static struct mdp_layer_mixer_regs *const mdp_layer_mixer = (void *)MDP_VP_0_LAYER_MIXER_BASE;
@@ -842,9 +853,9 @@ static struct mdp_periph_top1_regs *const mdp_periph_top1 =
 	(struct mdp_periph_top1_regs *)MDP_PERIPH_TOP1;
 
 void merge_3d_active(struct edid *edid);
+void mdss_ubwc_config(void);
 void configure_vbif_qos(void);
 void intf_tg_setup(struct edid *edid);
-void intf_fetch_start_config(struct edid *edid);
 void mdss_source_pipe_config(struct edid *edid, uintptr_t dram_display);
 void mdss_layer_mixer_setup(struct edid *edid);
 uint32_t calculate_mode_mdp_clk(const struct edid_mode *mode);

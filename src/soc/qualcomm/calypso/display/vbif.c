@@ -23,7 +23,8 @@ void configure_vbif_qos(void)
 	write32(&vbif_rt->vbif_out_axi_aooo, 0xFFFFFFFF);
 
 	write32(&vbif_rt->vbif_out_axi_amemtype_conf0, 0x33333333);
-	write32(&vbif_rt->vbif_out_axi_amemtype_conf1, 0x00333333);
+	write32(&vbif_rt->vbif_out_axi_amemtype_conf1, 0x33333333);
+	write32(&vbif_rt->vbif_out_axi_ashared, 0x00000000);
 
 	write32(&vbif_rt->qos_rp_remap[0].vbif_xinl_qos_rp_remap, 0x00000003);
 	write32(&vbif_rt->qos_rp_remap[1].vbif_xinl_qos_rp_remap, 0x11111113);

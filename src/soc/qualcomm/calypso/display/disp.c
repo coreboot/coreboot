@@ -7,6 +7,7 @@
 #include <soc/addressmap.h>
 #include <soc/clock.h>
 #include <soc/cmd_db.h>
+#include <soc/display/mdssreg.h>
 #include <soc/rpmh.h>
 #include <soc/rpmh_bcm.h>
 #include <soc/rpmh_config.h>
@@ -62,6 +63,14 @@ void enable_mdss_clk(void)
 	mdss_clock_enable(DISP_CC_MDSS_MDP_CBCR);
 	mdss_clock_enable(DISP_CC_MDSS_VSYNC_CBCR);
 	enable_disp_clock_tcsr();
+}
+
+void mdss_ubwc_config(void)
+{
+	/* Match HLOS: highest bank bit 4, swizzling disabled. */
+	write32(&mdss_hw->ubwc_static_ctrl, 0x1048);
+	write32(&mdss_hw->ubwc_ctrl_2, 0x4);
+	write32(&mdss_hw->ubwc_prediction_mode, 0x1);
 }
 
 /**

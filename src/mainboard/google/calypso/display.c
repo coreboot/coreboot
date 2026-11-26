@@ -45,12 +45,12 @@ static void qcom_mdss_edp_init(struct edid *edid, uintptr_t fb_addr)
 		return;
 	}
 
+	mdss_ubwc_config();
 	configure_vbif_qos();
 	mdss_layer_mixer_setup(edid);
 	mdss_source_pipe_config(edid, fb_addr);
 
 	intf_tg_setup(edid);
-	intf_fetch_start_config(edid);
 
 	merge_3d_active(edid);
 }

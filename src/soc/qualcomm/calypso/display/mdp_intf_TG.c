@@ -8,8 +8,6 @@
 #include <soc/qcom_spmi.h>
 #include <gpio.h>
 
-#define MDSS_MDP_MAX_PREFILL_FETCH 24
-
 void intf_tg_setup(struct edid *edid)
 {
 	const struct edid_mode *m;
@@ -64,41 +62,10 @@ void intf_tg_setup(struct edid *edid)
 	write32(&mdp_intf->polarity_ctl, (m->phsync ? 0x1 : 0x0) | (m->pvsync ? 0x2 : 0x0));
 
 	write32(&mdp_intf->intf_panel_format, 0x2100); /* Color Format : RGB */
+
+	/* Keep programmable fetch disabled for eDP, matching the ALOS handoff state. */
+	clrbits32(&mdp_intf->intf_config, PROG_FETCH_START_EN);
 	write32(&mdp_intf->intf_prof_fetch_start, 0);
-}
-
-void intf_fetch_start_config(struct edid *edid)
-{
-	uint32_t v_total, h_total, fetch_start, vfp_start;
-	uint32_t prefetch_avail, prefetch_needed;
-	uint32_t fetch_enable = PROG_FETCH_START_EN;
-
-	/* 2 because of Databus widen, 2 pixels per clock.
-	HSYNC Period would be divided by 2 */
-	uint32_t wide_bus = 2;
-
-	v_total = edid->mode.va + edid->mode.vbl;
-
-	/* Per-pipe horizontal total (match TG programming) */
-	if (((edid->mode.ha + edid->mode.hbl) % wide_bus) != 0)
-		return;
-	h_total = (edid->mode.ha + edid->mode.hbl) / wide_bus;
-
-	vfp_start = edid->mode.va + edid->mode.vbl - edid->mode.vso;
-
-	prefetch_avail = v_total - vfp_start;
-
-	if (prefetch_avail >= MDSS_MDP_MAX_PREFILL_FETCH) {
-		fetch_start = 0;
-		fetch_enable = 0;
-	} else {
-		prefetch_needed = MDSS_MDP_MAX_PREFILL_FETCH;
-		fetch_start = (v_total - prefetch_needed) * h_total + h_total + 1;
-		fetch_enable = PROG_FETCH_START_EN;
-	}
-
-	write32(&mdp_intf->intf_prof_fetch_start, fetch_start);
-	write32(&mdp_intf->intf_config, fetch_enable);
 }
 
 void merge_3d_active(struct edid *edid)

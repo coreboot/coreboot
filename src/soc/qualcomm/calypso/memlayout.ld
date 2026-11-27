@@ -173,12 +173,6 @@
  * 0x14A7C800    +----------------------------------------------------------+      |
  *               |                    CBFS_MCACHE                           |      |
  * 0x14A77000    +----------------------------------------------------------+      |
- *               |                    VBOOT2_WORK                           |      |
- * 0x14A74000    +----------------------------------------------------------+      |
- *               |               PRERAM_DMA_COHERENT                        |      |
- * 0x14A72000    +----------------------------------------------------------+      |
- *               |                ... Usable memory ...                     |      |
- * 0x14A70000    +----------------------------------------------------------+      |
  *               |             TTB (Translation Table Base)                 |      |
  * 0x14A60000    +----------------------------------------------------------+      |
  *               |                  qclib_serial_log                        |      |
@@ -191,6 +185,10 @@
  * 0x14A4C000    +----------------------------------------------------------+      |
  *               |                    qc_blob_meta                          |      |
  * 0x14A48000    +----------------------------------------------------------+    BSRAM
+ *               |               PRERAM_DMA_COHERENT                        |      |
+ * 0x14A46000    +----------------------------------------------------------+      |
+ *               |                  apdp_ramdump_meta                       |      |
+ * 0x14A45000    +----------------------------------------------------------+      |
  *               |                       qclib                              |      |
  * 0x148A0000    +----------------------------------------------------------+      |
  *               |                    ddr_training                          |      |
@@ -205,8 +203,8 @@
  * 0x14859000    +----------------------------------------------------------+      |
  *               |                    cpr_settings                          |      |
  * 0x14858000    +----------------------------------------------------------+      |
- *               |                  apdp_ramdump_meta                       |      |
- * 0x14857000    +----------------------------------------------------------+      |
+ *               |                    VBOOT2_WORK                           |      |
+ * 0x14855000    +----------------------------------------------------------+      |
  *               |         OVERLAP_DECOMPRESSOR_VERSTAGE_ROMSTAGE           |      |
  * 0x14830000    +----------------------------------------------------------+      |
  *               |              BOOTBLOCK / dtb (shared region)             |      |
@@ -279,8 +277,8 @@ SECTIONS
 #else
 	REGION(dtb, 0x14819000, 92K, 4K)
 #endif
-	OVERLAP_DECOMPRESSOR_VERSTAGE_ROMSTAGE(0x14830000, 156K)
-	REGION(apdp_ramdump_meta, 0x14857000, 4K, 4K)
+	OVERLAP_DECOMPRESSOR_VERSTAGE_ROMSTAGE(0x14830000, 148K)
+	VBOOT2_WORK(0x14855000, 12K)
 	REGION(cpr_settings, 0x14858000, 4K, 4K)
 #if CONFIG(SOC_QUALCOMM_CDT)
 	REGION(cdt_data, 0x14859000, 4K, 4K)
@@ -289,7 +287,9 @@ SECTIONS
 	PRERAM_STACK(0x14876000, 16K)
 	PRERAM_CBMEM_CONSOLE(0x1487A000, 24K)
 	REGION(ddr_training, 0x14880000, 128K, 4K)
-	REGION(qclib, 0x148A0000, 1696K, 4K)
+	REGION(qclib, 0x148A0000, 1684K, 4K)
+	REGION(apdp_ramdump_meta, 0x14A45000, 4K, 4K)
+	PRERAM_DMA_COHERENT(0x14A46000, 8K)
 	REGION(qc_blob_meta, 0x14A48000, 16K, 4K)
 	REGION(qc_blob_meta_1, 0x14A4C000, 16K, 4K)
 	REGION(dcb, 0x14A50000, 56K, 4K)
@@ -302,9 +302,7 @@ SECTIONS
 	 * accesses, therefore regions requiring QSPI DMA access must not be placed
 	 * within this range.
 	 */
-	TTB(0x14A60000, 72K)
-	PRERAM_DMA_COHERENT(0x14A72000, 8K)
-	VBOOT2_WORK(0x14A74000, 12K)
+	TTB(0x14A60000, 92K)
 	CBFS_MCACHE(0x14A77000, 22K)
 	FMAP_CACHE(0x14A7C800, 2K)
 	REGION(debug_policy, 0x14A7D000, 4K, 4K)

@@ -29,6 +29,13 @@ static void pdp_fw_load(void)
 	if (!selfload(&pdp_cdb_fw_prog))
 		die("SOC image: 'pdp_cdb' load failed");
 	printk(BIOS_DEBUG, "SOC image: 'pdp_cdb' loaded successfully.\n");
+
+	/* flush cached region */
+	dcache_clean_by_mva(_dram_pdp, REGION_SIZE(dram_pdp));
+	dcache_clean_by_mva(_dram_pdp_cdb, REGION_SIZE(dram_pdp_cdb));
+	/* remap back to device memory */
+	mmu_config_range((void *)_dram_pdp, REGION_SIZE(dram_pdp), DEV_MEM);
+	mmu_config_range((void *)_dram_pdp_cdb, REGION_SIZE(dram_pdp_cdb), DEV_MEM);
 }
 
 static void cpucp_fw_load(void)
@@ -55,8 +62,10 @@ static void cpucp_fw_load(void)
 
 	/* flush cached region */
 	dcache_clean_by_mva(_cpucp, REGION_SIZE(cpucp));
+	dcache_clean_by_mva(_dram_cpucp, REGION_SIZE(dram_cpucp));
 	/* remap back to device memory */
 	mmu_config_range((void *)_cpucp, REGION_SIZE(cpucp), DEV_MEM);
+	mmu_config_range((void *)_dram_cpucp, REGION_SIZE(dram_cpucp), DEV_MEM);
 }
 
 

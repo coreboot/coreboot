@@ -1,15 +1,50 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 
 #include <assert.h>
+#include <arch/cache.h>
+#include <arch/mmu.h>
 #include <cbfs.h>
 #include <console/console.h>
 #include <device/mmio.h>
 #include <program_loading.h>
 #include <soc/addressmap.h>
+#include <soc/aop_common.h>
+#include <soc/mmu.h>
+#include <soc/mmu_common.h>
 #include <soc/qclib_common.h>
 #include <soc/symbols_common.h>
 
 __weak int qclib_mainboard_override(struct qclib_cb_if_table *table) { return 0; }
+
+void aop_mmu_config_after_fw_load(void)
+{
+	dcache_clean_by_mva(_dram_aop, REGION_SIZE(dram_aop));
+	dcache_clean_by_mva(_spel_rvss_dram, REGION_SIZE(spel_rvss_dram));
+	dcache_clean_by_mva(_spel_rvss_iram, REGION_SIZE(spel_rvss_iram));
+	dcache_clean_by_mva(_aop_sdi, REGION_SIZE(aop_sdi));
+	dcache_clean_by_mva(_aop_imem, REGION_SIZE(aop_imem));
+
+	mmu_config_range((void *)_aop_data_ram, REGION_SIZE(aop_data_ram), DEV_MEM);
+	mmu_config_range((void *)_spel_rvss_dram, REGION_SIZE(spel_rvss_dram), DEV_MEM);
+	mmu_config_range((void *)_spel_rvss_iram, REGION_SIZE(spel_rvss_iram), DEV_MEM);
+	mmu_config_range((void *)_dram_aop, REGION_SIZE(dram_aop), DEV_MEM);
+	mmu_config_range((void *)_aop_sdi, REGION_SIZE(aop_sdi), DEV_MEM);
+	mmu_config_range((void *)_aop_imem, REGION_SIZE(aop_imem), DEV_MEM);
+
+	mmu_config_range((void *)_dram_aop_config, REGION_SIZE(dram_aop_config), DEV_MEM);
+}
+
+void qc_mmu_dram_config_post_dram_init_soc(void)
+{
+	if (REGION_SIZE(dram_tme_log))
+		mmu_config_range((void *)_dram_tme_log, REGION_SIZE(dram_tme_log), DEV_MEM);
+
+	if (REGION_SIZE(dram_smmu_pt))
+		mmu_config_range((void *)_dram_smmu_pt, REGION_SIZE(dram_smmu_pt), DEV_MEM);
+
+	if (REGION_SIZE(dram_smem))
+		mmu_config_range((void *)_dram_smem, REGION_SIZE(dram_smem), UNCACHED_RAM);
+}
 
 void qupv3_fw_load(void)
 {

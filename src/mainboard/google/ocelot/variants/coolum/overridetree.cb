@@ -109,10 +109,11 @@ chip soc/intel/pantherlake
 		device ref dtt on
 			chip drivers/intel/dptf
 				## sensor information
-				register "options.tsr[0].desc" = ""CPU""
-				register "options.tsr[1].desc" = ""VR""
-				register "options.tsr[2].desc" = ""Ambient""
-				register "options.tsr[3].desc" = ""Charger""
+				register "options.tsr[0].desc" = ""VR""
+				register "options.tsr[1].desc" = ""PD""
+				register "options.tsr[2].desc" = ""Charger""
+				register "options.tsr[3].desc" = ""CPU""
+				register "options.tsr[4].desc" = ""Ambient""
 
 				## Active Policy
 				# FIXME: below values are initial reference values only
@@ -147,7 +148,10 @@ chip soc/intel/pantherlake
 									TEMP_PCT(75, 90),
 									TEMP_PCT(70, 80),
 									TEMP_PCT(65, 70),
-									TEMP_PCT(60, 50),
+									TEMP_PCT(60, 60),
+									TEMP_PCT(55, 50),
+									TEMP_PCT(50, 40),
+									TEMP_PCT(45, 30),
 								}
 							},
 						[3] = {
@@ -156,10 +160,19 @@ chip soc/intel/pantherlake
 									TEMP_PCT(75, 90),
 									TEMP_PCT(70, 80),
 									TEMP_PCT(65, 70),
-									TEMP_PCT(60, 60),
-									TEMP_PCT(55, 50),
-									TEMP_PCT(50, 40),
-									TEMP_PCT(45, 30),
+									TEMP_PCT(60, 50),
+								}
+							},
+						[4] = {
+							.target = DPTF_TEMP_SENSOR_4,
+							.thresholds = {
+									TEMP_PCT(70, 97),
+									TEMP_PCT(65, 90),
+									TEMP_PCT(60, 80),
+									TEMP_PCT(55, 75),
+									TEMP_PCT(50, 65),
+									TEMP_PCT(45, 45),
+									TEMP_PCT(43, 30),
 								}
 							}
 				}"
@@ -172,6 +185,7 @@ chip soc/intel/pantherlake
 						[2] = DPTF_PASSIVE(CPU,         TEMP_SENSOR_1, 80, 5000),
 						[3] = DPTF_PASSIVE(CHARGER,     TEMP_SENSOR_2, 75, 5000),
 						[4] = DPTF_PASSIVE(CPU,         TEMP_SENSOR_3, 80, 5000),
+						[5] = DPTF_PASSIVE(CPU,         TEMP_SENSOR_4, 80, 5000),
 				}"
 
 				## Critical Policy
@@ -182,6 +196,7 @@ chip soc/intel/pantherlake
 						[2] = DPTF_CRITICAL(TEMP_SENSOR_1, 91, SHUTDOWN),
 						[3] = DPTF_CRITICAL(TEMP_SENSOR_2, 91, SHUTDOWN),
 						[4] = DPTF_CRITICAL(TEMP_SENSOR_3, 91, SHUTDOWN),
+						[5] = DPTF_CRITICAL(TEMP_SENSOR_4, 91, SHUTDOWN),
 				}"
 
 				## Power Limits Control

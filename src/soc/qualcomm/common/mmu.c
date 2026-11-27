@@ -10,6 +10,7 @@
 #define MAX_DRAM_SPACE_INDEX 3
 
 __weak bool soc_modem_carve_out(void **start, void **end) { return false; }
+__weak void qc_mmu_dram_config_post_dram_init_soc(void) { }
 
 struct region *qc_get_soc_dram_space_config(size_t ddr_size, int *count)
 {
@@ -89,10 +90,12 @@ void qc_mmu_dram_config_post_dram_init(size_t ddr_size)
 		mmu_config_range((void *)_spel_rvss_dram, REGION_SIZE(spel_rvss_dram), CACHED_RAM);
 
 	if (REGION_SIZE(dram_aop_cmd_db) != 0)
-		mmu_config_range((void *)_dram_aop_cmd_db, REGION_SIZE(dram_aop_cmd_db), UNCACHED_RAM);
+		mmu_config_range((void *)_dram_aop_cmd_db, REGION_SIZE(dram_aop_cmd_db), DEV_MEM);
 
 	if (REGION_SIZE(framebuffer))
 		mmu_config_range((void *)_framebuffer, REGION_SIZE(framebuffer), UNCACHED_RAM);
+
+	qc_mmu_dram_config_post_dram_init_soc();
 
 	/* Do not call mmu_config_range() after this point. */
 	if (_preram_ttb != _postram_ttb)

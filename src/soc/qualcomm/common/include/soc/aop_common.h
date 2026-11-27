@@ -13,5 +13,6 @@
 		CONFIG_CBFS_PREFIX "/" base)
 
 void aop_fw_load_reset(void);
+void aop_mmu_config_after_fw_load(void);
 
 #endif  // _SOC_QUALCOMM_COMMON_AOP_H__

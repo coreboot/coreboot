@@ -567,11 +567,6 @@ void qclib_rerun(void)
 	init_qclib_cb_if_table(&qclib_cb_if_table);
 
 	if(!qclib_check_dload_mode()){
-		struct prog aop_cfg_fw_prog = PROG_INIT(PROG_PAYLOAD, AOP_CBFS_NAME("aop_cfg"));
-
-		if (!selfload(&aop_cfg_fw_prog))
-			die("SOC image: AOP load failed");
-
 		/* Attempt to load aop_meta Blob (reuse the qc_blob_meta region). */
 		data_size = cbfs_load(qclib_file(QCLIB_CBFS_AOP_META),
 				_qc_blob_meta, REGION_SIZE(qc_blob_meta));

@@ -85,6 +85,15 @@
 #define   ECG_NFC_BUF_EN	BIT(5)
 #define   ECG_WLAN_WWAN_MUX_OFF	BIT(4)
 
+#define EC_MODERN_STANDBY		0xB7
+#define  EC_MODERN_STANDBY_SSD0_D3_EN	BIT(4)
+#define  EC_MODERN_STANDBY_SSD1_D3_EN	BIT(5)
+#define  EC_MODERN_STANDBY_S0ix		BIT(7)
+
+#define EC_VERSION_0				0xB8
+#define EC_VERSION_1				0xBA
+#define EC_VERSION_2				0xBC
+
 #ifndef __ACPI__
 void birman_ec_init(void);
 #endif

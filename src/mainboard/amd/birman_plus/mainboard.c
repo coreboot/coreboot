@@ -4,8 +4,12 @@
 #include <amdblocks/amd_pci_util.h>
 #include <commonlib/helpers.h>
 #include <device/device.h>
+#include <ec/acpi/ec.h>
 #include <types.h>
+#include <soc/amd/glinda/chip.h>
+#include <static.h>
 #include "gpio.h"
+#include "ec.h"
 
 /* TODO: Update for birmanplus */
 
@@ -55,8 +59,32 @@ const struct fch_irq_routing *mb_get_fch_irq_mapping(size_t *length)
 	return fch_irq_map;
 }
 
+static void mainboard_configure_ec(void)
+{
+	struct soc_amd_glinda_config *cfg = config_of_soc();
+
+	ec_set_ports(BIRMAN_EC_CMD, BIRMAN_EC_DATA);
+
+	/* Print EC firmware version */
+	printk(BIOS_INFO, "EC version: %c.%c.%c\n", ec_read(EC_VERSION_0),
+	       ec_read(EC_VERSION_1), ec_read(EC_VERSION_2));
+
+	/* Modern Standby enable, D3 cold enable */
+	u8 mask = EC_MODERN_STANDBY_SSD0_D3_EN |
+		  EC_MODERN_STANDBY_SSD1_D3_EN;
+
+	if (cfg && cfg->s0ix_enable)
+		mask |= EC_MODERN_STANDBY_S0ix;
+
+	u8 tmp = ec_read(EC_MODERN_STANDBY);
+	if ((tmp & mask) != mask)
+		ec_write(EC_MODERN_STANDBY, tmp | mask);
+}
+
 static void mainboard_init(void *chip_info)
 {
+	if (!CONFIG(SOC_AMD_COMMON_BLOCK_SIMNOW_BUILD))
+		mainboard_configure_ec();
 	mainboard_program_gpios();
 }
 

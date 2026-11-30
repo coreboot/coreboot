@@ -6,6 +6,7 @@
 #include <device/mmio.h>
 #include <device/pci.h>
 #include <device/pci_ids.h>
+#include <device/pci_rom.h>
 #include <drivers/intel/gma/i915.h>
 #include <drivers/intel/gma/libgfxinit.h>
 #include <drivers/intel/gma/opregion.h>
@@ -195,6 +196,8 @@ static void gma_init(struct device *const dev)
 static void gma_generate_ssdt(const struct device *device)
 {
 	const struct i915_gpu_controller_info *gfx = intel_igd_get_controller_info(device);
+
+	pci_rom_ssdt(device);
 
 	if (gfx)
 		drivers_intel_gma_displays_ssdt_generate(gfx);

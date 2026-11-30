@@ -1,11 +1,37 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 
+#include <bl31.h>
+#include <bootstate.h>
+#include <cbfs.h>
 #include <device/device.h>
+#include <soc/clock.h>
 #include <soc/cpucp.h>
 #include <soc/mmu.h>
 #include <soc/mmu_common.h>
 #include <soc/pcie.h>
+#include <soc/qspi_common.h>
 #include <soc/symbols_common.h>
+
+#define SPI_BUS_CLOCK_FREQ (50 * MHz)
+
+/*
+ * FIXME: Reduce SPI Frequency to 50-MHz to improve
+ * the platform stability during payload stage.
+ */
+void soc_prepare_bl31_handoff(void)
+{
+	printk(BIOS_WARNING, "%s: Reduce SPI frequency to 50MHz to better stability\n",
+		__func__);
+	qspi_set_bus_clock(SPI_BUS_CLOCK_FREQ);
+}
+
+static void preload_bl31(void)
+{
+	if (!CONFIG(ARM64_USE_ARM_TRUSTED_FIRMWARE) || !CONFIG(CBFS_PRELOAD))
+		return;
+
+	cbfs_preload(CONFIG_CBFS_PREFIX"/bl31");
+}
 
 static struct device_operations pci_domain_ops = {
 	.read_resources = &qcom_pci_domain_read_resources,
@@ -27,6 +53,7 @@ static void soc_read_resources(struct device *dev)
 static void soc_init(struct device *dev)
 {
 	cpucp_fw_load_reset();
+	preload_bl31();
 }
 
 static struct device_operations soc_ops = {

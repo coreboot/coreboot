@@ -107,6 +107,10 @@ chip soc/intel/pantherlake
 	register "disable_progress_bar" = "true"
 	register "vga_cd_clk_freq_sel" = "CD_CLK_461MHZ"
 
+	# Render firmware update screen 25px below from the top edge
+	register "common_soc_config.fw_updater_valignment" = "FW_UPDATER_VALIGNMENT_TOP"
+	register "common_soc_config.fw_updater_margin" = "25"
+
 	device domain 0 on
 		device ref dtt on end
 		device ref npu on end

@@ -46,6 +46,10 @@ chip soc/intel/novalake
 	# Enable Enhanced Intel SpeedStep
 	register "eist_enable" = "true"
 
+	# Render firmware update screen 25px below from the top edge
+	register "common_soc_config.fw_updater_valignment" = "FW_UPDATER_VALIGNMENT_TOP"
+	register "common_soc_config.fw_updater_margin" = "25"
+
 	device domain 0 on
 		device ref igpu on end
 		device ref dtt on end

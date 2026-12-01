@@ -8,10 +8,11 @@
  * GPP_B13 drives PLTRST# as its native function 1 on Tiger Lake PCH-LP as
  * well as on PCH-H. Locking the pad configuration keeps system software from
  * switching the pad to GPIO mode and pulsing it, which would reset a discrete
- * TPM without restarting the measured boot chain.
+ * TPM without restarting the measured boot chain. The Tx state is locked as
+ * well, so that both PADCFGLOCK and PADCFGLOCKTX report the pad as locked.
  */
 static const struct gpio_lock_config pltrst_pad[] = {
-	{ .pad = GPP_B13, .lock_action = GPIO_LOCK_CONFIG,
+	{ .pad = GPP_B13, .lock_action = GPIO_LOCK_FULL,
 	  .expected_mode = PAD_CFG0_MODE_NF1 },
 };
 

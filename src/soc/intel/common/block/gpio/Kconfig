@@ -78,7 +78,7 @@ config SOC_INTEL_COMMON_BLOCK_GPIO_HAS_PLTRST_PAD
 	bool
 
 config SOC_INTEL_COMMON_BLOCK_GPIO_LOCK_PLTRST_PAD
-	bool "Lock the PLTRST# pad configuration"
+	bool "Lock the PLTRST# pad"
 	depends on SOC_INTEL_COMMON_BLOCK_GPIO_HAS_PLTRST_PAD
 	depends on HAVE_SMI_HANDLER
 	depends on SOC_INTEL_COMMON_BLOCK_GPIO_LOCK_USING_SBI || \
@@ -92,10 +92,13 @@ config SOC_INTEL_COMMON_BLOCK_GPIO_LOCK_PLTRST_PAD
 	  without restarting the measured boot chain and can be replayed with
 	  arbitrary values.
 
-	  Lock the pad configuration from the SMM finalize handler after board
-	  GPIO setup is finished so the pad mode can no longer be changed. Only
-	  the configuration is locked. The Tx state is left writable, as it has
-	  no effect while the pad drives PLTRST#.
+	  Lock the pad configuration and the Tx state from the SMM finalize
+	  handler after board GPIO setup is finished so the pad mode can no
+	  longer be changed. Locking the configuration is what blocks the
+	  attack. The Tx state has no effect while the pad drives PLTRST#, but
+	  it is locked too, so that both PADCFGLOCK and PADCFGLOCKTX read back
+	  as locked, which is what Intel's GPIO configuration guidance and
+	  CHIPSEC's common.pltrst_gpio_lock check for.
 
 	  SoCs on which the SMM lock path has been verified select this option,
 	  making the lock mandatory. Boards using the pad as a GPIO instead of

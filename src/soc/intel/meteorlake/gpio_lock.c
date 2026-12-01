@@ -4,9 +4,13 @@
 #include <intelblocks/gpio.h>
 #include <types.h>
 
-/* GPP_B13 drives PLTRST# as native function 1. */
+/*
+ * GPP_B13 drives PLTRST# as native function 1. Both the configuration and
+ * the Tx state are locked, so that PADCFGLOCK and PADCFGLOCKTX both report
+ * the pad as locked.
+ */
 static const struct gpio_lock_config pltrst_pad[] = {
-	{ .pad = GPP_B13, .lock_action = GPIO_LOCK_CONFIG,
+	{ .pad = GPP_B13, .lock_action = GPIO_LOCK_FULL,
 	  .expected_mode = PAD_CFG0_MODE_NF1 },
 };
 

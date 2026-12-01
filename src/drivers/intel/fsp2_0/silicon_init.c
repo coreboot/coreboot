@@ -197,7 +197,11 @@ static void do_silicon_init(struct fsp_header *hdr)
 	multi_phase_params.multi_phase_action = GET_NUMBER_OF_PHASES;
 	multi_phase_params.phase_index = 0;
 	multi_phase_params.multi_phase_param_ptr = &multi_phase_get_number;
+	null_breakpoint_remove();
+	stack_canary_breakpoint_remove();
 	status = multi_phase_si_init(&multi_phase_params);
+	null_breakpoint_init();
+	stack_canary_breakpoint_init();
 	fsps_return_value_handler(FSP_MULTI_PHASE_SI_INIT_GET_NUMBER_OF_PHASES_API, status);
 
 	/* Execute Multi Phase Execution */
@@ -212,7 +216,11 @@ static void do_silicon_init(struct fsp_header *hdr)
 		multi_phase_params.multi_phase_action = EXECUTE_PHASE;
 		multi_phase_params.phase_index = i;
 		multi_phase_params.multi_phase_param_ptr = NULL;
+		null_breakpoint_remove();
+		stack_canary_breakpoint_remove();
 		status = multi_phase_si_init(&multi_phase_params);
+		null_breakpoint_init();
+		stack_canary_breakpoint_init();
 		if (CONFIG(FSP_MULTIPHASE_SI_INIT_RETURN_BROKEN))
 			status = fsp_get_pch_reset_status();
 		fsps_return_value_handler(FSP_MULTI_PHASE_SI_INIT_EXECUTE_PHASE_API, status);

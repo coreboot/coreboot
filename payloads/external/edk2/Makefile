@@ -434,7 +434,7 @@ UniversalPayload: $(WORKSPACE)/Build/UefiPayloadPkgIA32/UniversalPayload.fit
 	mv $< $(EDK2_UNIVERSAL_PAYLOAD_OUT)
 
 clean:
-	test -d $(WORKSPACE) && (cd $(WORKSPACE); rm -rf Build; rm -f Conf/tools_def.txt Conf/CapsuleFmpPkcs7Pcd.inc) || exit 0
+	test -d $(WORKSPACE) && (cd $(WORKSPACE); rm -rf Build; rm -f Conf/tools_def.txt $(CAPSULE_FMP_PCD_INC_REL)) || exit 0
 
 distclean:
 	rm -rf $(WORKSPACE)

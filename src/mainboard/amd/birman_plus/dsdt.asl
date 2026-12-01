@@ -19,4 +19,24 @@ DefinitionBlock (
 	{
 		#include "acpi/ec.asl"
 	}
+
+	Scope(\_SB) {
+		/* Called from _WAK */
+		Method (MWAK, 1)
+		{
+			\_SB.PCI0.LPCB.EC0.EWAK (Arg0)
+		}
+
+		/* Called from _PTS */
+		Method (MPTS, 1)
+		{
+			\_SB.PCI0.LPCB.EC0.EPTS (Arg0)
+		}
+
+		/* uPEP _DSM notification */
+		Method (MPHK, 1)
+		{
+			\_SB.PCI0.LPCB.EC0.EPHK (Arg0)
+		}
+	}
 }

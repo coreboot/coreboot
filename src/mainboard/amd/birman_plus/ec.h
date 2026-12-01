@@ -94,6 +94,9 @@
 #define EC_VERSION_1				0xBA
 #define EC_VERSION_2				0xBC
 
+#define EC_STATUS_CONTROL			0xCF
+#define EC_UPEP_NOTIFY				0xF1
+
 #ifndef __ACPI__
 void birman_ec_init(void);
 #endif

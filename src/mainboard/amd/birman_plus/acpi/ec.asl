@@ -29,6 +29,13 @@ Device (EC0)
 		SDPW, 1,	/* ECE_SD_PWR_EN */
 		SSPW, 1,	/* ECE_SSD0_PWR_EN */
 		LOPW, 1,	/* ECE_LOM_PWR_EN */
+		Offset (EC_STATUS_CONTROL),
+		, 2,
+		OSRD, 1,	/* OS Ready */
+		, 3,
+		PRTS, 2,	/* Prepare to Sleep notification */
+		Offset (EC_UPEP_NOTIFY),
+		UPEP, 8,
 	}
 
 	// OKEC returns 1 once the EmbeddedControl OS driver has been loaded
@@ -40,6 +47,45 @@ Device (EC0)
 		If (Arg0 == 3) // EmbeddedControl
 		{
 			OKEC = Arg1  // 1: Loaded, 0: Unloaded
+			If (Arg1 == One)
+			{
+				OSRD = One
+			}
+		}
+	}
+
+	/* EC wake method. Called from _WAK. */
+	Method (EWAK, 1)
+	{
+		OSRD = One
+	}
+
+	/* EC prepare to sleep method. Called from _PTS. */
+	Method (EPTS, 1)
+	{
+		OSRD = Zero
+		If (Arg0 == 0x03)
+		{
+			PRTS = 1
+		}
+
+		If (Arg0 == 0x04)
+		{
+			PRTS = 2
+		}
+
+		If (Arg0 == 0x05)
+		{
+			PRTS = 3
+		}
+	}
+
+	/* uPEP _DSM notification */
+	Method (EPHK, 1)
+	{
+		If (Arg0 >= 3 && Arg0 <= 5)
+		{
+			UPEP = Arg0
 		}
 	}
 }

@@ -8,12 +8,12 @@
 #include <soc/rpmh_regulator.h>
 #include <types.h>
 
-static enum cb_err ufs_vrm_disable(const char *name)
+static enum cb_err ufs_disable(const char *name, uint8_t type)
 {
 	struct rpmh_vreg vreg;
 	int rc;
 
-	rc = rpmh_regulator_init(&vreg, name, RPMH_REGULATOR_TYPE_VRM);
+	rc = rpmh_regulator_init(&vreg, name, type);
 	if (rc) {
 		printk(BIOS_ERR, "UFS: Failed to init regulator %s rc=%d\n", name, rc);
 		return CB_ERR;
@@ -47,12 +47,16 @@ enum cb_err ufs_rpmh_disable(void)
 		return CB_ERR;
 	}
 
-	if (ufs_vrm_disable(UFS_VCC_RAIL) != CB_SUCCESS)
+	if (ufs_disable(UFS_VCC_RAIL, RPMH_REGULATOR_TYPE_VRM) != CB_SUCCESS)
 		return CB_ERR;
 
-	if (ufs_vrm_disable(UFS_VCCQ_RAIL) != CB_SUCCESS)
+	if (ufs_disable(UFS_VCCQ_RAIL, RPMH_REGULATOR_TYPE_VRM) != CB_SUCCESS)
 		return CB_ERR;
 
-	printk(BIOS_INFO, "UFS: %s and %s disabled\n", UFS_VCC_RAIL, UFS_VCCQ_RAIL);
+	if (ufs_disable(UFS_CLK_RAIL, RPMH_REGULATOR_TYPE_XOB) != CB_SUCCESS)
+		return CB_ERR;
+
+	printk(BIOS_INFO, "UFS: vrm: %s, %s and clock: %s disabled\n", UFS_VCC_RAIL,
+	       UFS_VCCQ_RAIL, UFS_CLK_RAIL);
 	return CB_SUCCESS;
 }

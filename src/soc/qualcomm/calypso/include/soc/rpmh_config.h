@@ -35,6 +35,7 @@
 
 #define UFS_VCC_RAIL			"L17B_E0"
 #define UFS_VCCQ_RAIL			"L12B_E0"
+#define UFS_CLK_RAIL			"C8A_E0"
 
 #define AOP_BOOT_COOKIE			0xA0C00C1E
 #define AOP_BOOT_TIMEOUT_US		200000

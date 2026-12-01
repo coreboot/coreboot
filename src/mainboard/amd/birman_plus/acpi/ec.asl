@@ -339,3 +339,24 @@ Scope (\_SB.PCI0.GP14)
 	}
 }
 #endif
+
+/* Eval slot GPP3.1 */
+Scope (\_SB.PCI0.GP19)
+{
+	/* WAKE_L on AGPIO2 / GEVENT_8 */
+	Name (_PRW, Package (0x02) { 8, 0x03 })
+}
+
+/* WLAN M.2 GPP2.3 */
+Scope (\_SB.PCI0.GP13)
+{
+	/* PCIE_WLAN_WAKE_L on AGPIO18 / GEVENT_14 */
+	Name (_PRW, Package (0x02) { 14, 0x03 })
+}
+
+/* WWAN M.2 GPP2.5 */
+Scope (\_SB.PCI0.GP15)
+{
+	/* WAKE_ON_WAN_L on AGPIO17 / GEVENT_13 */
+	Name (_PRW, Package (0x02) { 13, 0x03 })
+}

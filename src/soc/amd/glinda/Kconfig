@@ -150,6 +150,10 @@ config VGA_BIOS_SECOND_FILE
 	default "3rdparty/amd_blobs/strix_krackan/StrixKrackan_Generic_VBIOS.sbin"
 endif
 
+config AMD_PEP_ACPI_HID
+	string
+	default "AMDI000A"
+
 config CPU_PT_ROM_MAP_GB
 	default 1024
 

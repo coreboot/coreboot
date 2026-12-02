@@ -8,11 +8,9 @@ use HW.GFX.GMA.Display_Probing;
 
 private package GMA.Mainboard is
 
-   -- DDI-B: rear HDMI port
-   -- DDI-C: internal VGA header (not tested)
+   -- DDI-C: rear HDMI port
    ports : constant Port_List :=
-     (HDMI1,
-      DP2,
+     (HDMI2,
       others => Disabled);
 
 end GMA.Mainboard;

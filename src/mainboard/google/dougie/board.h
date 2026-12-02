@@ -31,6 +31,13 @@
 #define LDO_VSET_SETTLE_US	1000
 #define UFS_VCC_MV		2504
 
+/* Audio amplifier enable */
+#define GPIO_AMP_EN		GPIO(32)
+
+/* Secondary MI2S (I2S1) to the audio amplifier */
+#define GPIO_AP_MI2S1_BCK	GPIO(106)
+#define GPIO_AP_MI2S1_DI	GPIO(107)
+#define GPIO_AP_MI2S1_LRCK	GPIO(108)
 void setup_chromeos_gpios(void);
 
 #endif /* _COREBOOT_SRC_MAINBOARD_GOOGLE_DOUGIE_BOARD_H_ */

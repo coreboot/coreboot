@@ -11,6 +11,9 @@ void setup_chromeos_gpios(void)
 
 	if (CONFIG(MAINBOARD_HAS_TPM2))
 		gpio_input_irq(GPIO_GSC_AP_INT, IRQ_TYPE_RISING_EDGE, GPIO_PULL_UP);
+
+	/* Hold the speaker amplifier in shutdown until the payload enables it */
+	gpio_output(GPIO_AMP_EN, 0);
 }
 
 void fill_lb_gpios(struct lb_gpios *gpios)
@@ -24,6 +27,7 @@ void fill_lb_gpios(struct lb_gpios *gpios)
 		{GPIO_GSC_AP_INT.addr, ACTIVE_HIGH, gpio_get(GPIO_GSC_AP_INT),
 			"TPM interrupt"},
 #endif
+		{GPIO_AMP_EN.addr, ACTIVE_HIGH, gpio_get(GPIO_AMP_EN), "speaker enable"},
 	};
 
 	lb_add_gpios(gpios, chromeos_gpios, ARRAY_SIZE(chromeos_gpios));

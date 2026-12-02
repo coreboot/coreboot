@@ -74,6 +74,20 @@ static void configure_ufs_vcc(void)
 	       spmi_read8(base + LDO_VSET_VALID_UB) << 8 | spmi_read8(base + LDO_VSET_VALID_LB));
 }
 
+/*
+ * Mux the secondary MI2S (I2S1) pads so LPASS can drive the external
+ * audio amplifier. GPIOnnn_FUNC_xxx values come from soc/gpio.h.
+ */
+static void configure_i2s(void)
+{
+	gpio_configure(GPIO_AP_MI2S1_BCK, GPIO106_FUNC_MI2S1_SCK,
+		       GPIO_NO_PULL, GPIO_16MA, GPIO_OUTPUT);
+	gpio_configure(GPIO_AP_MI2S1_LRCK, GPIO108_FUNC_MI2S1_WS,
+		       GPIO_NO_PULL, GPIO_16MA, GPIO_OUTPUT);
+	gpio_configure(GPIO_AP_MI2S1_DI, GPIO107_FUNC_MI2S1_DATA0,
+		       GPIO_NO_PULL, GPIO_16MA, GPIO_OUTPUT);
+}
+
 static void edp_configure_gpios(void)
 {
 	/* Panel power on GPIO enable */
@@ -164,6 +178,7 @@ static void mainboard_init(struct device *dev)
 		qupv3_se_fw_load_and_init(QUPV3_0_SE6, SE_PROTOCOL_I2C, MIXED); /* Amp I2C */
 
 	setup_usb();
+	configure_i2s();
 }
 
 static void mainboard_enable(struct device *dev)

@@ -6,6 +6,8 @@
 #include <soc/qspi_common.h>
 #include <soc/qupv3_config_common.h>
 
+#define SPI_BUS_CLOCK_FREQ (CONFIG_SOC_SPI_FREQ_MHZ * MHz)
+
 void bootblock_soc_early_init(void)
 {
 	if (!CONFIG(COMPRESS_BOOTBLOCK))
@@ -15,6 +17,6 @@ void bootblock_soc_early_init(void)
 void bootblock_soc_init(void)
 {
 	clock_init();
-	quadspi_init(50000 * KHz);
+	quadspi_init(SPI_BUS_CLOCK_FREQ);
 	qupv3_fw_init();
 }

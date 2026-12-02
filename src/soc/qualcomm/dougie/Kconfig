@@ -61,4 +61,26 @@ config UART_FOR_CONSOLE
 	help
 	 Select the QUP instance to be used for UART console output.
 
+config SPI_FREQ_25MHZ
+	def_bool n
+
+config SPI_FREQ_50MHZ
+	def_bool n
+
+config SPI_FREQ_75MHZ
+	def_bool n
+
+config SPI_FREQ_100MHZ
+	def_bool n
+
+config SOC_SPI_FREQ_MHZ
+	int
+	default 25 if SPI_FREQ_25MHZ
+	default 50 if SPI_FREQ_50MHZ
+	default 75 if SPI_FREQ_75MHZ
+	default 100 if SPI_FREQ_100MHZ
+	default 50
+	help
+	  QSPI bus frequency for the boot SPI flash.
+
 endif

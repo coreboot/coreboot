@@ -38,6 +38,33 @@ static u16 get_freq_meter(u16 step)
 	return cache[step];
 }
 
+/*
+ * A calibrated trim code reads within a few counts of the window (one step is
+ * about 15-25 counts). A larger distance means the search went wrong, e.g.
+ * because the frequency meter returned 0 at some steps.
+ */
+#define RTC_FQMTR_MAX_DIFF	32
+
+/* Scan the steps upwards and return the first one in the window, or the closest. */
+static u16 rtc_eosc_cali_scan(u16 fallback)
+{
+	u16 step, val, diff, best = fallback, best_diff = UINT16_MAX;
+
+	for (step = RTC_XOSCCALI_START; step <= RTC_XOSCCALI_END; step++) {
+		val = get_freq_meter(step);
+		if (IS_FQMTR_IN_WINDOW(val))
+			return step;
+		if (!val)
+			continue;
+		diff = ABS(val - RTC_FQMTR_LOW_BASE);
+		if (diff < best_diff) {
+			best_diff = diff;
+			best = step;
+		}
+	}
+	return best;
+}
+
 /* 32k clock calibration */
 u16 rtc_eosc_cali(void)
 {
@@ -128,6 +155,11 @@ u16 rtc_eosc_cali(void)
 	rtc_info("Binary search exhausted: left step=%d (diff=%d),\n"
 		 "  middle step=%d, right step=%d (diff=%d), chosen step=%d\n",
 		 left, diff_left, middle, right, diff_right, chosen);
+
+	if (MIN(diff_left, diff_right) > RTC_FQMTR_MAX_DIFF) {
+		chosen = rtc_eosc_cali_scan(chosen);
+		rtc_info("Full scan chosen step=%d\n", chosen);
+	}
 	return chosen;
 }
 

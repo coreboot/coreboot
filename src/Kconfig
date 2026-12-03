@@ -659,6 +659,9 @@ source "src/sbom/Kconfig"
 endmenu
 endmenu
 
+# load site-local kconfig to allow user specific defaults and overrides
+source "site-local/Kconfig"
+
 menu "Mainboard"
 
 source "src/mainboard/Kconfig"
@@ -710,9 +713,6 @@ config CBFS_SIZE
 	  via CONFIG_FMDFILE.
 
 endmenu
-
-# load site-local kconfig to allow user specific defaults and overrides
-source "site-local/Kconfig"
 
 config SYSTEM_TYPE_ALL_IN_ONE
 	default n

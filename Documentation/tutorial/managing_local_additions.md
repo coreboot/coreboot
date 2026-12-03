@@ -68,9 +68,11 @@ site-local-target:: symlink
 ```
 
 ## Integration into the configuration system
-Kconfig includes `site-local/Kconfig` relatively early, so it can be used
-to pre-define some configuration before coreboot's regular ruleset sets
-up defaults.
+Kconfig includes `site-local/Kconfig` before the mainboard and chipset
+Kconfig files, so it can be used to pre-define some configuration before
+coreboot's regular ruleset sets up defaults. Kconfig uses the first
+`default` it encounters for a symbol, so defaults given in site-local take
+precedence over the ones that come with the tree.
 
 ## Integration into the build system
 The build system includes, if present, `site-local/Makefile.mk`. The main

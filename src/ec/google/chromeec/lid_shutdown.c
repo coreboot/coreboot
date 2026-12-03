@@ -3,9 +3,36 @@
 #include <boot/coreboot_tables.h>
 #include <bootstate.h>
 #include <console/console.h>
+#include <delay.h>
 #include <ec/google/chromeec/ec.h>
 #include <framebuffer_info.h>
 #include <option.h>
+#include <timer.h>
+
+/*
+ * A RO-to-RW sysjump clears EC_MEMMAP_SWITCHES. switch_init() republishes
+ * it and then sets EC_MEMMAP_SWITCHES_VERSION from HOOK_INIT. A read before
+ * that returns 0, which looks like a closed lid.
+ */
+#define EC_SWITCHES_PUBLISH_TIMEOUT_MS 2000
+#define EC_SWITCHES_POLL_MS 10
+
+static bool lid_is_open(void)
+{
+	struct stopwatch sw;
+
+	stopwatch_init_msecs_expire(&sw, EC_SWITCHES_PUBLISH_TIMEOUT_MS);
+	while (!google_chromeec_get_switches_version()) {
+		if (stopwatch_expired(&sw)) {
+			printk(BIOS_WARNING,
+			       "EC switch state not published; skipping lid shutdown\n");
+			return true;
+		}
+		mdelay(EC_SWITCHES_POLL_MS);
+	}
+
+	return !!(google_chromeec_get_switches() & EC_SWITCH_LID_OPEN);
+}
 
 static void chromeec_lid_shutdown(void *unused)
 {
@@ -15,7 +42,7 @@ static void chromeec_lid_shutdown(void *unused)
 		return;
 
 	/* Lid open: continue boot. */
-	if (google_chromeec_get_switches() & EC_SWITCH_LID_OPEN)
+	if (lid_is_open())
 		return;
 
 	fb = get_lb_framebuffer();

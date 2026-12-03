@@ -8,10 +8,37 @@
 #include <types.h>
 #include <soc/amd/glinda/chip.h>
 #include <static.h>
+#include <stdio.h>
 #include "gpio.h"
 #include "ec.h"
 
 /* TODO: Update for birmanplus */
+#if !CONFIG(SOC_AMD_COMMON_BLOCK_SIMNOW_BUILD)
+/* No EC access in SIMNOW builds */
+
+const char *smbios_mainboard_version(void)
+{
+	static char version_str[12] = { 0 };
+	ec_set_ports(BIRMAN_EC_CMD, BIRMAN_EC_DATA);
+
+	/* EC reads board info from I2C EEPROM */
+	snprintf(version_str, sizeof(version_str), "Revision %c",
+		 (ec_read(EC_BOARD_ID0) & 0xF) + 'A');
+
+	return version_str;
+}
+
+const char *smbios_system_sku(void)
+{
+	static char sku_str[4]; /* {0..255} */
+	ec_set_ports(BIRMAN_EC_CMD, BIRMAN_EC_DATA);
+
+	/* EC reads board info from I2C EEPROM */
+	snprintf(sku_str, sizeof(sku_str), "%u", ec_read(EC_BOARD_ID1));
+
+	return sku_str;
+}
+#endif
 
 /* The IRQ mapping in fch_irq_map ends up getting written to the indirect address space that is
    accessed via I/O ports 0xc00/0xc01. */

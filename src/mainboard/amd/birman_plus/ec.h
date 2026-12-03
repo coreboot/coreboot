@@ -6,6 +6,9 @@
 #define BIRMAN_EC_CMD	0x666
 #define BIRMAN_EC_DATA	0x662
 
+#define EC_BOARD_ID0		0x93
+#define EC_BOARD_ID1		0x94
+
 #define EC_GPIO_0_ADDR		0xA0
 #define EC0_EVAL_PRSNTn		BIT(2)
 

@@ -5,6 +5,7 @@ fw_config
 		option DB_C_A_LTE	2
 		option DB_A		3
 		option DB_A_LTE		4
+		option DB_A_HDMI		5
 		option DB_A_HDMI_LTE		6
 	end
 	field WLAN 3 4

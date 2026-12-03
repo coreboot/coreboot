@@ -97,6 +97,8 @@ bool google_chromeec_has_rgbkbd(void);
 bool google_chromeec_has_fan(void);
 void google_chromeec_post(uint8_t postcode);
 uint8_t google_chromeec_get_switches(void);
+/* Returns 0 until the EC has published the switch state. */
+uint8_t google_chromeec_get_switches_version(void);
 bool google_chromeec_get_ap_watchdog_flag(void);
 /*
  * Check whether the EC is in manual recovery mode, i.e. the user held the

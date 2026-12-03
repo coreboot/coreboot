@@ -2574,4 +2574,15 @@ uint8_t google_chromeec_get_switches(void)
 
 	return flags;
 }
+
+uint8_t google_chromeec_get_switches_version(void)
+{
+	uint8_t version;
+
+	if (google_chromeec_read_memmap(EC_MEMMAP_SWITCHES_VERSION, sizeof(version),
+					&version))
+		return 0;
+
+	return version;
+}
 #endif

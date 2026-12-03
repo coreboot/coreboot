@@ -405,6 +405,15 @@ uint8_t google_chromeec_get_switches(void)
 #endif
 }
 
+uint8_t google_chromeec_get_switches_version(void)
+{
+#if CONFIG(EC_GOOGLE_CHROMEEC_MEMMAP_INDEXED_IO)
+	return read_byte_indexed_io(EC_MEMMAP_SWITCHES_VERSION);
+#else
+	return read_byte(EC_LPC_ADDR_MEMMAP + EC_MEMMAP_SWITCHES_VERSION);
+#endif
+}
+
 void __weak chipset_ioport_range(uint16_t *base, size_t *size)
 {
 	*base = EC_HOST_CMD_REGION0;

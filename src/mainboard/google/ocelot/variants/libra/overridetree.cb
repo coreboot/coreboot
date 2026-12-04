@@ -106,6 +106,7 @@ chip soc/intel/pantherlake
 				register "options.tsr[1].desc" = ""DDR""
 				register "options.tsr[2].desc" = ""Charger""
 				register "options.tsr[3].desc" = ""Ambient""
+				register "options.tsr[4].desc" = ""CPU-NTC""
 
 				## Active Policy
 				# FIXME: below values are initial reference values only
@@ -159,12 +160,14 @@ chip soc/intel/pantherlake
 
 				## Passive Policy
 				# TODO: below values are initial reference values only
+				# TSR4 uses RTS5 as the SOC input for the 28 C profile during bring-up.
 				register "policies.passive" = "{
 						[0] = DPTF_PASSIVE(CPU,         CPU,           95, 5000),
 						[1] = DPTF_PASSIVE(CPU,         TEMP_SENSOR_0, 80, 5000),
 						[2] = DPTF_PASSIVE(CPU,         TEMP_SENSOR_1, 80, 5000),
 						[3] = DPTF_PASSIVE(CHARGER,     TEMP_SENSOR_2, 75, 5000),
 						[4] = DPTF_PASSIVE(CPU,         TEMP_SENSOR_3, 80, 5000),
+						[5] = DPTF_PASSIVE(CPU,         TEMP_SENSOR_4, 50, 2000),
 				}"
 
 				## Critical Policy

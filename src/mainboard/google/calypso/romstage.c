@@ -343,14 +343,6 @@ void platform_romstage_main(void)
 		do_board_reset();
 	}
 
-	if (CONFIG(EC_GOOGLE_CHROMEEC) && CONFIG(CONSOLE_SERIAL)) {
-		uint32_t batt_pct;
-		if (platform_get_battery_soc_information(&batt_pct))
-			printk(BIOS_INFO, "Battery state-of-charge %d%%\n", batt_pct);
-		else
-			printk(BIOS_WARNING, "Failed to get battery level\n");
-	}
-
 	if (!chipset_dload_mode_active)
 		shrm_fw_load_reset();
 
@@ -375,6 +367,28 @@ void platform_romstage_main(void)
 	mainboard_setup_peripherals_late(boot_mode);
 
 	check_first_boot_and_reset(boot_mode);
+
+	if (CONFIG(EC_GOOGLE_CHROMEEC)) {
+		uint32_t batt_pct;
+		bool ret = platform_get_battery_soc_information(&batt_pct);
+		if (ret) {
+			printk(BIOS_INFO, "Battery state-of-charge %u%%\n", batt_pct);
+
+			/*
+			 * Avoid booting deeper if battery is full and device
+			 * is waking due to an RTC wake. The charging applet
+			 * would call chromeec_finalize_and_poweroff() anyway.
+			 *
+			 * This effort has helped to avoid loading SoCCP FW in
+			 * this boot where probably doesn't make sense to enable
+			 * charging.
+			 */
+			if ((boot_mode == LB_BOOT_MODE_RTC_WAKE) && (battery_is_full_charged == true))
+				chromeec_finalize_and_poweroff(false);
+		} else {
+			printk(BIOS_WARNING, "Failed to get battery level\n");
+		}
+	}
 }
 
 static void mainboard_peripherals_reinit(void)

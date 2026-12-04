@@ -11,25 +11,8 @@ Scope (\_SB.PCI0.GP41) {
 			Return (STAT)
 		}
 
-		/* Read SMN register and store value into ACPI variable */
-		Method (SMNR, 1, Serialized)
-		{
-			\_SB.PCI0.GNB.SMNA = Arg0
-			Return (\_SB.PCI0.GNB.SMND)
-		}
-
-		/* Write value of ACPI variable into SMN register */
-		Method (SMNW, 2, Serialized)
-		{
-			\_SB.PCI0.GNB.SMNA = Arg0
-			\_SB.PCI0.GNB.SMND = Arg1
-		}
-
 		/*
-		 * SMN and mailbox interface using the SMN OperationRegion on the host bridge
-		 *
-		 * Provide both SMN read/write methods for direct SMN register access and the MSG0
-		 * method which is used by some ACP drivers to access two different mailbox interfaces
+		 * The MSG0 method is used by some ACP drivers to access two different mailbox interfaces
 		 * in the hardware. One mailbox interface is used to configure the ACP's clock source,
 		 * the other one is used to notify the PSP that the DSP firmware has been loaded, so
 		 * that the PSP can validate the firmware and set the qualifier bit to enable running
@@ -40,16 +23,16 @@ Scope (\_SB.PCI0.GP41) {
 			If (Arg2 != 0x09)
 			{
 				/* mailbox access */
-				^SMNW (0x00058A74, Arg0)
-				^SMNW (0x00058A54, Arg1)
-				^SMNW (0x00058A14, Arg2)
-				Local0 = ^SMNR (0x00058A74)
+				\_SB.PCI0.GNB.SMNW (0x00058A74, Arg0)
+				\_SB.PCI0.GNB.SMNW (0x00058A54, Arg1)
+				\_SB.PCI0.GNB.SMNW (0x00058A14, Arg2)
+				Local0 = \_SB.PCI0.GNB.SMNR (0x00058A74)
 				While (Local0 == 0)
 				{
-					Local0 = ^SMNR (0x00058A74)
+					Local0 = \_SB.PCI0.GNB.SMNR (0x00058A74)
 				}
 
-				Local1 = ^SMNR (0x00058A54)
+				Local1 = \_SB.PCI0.GNB.SMNR (0x00058A54)
 				Return (Local1)
 			}
 			Else
@@ -61,11 +44,11 @@ Scope (\_SB.PCI0.GP41) {
 				CreateWordField (MBOX, Zero, STAT)
 				CreateByteField (MBOX, 0x02, CMDI)
 				CreateBitField (MBOX, 0x1F, REDY)
-				Local0 = ^SMNR (0x03810570)
+				Local0 = \_SB.PCI0.GNB.SMNR (0x03810570)
 				MBOX = Local0
 				While (((REDY != 1) || (CMDI != 0)))
 				{
-					Local0 = ^SMNR (0x03810570)
+					Local0 = \_SB.PCI0.GNB.SMNR (0x03810570)
 					MBOX = Local0
 				}
 
@@ -73,13 +56,13 @@ Scope (\_SB.PCI0.GP41) {
 				MBOX = Local0
 				CMDI = 0x33
 				Local0 = MBOX
-				^SMNW (0x03810570, Local0)
+				\_SB.PCI0.GNB.SMNW (0x03810570, Local0)
 				Sleep (1)
-				Local0 = ^SMNR (0x03810570)
+				Local0 = \_SB.PCI0.GNB.SMNR (0x03810570)
 				MBOX = Local0
 				While (CMDI != 0)
 				{
-					Local0 = ^SMNR (0x03810570)
+					Local0 = \_SB.PCI0.GNB.SMNR (0x03810570)
 					MBOX = Local0
 				}
 

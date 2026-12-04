@@ -16,6 +16,8 @@ Device (GNB)
 	{
 		Return (0x0F)
 	}
+
+	#include <soc/amd/common/acpi/gnb_smn_access.asl>
 }
 
 /* USB4.0 bridge */

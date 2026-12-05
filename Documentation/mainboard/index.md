@@ -359,6 +359,14 @@ VP2420 <protectli/vp2420.md>
 VP4630 / VP4650 / VP4670 <protectli/vp46xx.md>
 ```
 
+## Qotom
+
+```{toctree}
+:maxdepth: 1
+
+Q10821G5-S08 <qotom/q10821g5.md>
+```
+
 ## Roda
 
 ```{toctree}

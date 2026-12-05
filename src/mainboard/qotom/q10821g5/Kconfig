@@ -1,0 +1,46 @@
+## SPDX-License-Identifier: GPL-2.0-only
+
+if BOARD_QOTOM_Q10821G5
+
+config BOARD_SPECIFIC_OPTIONS
+	def_bool y
+	select SOC_INTEL_ELKHARTLAKE
+	select BOARD_ROMSIZE_KB_16384
+	select HAVE_ACPI_RESUME
+	select HAVE_ACPI_TABLES
+	select SUPERIO_ITE_IT8613E
+	select INTEL_GMA_HAVE_VBT
+
+config MAINBOARD_DIR
+	default "qotom/q10821g5"
+
+config MAINBOARD_PART_NUMBER
+	default "Q10821G5-S08"
+
+config MAINBOARD_FAMILY
+	default "Q10800G5"
+
+config MAX_CPUS
+	default 4
+
+config CBFS_SIZE
+	default 0xa00000
+
+config DIMM_MAX
+	default 1
+
+# The five Intel I226-V links are kept out of ASPM, L1 substates and
+# clock power management, matching the factory firmware, which ships
+# with ASPM and L1 substates disabled on these root ports. Without
+# these overrides coreboot's PCIe code would enable them again after
+# FSP-S has left them disabled.
+config PCIEXP_ASPM
+	default n
+
+config PCIEXP_L1_SUB_STATE
+	default n
+
+config PCIEXP_CLK_PM
+	default n
+
+endif # BOARD_QOTOM_Q10821G5

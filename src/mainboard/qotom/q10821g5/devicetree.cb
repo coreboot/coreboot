@@ -1,0 +1,202 @@
+chip soc/intel/elkhartlake
+
+	register "power_limits_config" = "{
+		.tdp_pl1_override = 10,
+		.tdp_pl2_override = 15,
+	}"
+
+	register "SaGv" = "SaGv_Enabled"
+	register "eist_enable" = "true"
+
+	# The factory firmware ships with Low Power S0 Idle disabled and S3
+	# as the ACPI sleep state.
+	register "s0ix_enable" = "false"
+
+	# GPE configuration
+	register "pmc_gpe0_dw0" = "PMC_GPP_A"
+	register "pmc_gpe0_dw1" = "PMC_GPP_R"
+	register "pmc_gpe0_dw2" = "PMC_GPD"
+
+	register "tcc_offset" = "5" # TCC of 100C (Tjmax 105C)
+
+	# USB 2.0 ports
+	register "usb2_ports[0]" = "USB2_PORT_SHORT(OC_SKIP)"	# Rear USB 3.0 (blue)
+	register "usb2_ports[1]" = "USB2_PORT_SHORT(OC_SKIP)"	# Rear USB 2.0 (black)
+	register "usb2_ports[2]" = "USB2_PORT_SHORT(OC_SKIP)"	# Not routed to a rear connector
+	register "usb2_ports[3]" = "USB2_PORT_SHORT(OC_SKIP)"	# Not routed to a rear connector
+	register "usb2_ports[4]" = "USB2_PORT_SHORT(OC_SKIP)"	# Not routed to a rear connector
+	register "usb2_ports[5]" = "USB2_PORT_EMPTY"
+	register "usb2_ports[6]" = "USB2_PORT_SHORT(OC_SKIP)"	# Not routed to a rear connector
+	register "usb2_ports[7]" = "USB2_PORT_SHORT(OC_SKIP)"	# Not routed to a rear connector
+	register "usb2_ports[8]" = "USB2_PORT_SHORT(OC_SKIP)"	# Not routed to a rear connector
+	register "usb2_ports[9]" = "USB2_PORT_EMPTY"
+
+	# USB 3.x ports
+	register "usb3_ports[0]" = "USB3_PORT_DEFAULT(OC_SKIP)"	# Rear USB 3.0 (blue)
+	register "usb3_ports[1]" = "USB3_PORT_DEFAULT(OC_SKIP)"	# Not routed to a rear connector
+	register "usb3_ports[2]" = "USB3_PORT_DEFAULT(OC_SKIP)"	# Not routed to a rear connector
+	register "usb3_ports[3]" = "USB3_PORT_EMPTY"
+
+	# PCIe clock sources are free running; CLKREQ# is not used
+	register "PcieClkSrcUsage[0]" = "PCIE_CLK_FREE"
+	register "PcieClkSrcUsage[1]" = "PCIE_CLK_FREE"
+	register "PcieClkSrcUsage[2]" = "PCIE_CLK_FREE"
+	register "PcieClkSrcUsage[3]" = "PCIE_CLK_FREE"
+	register "PcieClkSrcUsage[4]" = "PCIE_CLK_FREE"
+	register "PcieClkSrcUsage[5]" = "PCIE_CLK_FREE"
+
+	register "PcieClkSrcClkReq[0]" = "PCIE_CLK_NOTUSED"
+	register "PcieClkSrcClkReq[1]" = "PCIE_CLK_NOTUSED"
+	register "PcieClkSrcClkReq[2]" = "PCIE_CLK_NOTUSED"
+	register "PcieClkSrcClkReq[3]" = "PCIE_CLK_NOTUSED"
+	register "PcieClkSrcClkReq[4]" = "PCIE_CLK_NOTUSED"
+	register "PcieClkSrcClkReq[5]" = "PCIE_CLK_NOTUSED"
+
+	# Storage (SATA/SDCARD/EMMC) related UPDs
+	register "SataSalpSupport" = "1"
+	register "SataPortsEnable[0]" = "1"
+	register "SataPortsEnable[1]" = "1"
+	register "SataPortsDevSlp[0]" = "0"
+	register "SataPortsDevSlp[1]" = "0"
+
+	register "PchHdaAudioLinkHdaEnable" = "1"
+	register "PchHdaSdiEnable[0]" = "1"
+	register "SkipCpuReplacementCheck" = "1"
+
+	# DDI port types, following the VBT:
+	# PHY A drives the DP-to-VGA bridge (FSP has no DP option for port A,
+	# 1 enables it), DDI B the HDMI output and DDI C the DisplayPort output.
+	register "DdiPortAConfig" = "1"
+	register "DdiPortBConfig" = "3"	# HDMI
+	register "DdiPortCConfig" = "2"	# DP
+
+	# Enable HPD for DDI ports A/B/C
+	register "DdiPortAHpd" = "1"
+	register "DdiPortBHpd" = "1"
+	register "DdiPortCHpd" = "1"
+
+	# Enable DDC for DDI ports A/B/C
+	register "DdiPortADdc" = "1"
+	register "DdiPortBDdc" = "1"
+	register "DdiPortCDdc" = "1"
+
+	device domain 0 on
+		device pci 00.0 on	end # Host Bridge
+		device pci 02.0 on	end # Integrated Graphics Device
+		device pci 04.0 off	end # SA Thermal device
+		device pci 08.0 off	end # GNA
+		device pci 09.0 off	end # CPU Intel Trace Hub
+
+		device pci 10.0 off	end # I2C6
+		device pci 10.1 off	end # I2C7
+		device pci 10.5 off	end # Integrated Error Handler
+
+		device pci 11.0 off	end # Intel PSE UART0
+		device pci 11.1 off	end # Intel PSE UART1
+		device pci 11.2 off	end # Intel PSE UART2
+		device pci 11.3 off	end # Intel PSE UART3
+		device pci 11.4 off	end # Intel PSE UART4
+		device pci 11.5 off	end # Intel PSE UART5
+		device pci 11.6 off	end # Intel PSE IS20
+		device pci 11.7 off	end # Intel PSE IS21
+
+		device pci 12.0 off	end # GSPI2
+		device pci 12.3 off	end # Management Engine UMA Access
+		device pci 12.4 off	end # Management Engine PTT DMA Controller
+		device pci 12.5 off	end # UFS0
+		device pci 12.7 off	end # UFS1
+
+		device pci 13.0 off	end # Intel PSE GSPI0
+		device pci 13.1 off	end # Intel PSE GSPI1
+		device pci 13.2 off	end # Intel PSE GSPI2
+		device pci 13.3 off	end # Intel PSE GSPI3
+		device pci 13.4 off	end # Intel PSE GPIO0
+		device pci 13.5 off	end # Intel PSE GPIO1
+
+		device pci 14.0 on	end # USB3.1 xHCI
+		device pci 14.1 off	end # USB3.1 xDCI (OTG)
+		device pci 14.2 on	end # Shared RAM
+
+		device pci 15.0 off	end # I2C0
+		device pci 15.1 off	end # I2C1
+		device pci 15.2 off	end # I2C2
+		device pci 15.3 off	end # I2C3
+
+		device pci 16.0 on	end # Management Engine Interface 1
+		device pci 16.1 off	end # Management Engine Interface 2
+		device pci 16.4 off	end # Management Engine Interface 3
+		device pci 16.5 off	end # Management Engine Interface 4
+
+		device pci 17.0 on	end # SATA
+
+		device pci 18.0 off	end # Intel PSE I2C7
+		device pci 18.1 off	end # Intel PSE CAN0
+		device pci 18.2 off	end # Intel PSE CAN1
+		device pci 18.3 off	end # Intel PSE QEP0
+		device pci 18.4 off	end # Intel PSE QEP1
+		device pci 18.5 off	end # Intel PSE QEP2
+		device pci 18.6 off	end # Intel PSE QEP3
+
+		device pci 19.0 off	end # I2C4
+		device pci 19.1 off	end # I2C5
+		device pci 19.2 off	end # UART2
+
+		device pci 1a.0 off	end # eMMC
+		device pci 1a.1 off	end # SD
+		device pci 1a.3 off	end # Intel Safety Island
+
+		device pci 1b.0 off	end # Intel PSE I2C0
+		device pci 1b.1 off	end # Intel PSE I2C1
+		device pci 1b.2 off	end # Intel PSE I2C2
+		device pci 1b.3 off	end # Intel PSE I2C3
+		device pci 1b.4 off	end # Intel PSE I2C4
+		device pci 1b.5 off	end # Intel PSE I2C5
+		device pci 1b.6 off	end # Intel PSE I2C6
+
+		device pci 1c.0 on	end # RP1: I226-V
+		device pci 1c.1 on	end # RP2: I226-V
+		device pci 1c.2 on	end # RP3: I226-V
+		device pci 1c.3 on	end # RP4: I226-V
+		device pci 1c.4 on	end # RP5: M.2 M-key SSD slot (PCIe 3.0 x2)
+		device pci 1c.5 off	end # RP6
+		device pci 1c.6 on	end # RP7: I226-V
+
+		device pci 1d.0 off	end # Intel PSE IPC (local host to PSE)
+		device pci 1d.1 off	end # Intel PSE Time-Sensitive Networking GbE 0
+		device pci 1d.2 off	end # Intel PSE Time-Sensitive Networking GbE 1
+		device pci 1d.3 off	end # Intel PSE DMA0
+		device pci 1d.4 off	end # Intel PSE DMA1
+		device pci 1d.5 off	end # Intel PSE DMA2
+		device pci 1d.6 off	end # Intel PSE PWM
+		device pci 1d.7 off	end # Intel PSE ADC
+
+		device pci 1e.0 off	end # UART0
+		device pci 1e.1 off	end # UART1
+		device pci 1e.2 off	end # GSPI0
+		device pci 1e.3 off	end # GSPI1
+		device pci 1e.4 off	end # PCH Time-Sensitive Networking GbE
+		device pci 1e.6 off	end # HPET
+		device pci 1e.7 off	end # IOAPIC
+
+		device pci 1f.0 on	# eSPI interface
+			chip superio/ite/it8613e
+				device pnp 2e.1 on	# COM1
+					io 0x60 = 0x3f8
+					irq 0x70 = 7
+					irq 0xf0 = 0x01
+				end
+				device pnp 2e.4 off end # Environment Controller
+				device pnp 2e.5 off end # Keyboard
+				device pnp 2e.6 off end # Mouse
+				device pnp 2e.7 off end # GPIO
+				device pnp 2e.a off end # CIR
+			end
+		end
+		device pci 1f.1 on	end # P2SB
+		device pci 1f.2 hidden	end # Power Management Controller
+		device pci 1f.3 on	end # Intel cAVS/HDA
+		device pci 1f.4 on	end # SMBUS
+		device pci 1f.5 on	end # PCH SPI
+		device pci 1f.7 off	end # PCH Intel Trace Hub
+	end
+end

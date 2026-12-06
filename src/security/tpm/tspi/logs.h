@@ -11,6 +11,7 @@
 void *tpm_cb_log_init(void);
 void *tpm_cb_log_cbmem_init(void);
 void tpm_cb_preram_log_clear(void);
+uint16_t tpm_cb_preram_log_capacity(void);
 uint16_t tpm_cb_log_get_size(const void *log_table);
 void tpm_cb_log_copy_entries(const void *from, void *to);
 int tpm_cb_log_get(int entry_idx, int *pcr, const uint8_t **digest_data,
@@ -26,6 +27,7 @@ void tpm_cb_log_dump(void);
 void *tpm1_log_init(void);
 void *tpm1_log_cbmem_init(void);
 void tpm1_preram_log_clear(void);
+uint16_t tpm1_preram_log_capacity(void);
 uint16_t tpm1_log_get_size(const void *log_table);
 void tpm1_log_copy_entries(const void *from, void *to);
 int tpm1_log_get(int entry_idx, int *pcr, const uint8_t **digest_data,
@@ -41,6 +43,7 @@ void tpm1_log_dump(void);
 void *tpm2_log_init(void);
 void *tpm2_log_cbmem_init(void);
 void tpm2_preram_log_clear(void);
+uint16_t tpm2_preram_log_capacity(void);
 uint16_t tpm2_log_get_size(const void *log_table);
 void tpm2_log_copy_entries(const void *from, void *to);
 int tpm2_log_get(int entry_idx, int *pcr, const uint8_t **digest_data,

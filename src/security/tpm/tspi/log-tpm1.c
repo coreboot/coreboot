@@ -123,6 +123,12 @@ void tpm1_log_add_table_entry(const char *name, const uint32_t pcr,
 	tce->data[sizeof(tce->data) - 1] = '\0';
 }
 
+uint16_t tpm1_preram_log_capacity(void)
+{
+	return MIN((REGION_SIZE(tpm_log) - sizeof(struct tpm_1_log_table)) /
+		   sizeof(struct tpm_1_log_entry), (size_t)MAX_TPM_LOG_ENTRIES);
+}
+
 void tpm1_preram_log_clear(void)
 {
 	printk(BIOS_INFO, "TPM LOG: clearing the log\n");
@@ -131,7 +137,7 @@ void tpm1_preram_log_clear(void)
 	 * is not initialized.
 	 */
 	struct tpm_1_log_table *tclt = (struct tpm_1_log_table *)_tpm_log;
-	tclt->vendor.max_entries = htole16(MAX_TPM_LOG_ENTRIES);
+	tclt->vendor.max_entries = htole16(tpm1_preram_log_capacity());
 	tclt->vendor.num_entries = htole16(0);
 }
 

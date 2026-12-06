@@ -228,7 +228,7 @@ static void recover_tpm_log(int is_recovery)
 	const void *preram_log = _tpm_log;
 	void *ram_log = tpm_log_cbmem_init();
 
-	if (tpm_log_get_size(preram_log) > MAX_PRERAM_TPM_LOG_ENTRIES) {
+	if (tpm_log_get_size(preram_log) > tpm_preram_log_capacity()) {
 		printk(BIOS_WARNING, "TPM LOG: pre-RAM log is too full, possible corruption\n");
 		return;
 	}

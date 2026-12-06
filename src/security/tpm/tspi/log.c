@@ -94,11 +94,17 @@ void tpm_cb_log_add_table_entry(const char *name, const uint32_t pcr,
 	memcpy(tce->digest, digest, tce->digest_length);
 }
 
+uint16_t tpm_cb_preram_log_capacity(void)
+{
+	return MIN((REGION_SIZE(tpm_log) - sizeof(struct tpm_cb_log_table)) /
+		   sizeof(struct tpm_cb_log_entry), (size_t)MAX_TPM_LOG_ENTRIES);
+}
+
 void tpm_cb_preram_log_clear(void)
 {
 	printk(BIOS_INFO, "TPM LOG: clearing preram log\n");
 	struct tpm_cb_log_table *tclt = (struct tpm_cb_log_table *)_tpm_log;
-	tclt->max_entries = MAX_PRERAM_TPM_LOG_ENTRIES;
+	tclt->max_entries = tpm_cb_preram_log_capacity();
 	tclt->num_entries = 0;
 }
 

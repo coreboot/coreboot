@@ -14,8 +14,6 @@
 #define TPM_PCR_MAX_LEN 64
 #define HASH_DATA_CHUNK_SIZE 1024
 #define MAX_TPM_LOG_ENTRIES 50
-/* Assumption of 2K TCPA log size reserved for CAR/SRAM */
-#define MAX_PRERAM_TPM_LOG_ENTRIES 15
 
 /**
  * Get the pointer to the single instance of global
@@ -50,6 +48,17 @@ static inline void tpm_preram_log_clear(void)
 		tpm1_preram_log_clear();
 	else if (CONFIG(TPM_LOG_TPM2))
 		tpm2_preram_log_clear();
+}
+
+static inline uint16_t tpm_preram_log_capacity(void)
+{
+	if (CONFIG(TPM_LOG_CB))
+		return tpm_cb_preram_log_capacity();
+	if (CONFIG(TPM_LOG_TPM1))
+		return tpm1_preram_log_capacity();
+	if (CONFIG(TPM_LOG_TPM2))
+		return tpm2_preram_log_capacity();
+	return 0;
 }
 
 /**

@@ -18,6 +18,7 @@
 #define TPM2_RC_NV_DEFINED 0x14c
 
 #define HASH_COUNT 2 /* SHA-1 and SHA-256 are supported */
+#define MAX_PCR_BANKS 8
 
 /* Basic TPM2 types. */
 typedef uint16_t TPM_SU;
@@ -273,7 +274,7 @@ typedef struct {
 /* Table 98 - TPML_PCR_SELECTION Structure */
 typedef struct {
 	uint32_t           count;
-	TPMS_PCR_SELECTION pcrSelections[HASH_COUNT];
+	TPMS_PCR_SELECTION pcrSelections[MAX_PCR_BANKS];
 } __packed TPML_PCR_SELECTION;
 
 /* Table 100 - TPML_TAGGED_TPM_PROPERTY Structure */

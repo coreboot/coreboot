@@ -497,7 +497,20 @@ static int unmarshal_get_capability(struct ibuf *ib,
 		for (i = 0; i < gcr->cd.data.assignedPCR.count; i++) {
 			TPMS_PCR_SELECTION *pp =
 				&gcr->cd.data.assignedPCR.pcrSelections[i];
-			rc |= ibuf_read(ib, pp, sizeof(TPMS_PCR_SELECTION));
+			uint8_t select[PCR_SELECT_MAX] = { 0 };
+			uint16_t hash;
+			uint8_t size, len;
+
+			if (ibuf_read_be16(ib, &hash) || ibuf_read_be8(ib, &size))
+				return -1;
+			/* PCRs beyond PCR_SELECT_MAX * 8 are not supported. */
+			len = MIN(size, sizeof(select));
+			if (ibuf_read(ib, select, len) || !ibuf_oob_drain(ib, size - len))
+				return -1;
+
+			pp->hash = hash;
+			pp->sizeofSelect = len;
+			memcpy(pp->pcrSelect, select, sizeof(select));
 		}
 		break;
 	default:

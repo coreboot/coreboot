@@ -235,5 +235,6 @@ SECTIONS {
 	_ebootblock = BOOTBLOCK_END;
 
 	ASSERT(_ebootblock - _bootblock <= CONFIG_C_ENV_BOOTBLOCK_SIZE, "CONFIG_C_ENV_BOOTBLOCK_SIZE is not big enough")
+	ASSERT(_ebss <= _bootblock, "bootblock .data/.bss overlap its code: reduce them or grow C_ENV_BOOTBLOCK_SIZE")
 }
 #endif  /* ENV_BOOTBLOCK */

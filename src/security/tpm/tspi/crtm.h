@@ -41,6 +41,9 @@
  */
 tpm_result_t tspi_measure_cache_to_pcr(void);
 
+/* Start the pre-RAM TPM log on its first use in the bootblock. */
+void tspi_log_init_once(void);
+
 /**
  * Extend a measurement hash taken for a CBFS file into the appropriate PCR.
  */

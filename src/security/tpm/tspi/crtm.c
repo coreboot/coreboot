@@ -18,6 +18,15 @@ static inline int tpm_log_available(void)
 	return 1;
 }
 
+void tspi_log_init_once(void)
+{
+	if (tpm_log_available())
+		return;
+
+	tpm_preram_log_clear();
+	tpm_log_initialized = 1;
+}
+
 /*
  * Initializes the Core Root of Trust for Measurements
  * in coreboot. The initial code in a chain of trust must measure
@@ -37,14 +46,6 @@ static inline int tpm_log_available(void)
 static tpm_result_t tspi_init_crtm(void)
 {
 	tpm_result_t rc = TPM_SUCCESS;
-	/* Initialize TPM PRERAM log. */
-	if (!tpm_log_available()) {
-		tpm_preram_log_clear();
-		tpm_log_initialized = 1;
-	} else {
-		printk(BIOS_WARNING, "TSPI: CRTM already initialized!\n");
-		return TPM_SUCCESS;
-	}
 
 	struct region_device fmap;
 	if (fmap_locate_area_as_rdev("FMAP", &fmap) == 0) {
@@ -127,11 +128,14 @@ static bool is_runtime_data(const char *name)
 
 tpm_result_t tspi_cbfs_measurement(const char *name, uint32_t type, const struct vb2_hash *hash)
 {
+	static bool crtm_measured;
 	uint32_t pcr_index;
 	tpm_result_t rc = TPM_SUCCESS;
 	char tpm_log_metadata[TPM_CB_LOG_PCR_HASH_NAME];
 
-	if (!tpm_log_available()) {
+	if (ENV_BOOTBLOCK && !crtm_measured) {
+		/* Set first: measuring the CRTM maps the bootblock file. */
+		crtm_measured = true;
 		rc = tspi_init_crtm();
 		if (rc) {
 			printk(BIOS_WARNING,

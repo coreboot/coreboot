@@ -458,8 +458,9 @@ tpm_result_t tlcl2_get_capability(TPM_CAP capability, uint32_t property,
 
 	response = tlcl2_process_command(TPM2_GetCapability, &cmd);
 
-	if (!response) {
-		printk(BIOS_ERR, "%s: Command Failed\n", __func__);
+	if (!response || response->hdr.tpm_code) {
+		printk(BIOS_ERR, "%s: Command Failed (%#x)\n", __func__,
+		       response ? response->hdr.tpm_code : -1);
 		return TPM_IOERROR;
 	}
 

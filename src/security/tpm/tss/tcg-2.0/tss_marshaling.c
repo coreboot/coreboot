@@ -697,9 +697,11 @@ struct tpm2_response *tpm_unmarshal_response(TPM_CC command, struct ibuf *ib)
 		       command, ibuf_remaining(ib));
 		return NULL;
 	}
-	if (rc)
+	if (rc) {
 		printk(BIOS_WARNING, "%s had one or more failures.\n",
 					__func__);
+		return NULL;
+	}
 
 	/* The entire message have been parsed. */
 	return &tpm2_static_resp;

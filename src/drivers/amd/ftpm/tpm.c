@@ -287,6 +287,10 @@ size_t crb_tpm_process_command(const void *tpm2_command, size_t command_size,
 		return -1;
 	}
 
+	/* Get Response Length. Some fTPMs report it in place of the buffer size. */
+	uint32_t length = read32(CRB_REG(CRB_REG_RESP_SIZE));
+	write32(CRB_REG(CRB_REG_RESP_SIZE), control_area.response_size);
+
 	/* Check for errors */
 	rc = read32(CRB_REG(CRB_REG_STATUS));
 	if (rc & CRB_REG_STATUS_ERROR) {
@@ -294,8 +298,6 @@ size_t crb_tpm_process_command(const void *tpm2_command, size_t command_size,
 		return -1;
 	}
 
-	/* Get Response Length. Seems to be static on some platforms. */
-	uint32_t length = read32(CRB_REG(CRB_REG_RESP_SIZE));
 	assert(length <= control_area.response_size);
 
 	/* Response has to have at least 6 bytes */

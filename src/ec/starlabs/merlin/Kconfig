@@ -60,6 +60,12 @@ config EC_GPE_SCI
 	hex
 	default 0x6e
 
+config EC_STARLABS_BATTERY
+	bool
+	default y if SYSTEM_TYPE_LAPTOP || SYSTEM_TYPE_DETACHABLE
+	help
+	  Select if the mainboard has a battery.
+
 config EC_STARLABS_BATTERY_MODEL
 	string
 	default "Unknown"
@@ -77,12 +83,14 @@ if EC_STARLABS_MERLIN
 config EC_STARLABS_MAX_CHARGE
 	bool
 	default y
+	depends on EC_STARLABS_BATTERY
 	help
 	  Select if the mainboard supports limiting the maximum charge of the battery.
 
 config EC_STARLABS_CHARGING_SPEED
 	bool "Enable setting the charging speed"
 	default y
+	depends on EC_STARLABS_BATTERY
 	help
 	  Select if the mainboard supports configuring the charging speed.
 

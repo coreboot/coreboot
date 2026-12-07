@@ -1566,10 +1566,10 @@ void merlin_fill_ssdt(const struct device *dev)
 			write_ac_adapter();
 			if (CONFIG(EC_STARLABS_MERLIN))
 				write_shutdown_event();
-			if (CONFIG(SYSTEM_TYPE_LAPTOP) || CONFIG(SYSTEM_TYPE_DETACHABLE)) {
+			if (CONFIG(EC_STARLABS_BATTERY))
 				write_battery();
+			if (CONFIG(SYSTEM_TYPE_LAPTOP) || CONFIG(SYSTEM_TYPE_DETACHABLE))
 				write_lid();
-			}
 			if (!CONFIG(EC_STARLABS_MERLIN))
 				write_closed_ec_query_events();
 #if CONFIG(SYSTEM_TYPE_DETACHABLE)

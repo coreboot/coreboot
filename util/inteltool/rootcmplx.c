@@ -130,6 +130,11 @@ int print_rcba(struct pci_dev *sb)
 	case PCI_DEVICE_ID_INTEL_ADL_N:
 	case PCI_DEVICE_ID_INTEL_HM470:
 	case PCI_DEVICE_ID_INTEL_Q470:
+	case PCI_DEVICE_ID_INTEL_H470:
+	case PCI_DEVICE_ID_INTEL_Z490:
+	case PCI_DEVICE_ID_INTEL_QM480:
+	case PCI_DEVICE_ID_INTEL_WM490:
+	case PCI_DEVICE_ID_INTEL_W480:
 		printf("This southbridge does not have RCBA.\n");
 		return 1;
 	default:

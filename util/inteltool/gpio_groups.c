@@ -194,6 +194,11 @@ const struct gpio_community *const *get_gpio_communities(struct pci_dev *const s
 	case PCI_DEVICE_ID_INTEL_CM246:
 	case PCI_DEVICE_ID_INTEL_HM470:
 	case PCI_DEVICE_ID_INTEL_Q470:
+	case PCI_DEVICE_ID_INTEL_H470:
+	case PCI_DEVICE_ID_INTEL_Z490:
+	case PCI_DEVICE_ID_INTEL_QM480:
+	case PCI_DEVICE_ID_INTEL_WM490:
+	case PCI_DEVICE_ID_INTEL_W480:
 		*community_count = ARRAY_SIZE(cannonlake_pch_h_communities);
 		*pad_stepping = 16;
 		return cannonlake_pch_h_communities;

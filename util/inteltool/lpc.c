@@ -204,6 +204,11 @@ int print_lpc(struct pci_dev *sb, struct pci_access *pacc)
 		break;
 	case PCI_DEVICE_ID_INTEL_HM470:
 	case PCI_DEVICE_ID_INTEL_Q470:
+	case PCI_DEVICE_ID_INTEL_H470:
+	case PCI_DEVICE_ID_INTEL_Z490:
+	case PCI_DEVICE_ID_INTEL_QM480:
+	case PCI_DEVICE_ID_INTEL_WM490:
+	case PCI_DEVICE_ID_INTEL_W480:
 		dev = pci_get_dev(pacc, sb->domain, sb->bus, sb->dev, 0);
 		if (!dev) {
 			printf("LPC/eSPI interface not found.\n");

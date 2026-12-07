@@ -355,6 +355,11 @@ static int print_bioscntl(struct pci_dev *sb)
 	case PCI_DEVICE_ID_INTEL_ADL_N:
 	case PCI_DEVICE_ID_INTEL_HM470:
 	case PCI_DEVICE_ID_INTEL_Q470:
+	case PCI_DEVICE_ID_INTEL_H470:
+	case PCI_DEVICE_ID_INTEL_Z490:
+	case PCI_DEVICE_ID_INTEL_QM480:
+	case PCI_DEVICE_ID_INTEL_WM490:
+	case PCI_DEVICE_ID_INTEL_W480:
 		bios_cntl = pci_read_byte(sb, 0xdc);
 		bios_cntl_register = adl_pch_bios_cntl_registers;
 		size = ARRAY_SIZE(adl_pch_bios_cntl_registers);
@@ -542,6 +547,11 @@ static int print_spibar(struct pci_dev *sb, struct pci_access *pacc) {
 		break;
 	case PCI_DEVICE_ID_INTEL_HM470:
 	case PCI_DEVICE_ID_INTEL_Q470:
+	case PCI_DEVICE_ID_INTEL_H470:
+	case PCI_DEVICE_ID_INTEL_Z490:
+	case PCI_DEVICE_ID_INTEL_QM480:
+	case PCI_DEVICE_ID_INTEL_WM490:
+	case PCI_DEVICE_ID_INTEL_W480:
 		if (get_espibar_phys(sb, pacc, 5, 0x10, 0xfffff000, &rcba_phys))
 			return 1;
 		rcba_size = 4096;

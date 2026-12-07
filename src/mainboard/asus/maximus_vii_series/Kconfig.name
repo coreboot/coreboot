@@ -2,3 +2,6 @@
 
 config BOARD_ASUS_MAXIMUS_VII_HERO
 	bool "Maximus VII HERO"
+
+config BOARD_ASUS_MAXIMUS_VII_RANGER
+	bool "Maximus VII RANGER"

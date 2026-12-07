@@ -75,4 +75,7 @@ void jaguar_ec_init(void);
 #define EC_VERSION_1				0xBA
 #define EC_VERSION_2				0xBC
 
+#define EC_STATUS_CONTROL			0xCF
+#define EC_UPEP_NOTIFY				0xF1
+
 #endif /* JAGUAR_EC_H */

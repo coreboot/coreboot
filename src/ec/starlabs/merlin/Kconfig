@@ -109,6 +109,7 @@ config EC_STARLABS_POWER_LED
 config EC_STARLABS_CHARGE_LED
 	bool "Enable lowering the brightness of the Charge LED"
 	default y
+	depends on EC_STARLABS_BATTERY
 	help
 	  Select if the mainboard supports reducing the charge LED brightness
 

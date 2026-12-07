@@ -39,6 +39,51 @@ static struct clock_freq_config qspi_core_cfg[] = {
 	},
 };
 
+static struct clock_freq_config qupv3_wrap_cfg[] = {
+	{  /* Perf 0: 19.2 MHz */
+		.hz = SRC_XO_HZ,
+		.src = SRC_XO_19_2MHZ,
+		.div = QCOM_CLOCK_DIV(1),
+	},
+	{  /* Perf 1: 32 MHz */
+		.hz = 32 * MHz,
+		.src = SRC_GPLL0_EVEN_300MHZ,
+		.div = QCOM_CLOCK_DIV(1),
+		.m = 8,
+		.n = 75,
+		.d_2 = 75,
+	},
+	{  /* Perf 2: 48 MHz */
+		.hz = 48 * MHz,
+		.src = SRC_GPLL0_EVEN_300MHZ,
+		.div = QCOM_CLOCK_DIV(1),
+		.m = 4,
+		.n = 25,
+		.d_2 = 25,
+	},
+	{  /* Perf 3: 64 MHz */
+		.hz = 64 * MHz,
+		.src = SRC_GPLL0_EVEN_300MHZ,
+		.div = QCOM_CLOCK_DIV(1),
+		.m = 16,
+		.n = 75,
+		.d_2 = 75,
+	},
+	{  /* Perf 4: 96 MHz */
+		.hz = 96 * MHz,
+		.src = SRC_GPLL0_EVEN_300MHZ,
+		.div = QCOM_CLOCK_DIV(1),
+		.m = 8,
+		.n = 25,
+		.d_2 = 25,
+	},
+	{  /* Perf 5: 100 MHz */
+		.hz = 100 * MHz,
+		.src = SRC_GPLL0_MAIN_600MHZ,
+		.div = QCOM_CLOCK_DIV(6),
+	},
+};
+
 static u32 *disp_gdsc[MAX_DISP_GDSC] = {
 	[DISP_CC_CORE_GDSC] = &disp_cc->mdss_core_gdscr,
 };
@@ -72,45 +117,68 @@ static inline int get_qup_se_index(int qup)
 	return qup % QUP_WRAP1_S0;
 }
 
-/* Helper function to get pointer to QUP SE clock structure */
-static void *get_qup_se_clk(int qup, int s)
+static struct calypso_qupv3_wrap *get_wrap(int qup)
 {
-	struct calypso_qupv3_wrap *wrap = NULL;
-	void *se_clk_array[8];
-
-	/* Determine which wrap based on qup value */
+	if (qup < QUP_WRAP0_S0)
+		return NULL;
 	if (qup <= QUP_WRAP0_S7)
-		wrap = qup_wrap0_clk;
-	else if (qup <= QUP_WRAP1_S7)
-		wrap = qup_wrap1_clk;
-	else if (qup <= QUP_WRAP2_S7)
-		wrap = qup_wrap2_clk;
-	else if (qup <= QUP_WRAP3_S1)
-		wrap = qup_oob_clk;
+		return qup_wrap0_clk;
+	if (qup <= QUP_WRAP1_S7)
+		return qup_wrap1_clk;
+	if (qup <= QUP_WRAP2_S7)
+		return qup_wrap2_clk;
 
+	return NULL;
+}
+
+static u32 *get_qup_cbcr(int qup)
+{
+	struct calypso_qupv3_wrap *wrap;
+
+	if (qup == QUP_WRAP3_S0)
+		return &qup_oob_clk->qupv3_s0.cbcr;
+	if (qup == QUP_WRAP3_S1)
+		return &qup_oob_clk->qupv3_s1.cbcr;
+
+	wrap = get_wrap(qup);
 	if (!wrap) {
 		printk(BIOS_ERR, "%s: invalid QUP index %d\n", __func__, qup);
 		return NULL;
 	}
 
-	/* Build array of pointers to SE clock structures */
-	se_clk_array[0] = &wrap->qupv3_s0;
-	se_clk_array[1] = &wrap->qupv3_s1;
-	se_clk_array[2] = &wrap->qupv3_s2;
-	se_clk_array[3] = &wrap->qupv3_s3;
-	se_clk_array[4] = &wrap->qupv3_s4;
-	se_clk_array[5] = &wrap->qupv3_s5;
-	se_clk_array[6] = &wrap->qupv3_s6;
-	se_clk_array[7] = &wrap->qupv3_s7;
-	return se_clk_array[s];
+	switch (get_qup_se_index(qup)) {
+	case 0:
+		return &wrap->qupv3_s0.cbcr;
+	case 1:
+		return &wrap->qupv3_s1.cbcr;
+	case 2:
+		return &wrap->qupv3_s2.cbcr;
+	case 3:
+		return &wrap->qupv3_s3.cbcr;
+	case 4:
+		return &wrap->qupv3_s4.cbcr;
+	case 5:
+		return &wrap->qupv3_s5.cbcr;
+	case 6:
+		return &wrap->qupv3_s6.cbcr;
+	case 7:
+		return &wrap->qupv3_s7.cbcr;
+	default:
+		return NULL;
+	}
 }
 
 void clock_enable_qup(int qup)
 {
-	int s = get_qup_se_index(qup), clk_en_off;
+	u32 *cbcr = get_qup_cbcr(qup);
 	void *clk_br_en_ptr = NULL;
-	void *se_clk;
-	u32 *cbcr;
+	int clk_en_off = 0;
+	int s;
+
+	if (!cbcr)
+		return;
+
+	s = get_qup_se_index(qup);
 
 	if (qup <= QUP_WRAP0_S7) {
 		clk_en_off = QUPV3_WRAP0_CLK_ENA_S(s);
@@ -118,38 +186,63 @@ void clock_enable_qup(int qup)
 	} else if (qup <= QUP_WRAP1_S7) {
 		clk_en_off = QUPV3_WRAP1_CLK_ENA_S(s);
 		clk_br_en_ptr = &gcc->apcs_clk_br_en3;
+	} else if (qup <= QUP_WRAP2_S1) {
+		clk_en_off = (qup == QUP_WRAP2_S0) ?
+			QUPV3_WRAP2_SE0_CLK_ENA :
+			QUPV3_WRAP2_SE1_CLK_ENA;
+		clk_br_en_ptr = &gcc->apcs_clk_br_en3;
 	} else if (qup <= QUP_WRAP2_S7) {
-		if (qup <= QUP_WRAP2_S1) {
-			clk_en_off = (qup == QUP_WRAP2_S0) ?
-				QUPV3_WRAP2_SE0_CLK_ENA :
-				QUPV3_WRAP2_SE1_CLK_ENA;
-			clk_br_en_ptr = &gcc->apcs_clk_br_en3;
-		} else {
-			clk_en_off = QUPV3_WRAP2_CLK_ENA_S(s);
-			clk_br_en_ptr = &gcc->apcs_clk_br_en4;
-		}
+		clk_en_off = QUPV3_WRAP2_CLK_ENA_S(s);
+		clk_br_en_ptr = &gcc->apcs_clk_br_en4;
 	} else if (qup <= QUP_WRAP3_S1) {
 		clk_en_off = QUPV3_OOB_CLK_ENA_S(s);
 		clk_br_en_ptr = &gcc->apcs_clk_br_en3;
 	}
 
-	se_clk = get_qup_se_clk(qup, s);
-	if (!se_clk)
-		return;
-
-	if (s == 2 || s == 3)
-		cbcr = &((struct qupv3_clock_v2 *)se_clk)->cbcr;
-	else
-		cbcr = &((struct qupv3_clock *)se_clk)->cbcr;
-
-	/* Only call if a valid pointer was assigned */
 	if (clk_br_en_ptr)
 		clock_enable_vote(cbcr, clk_br_en_ptr, clk_en_off);
 }
 
+struct clock_rcg_dfsr *clock_get_qup_dfsr(int qup)
+{
+	struct calypso_qupv3_wrap *wrap;
+
+	if (qup == QUP_WRAP3_S0)
+		return &qup_oob_clk->qupv3_s0_qspi.dfsr_clk;
+	if (qup == QUP_WRAP3_S1)
+		return &qup_oob_clk->qupv3_s1_qspi.dfsr_clk;
+
+	wrap = get_wrap(qup);
+	if (!wrap) {
+		printk(BIOS_ERR, "%s: invalid QUP index %d\n", __func__, qup);
+		return NULL;
+	}
+
+	switch (get_qup_se_index(qup)) {
+	case 0:
+		return &wrap->qupv3_s0.dfsr_clk;
+	case 1:
+		return &wrap->qupv3_s1.dfsr_clk;
+	case 2:
+		return &wrap->qupv3_s2_qspi.dfsr_clk;
+	case 3:
+		return &wrap->qupv3_s3_qspi.dfsr_clk;
+	case 4:
+		return &wrap->qupv3_s4.dfsr_clk;
+	case 5:
+		return &wrap->qupv3_s5.dfsr_clk;
+	case 6:
+		return &wrap->qupv3_s6_qspi.dfsr_clk;
+	case 7:
+		return &wrap->qupv3_s7.dfsr_clk;
+	default:
+		return NULL;
+	}
+}
+
 void clock_configure_dfsr(int qup)
 {
-	/* placeholder */
+	clock_configure_dfsr_table(qup, qupv3_wrap_cfg, ARRAY_SIZE(qupv3_wrap_cfg));
 }
 
 enum cb_err pll_init_and_set(struct calypso_ncc0_clock *ncc0, u32 l_val)

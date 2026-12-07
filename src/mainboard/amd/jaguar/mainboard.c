@@ -134,7 +134,9 @@ static void mainboard_init(void *chip_info)
 	mainboard_configure_uarts();
 	mainboard_configure_i2c();
 	mainboard_configure_i3c();
-	mainboard_configure_ec();
+
+	if (!CONFIG(SOC_AMD_COMMON_BLOCK_SIMNOW_BUILD))
+		mainboard_configure_ec();
 }
 
 struct chip_operations mainboard_ops = {

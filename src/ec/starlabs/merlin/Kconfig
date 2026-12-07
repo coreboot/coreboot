@@ -97,6 +97,7 @@ config EC_STARLABS_CHARGING_SPEED
 config EC_STARLABS_LID_SWITCH
 	bool "Enable disabling the lid switch"
 	default y
+	depends on SYSTEM_TYPE_LAPTOP || SYSTEM_TYPE_DETACHABLE
 	help
 	  Select if the mainboard supports disabling the lid switch
 

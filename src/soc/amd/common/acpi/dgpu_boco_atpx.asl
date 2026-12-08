@@ -365,12 +365,19 @@ Name (_PR0, Package (0x01){PRIC})
 Name (_PR2, Package (0x01){PRIC})
 Name (_PR3, Package (0x01){PRIC})
 
-/* PowerResource used instead of ATPX */
+/* PowerResource is used instead of ATPX() */
 PowerResource (PRIC, 0, 0)
 {
 	Name (FLAG, Zero)
 
 	Method (_STA, 0, NotSerialized) {
+		/* When slot is disabled in DXIO descriptors _STA returns zero.
+		 * Assume firmware has disabled power and stub this PowerResource.
+		 */
+		If (^^_STA() == Zero) {
+			Return (Zero)
+		}
+
 		If (CondRefOf (^^SWUS.SWDS.DGPU.PWRS))
 		{
 			FLAG = ^^SWUS.SWDS.DGPU.PWRS()
@@ -378,16 +385,27 @@ PowerResource (PRIC, 0, 0)
 
 		Return (FLAG)
 	}
+
 	Method (_ON, 0, NotSerialized) {
-		If (FLAG == Zero) {
-			FLAG = One
-			GPWR(One)
+		/* When slot is disabled in DXIO descriptors _STA returns zero.
+		 * Assume firmware has disabled power and stub this PowerResource.
+		 */
+		If (^^_STA() > Zero) {
+			If (FLAG == Zero) {
+				FLAG = One
+				GPWR(One)
+			}
 		}
 	}
 	Method (_OFF, 0, NotSerialized) {
-		If (FLAG == One) {
-			FLAG = Zero
-			GPWR(Zero)
+		/* When slot is disabled in DXIO descriptors _STA returns zero.
+		 * Assume firmware has disabled power and stub this PowerResource.
+		 */
+		If (^^_STA() > Zero) {
+			If (FLAG == One) {
+				FLAG = Zero
+				GPWR(Zero)
+			}
 		}
 	}
 }

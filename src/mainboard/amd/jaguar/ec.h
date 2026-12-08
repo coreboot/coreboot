@@ -11,6 +11,9 @@ void jaguar_ec_init(void);
 #define JAGUAR_EC_DATA	0x662
 
 #define EC_PAGE_SELECT			0x31
+#define EC_MACID_OFFSET			0x50
+#define  EC_MACID_LEN			12
+
 #define EC_MODERN_STANDBY		0xB7
 #define  EC_MODERN_STANDBY_SSD0_D3_EN	BIT(4)
 #define  EC_MODERN_STANDBY_SSD1_D3_EN	BIT(5)

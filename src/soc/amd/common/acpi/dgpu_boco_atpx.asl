@@ -281,7 +281,15 @@ Mutex (MUTC, 0)
 /* For BOCO (ATPX Power control methods not used) */
 Method (GPWR, 1, Serialized)
 {
-	If (!CondRefOf(^SWUS.SWDS.DGPU.BOCO))
+	// Mainboard ASL code must implement BOCO interface
+	If (!CondRefOf(^SWUS.SWDS.DGPU.BOCO) || !CondRefOf(^SWUS.SWDS.DGPU.BCEN))
+	{
+		Return
+	}
+
+	// When mainboard reports no BOCO exit early.
+	// The OS might still use the PowerResource
+	If (^SWUS.SWDS.DGPU.BCEN() == Zero)
 	{
 		Return
 	}

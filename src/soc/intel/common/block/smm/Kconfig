@@ -72,3 +72,19 @@ config PERIODIC_SMI_RATE_SELECTION_IN_GEN_PMCON_B
 	  Intel Core processors select the periodic SMI rate via GEN_PMCON_A.
 	  On Intel Atom processors the register is different and they use
 	  GEN_PMCON_B/GEN_PMCON2 with different address.
+
+config SOC_INTEL_COMMON_BLOCK_SMM_DISABLE_BEFORE_OS
+	bool
+	depends on SOC_INTEL_COMMON_BLOCK_SMM
+	depends on SOC_INTEL_COMMON_FEATURE_LOCKDOWN
+	depends on SOC_INTEL_MEM_MAPPED_PM_CONFIGURATION
+	select X86_SMM_DISABLE_BEFORE_OS
+	help
+	  Keep SMI enabled throughout coreboot and payload execution, then
+	  disable GBL_SMI_EN and lock GEN_PMCON_B.SMI_LOCK via
+	  APM_CNT_SMM_DISABLE right before OS handoff (and on S3 resume
+	  before returning to the OS).
+
+	  Requires a payload (e.g. depthcharge with
+	  CONFIG_X86_DISABLE_SMM_ON_HANDOFF) that triggers
+	  APM_CNT_SMM_DISABLE before jumping to the OS.

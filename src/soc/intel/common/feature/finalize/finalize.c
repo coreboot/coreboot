@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 
+#include <acpi/acpi.h>
 #include <bootstate.h>
 #include <console/console.h>
 #include <cpu/x86/smm.h>
@@ -71,6 +72,14 @@ static void soc_finalize(void *unused)
 	if (CONFIG(USE_FSP_NOTIFY_PHASE_READY_TO_BOOT) &&
 			 CONFIG(USE_FSP_NOTIFY_PHASE_END_OF_FIRMWARE))
 		heci_finalize();
+
+	/*
+	 * On S3 resume, coreboot jumps directly to the OS waking vector
+	 * without running the payload, so disable and lock SMM here.
+	 */
+	if (CONFIG(SOC_INTEL_COMMON_BLOCK_SMM_DISABLE_BEFORE_OS) &&
+	    acpi_is_wakeup_s3())
+		apm_control(APM_CNT_SMM_DISABLE);
 
 	/* Indicate finalize step with post code */
 	post_code(POSTCODE_OS_BOOT);

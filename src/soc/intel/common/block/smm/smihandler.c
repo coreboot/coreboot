@@ -31,6 +31,7 @@
 #include <soc/nvs.h>
 #include <soc/pci_devs.h>
 #include <soc/pm.h>
+#include <soc/pmc.h>
 #include <soc/gpio.h>
 #include <soc/iomap.h>
 #include <soc/smbus.h>
@@ -426,6 +427,51 @@ static void finalize(void)
 	smihandler_soc_at_finalize();
 }
 
+#if CONFIG(SOC_INTEL_COMMON_BLOCK_SMM_DISABLE_BEFORE_OS)
+static void disable_and_lock_smm(void)
+{
+	uint32_t smi_en;
+	uint32_t pmcon_b;
+
+	/* Ensure SMM finalize has run before locking out SMM. */
+	finalize();
+
+	/*
+	 * Switch the platform into ACPI mode before disabling SMM so the OS
+	 * sees SCI_EN set and the mainboard (e.g. ChromeEC) switches from
+	 * firmware SMI event masks to OS SCI event masks.
+	 */
+	if (!(pmc_read_pm1_control() & SCI_EN)) {
+		pmc_enable_pm1_control(SCI_EN);
+		mainboard_smi_apmc(APM_CNT_ACPI_ENABLE);
+	}
+
+	/*
+	 * Clear all SMI enable bits, including GBL_SMI_EN (to block runtime
+	 * SMI entry) and SLP_SMI_EN (so OS S3/S4/S5 writes to PM1_CNT.SLP_EN
+	 * transition directly in hardware without trapping to SMM).
+	 */
+	pmc_disable_smi(~0U);
+	pmc_clear_smi_status();
+
+	/* Lock GBL_SMI_EN until next platform reset. */
+	pmc_or_mmio32(GEN_PMCON_B, SMI_LOCK);
+
+	smi_en = pmc_get_smi_en();
+	pmcon_b = read32p(soc_read_pmc_base() + GEN_PMCON_B);
+	if ((smi_en & (GBL_SMI_EN | SLP_SMI_EN)) || !(pmcon_b & SMI_LOCK))
+		printk(BIOS_ERR,
+		       "SMM lockdown failed: SMI_EN=0x%08x GEN_PMCON_B=0x%08x\n",
+		       smi_en, pmcon_b);
+	else
+		printk(BIOS_INFO,
+		       "SMM disabled and locked: SMI_EN=0x%08x GEN_PMCON_B=0x%08x\n",
+		       smi_en, pmcon_b);
+}
+#else
+static void disable_and_lock_smm(void) {}
+#endif
+
 void smihandler_southbridge_apmc(
 	const struct smm_save_state_ops *save_state_ops)
 {
@@ -449,6 +495,12 @@ void smihandler_southbridge_apmc(
 		break;
 	case APM_CNT_FINALIZE:
 		finalize();
+		break;
+	case APM_CNT_SMM_DISABLE:
+		if (CONFIG(SOC_INTEL_COMMON_BLOCK_SMM_DISABLE_BEFORE_OS)) {
+			disable_and_lock_smm();
+			return;
+		}
 		break;
 	}
 

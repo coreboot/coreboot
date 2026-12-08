@@ -34,13 +34,11 @@ static const struct soc_amd_gpio gpio_set_stage_reset[] = {
 	/* EC SCI */
 	PAD_SCI(GPIO_6, PULL_UP, EDGE_LOW),
 
-	/* Deassert PCIe Reset lines */
+	/* Assert PCIe Reset lines */
 	/* PCIE_RST0_L */
-	PAD_NFO(GPIO_26, PCIE_RST0_L, HIGH),
+	PAD_GPO(GPIO_26, LOW),
 	/* PCIE_RST1_L */
-	PAD_NFO(GPIO_27, PCIE_RST1_L, HIGH),
-	/* M2_SSD0_RST_L */
-	PAD_GPO(GPIO_78, HIGH),
+	PAD_GPO(GPIO_27, LOW),
 
 	/* FANIN0 */
 	PAD_NF(GPIO_84, FANIN0, PULL_NONE),

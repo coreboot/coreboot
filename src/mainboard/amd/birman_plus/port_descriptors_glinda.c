@@ -49,7 +49,8 @@
 	.turn_off_unused_lanes = true,			\
 	.link_aspm = ASPM_L1,				\
 	.link_hotplug = HOTPLUG_DISABLED,		\
-	.clk_req = CLK_REQ2, \
+	.clk_req = CLK_REQ2,				\
+	.gpio_group_id = GPIO_27,			\
 	.port_params = {PP_PSPP_AC, 0x144, PP_PSPP_DC, 0x133}, \
 }
 

@@ -18,6 +18,9 @@ static void apmc_log(const char *fn, u8 cmd)
 	case APM_CNT_FINALIZE:
 		printk(BIOS_DEBUG, "%s: Finalizing SMM.\n", fn);
 		break;
+	case APM_CNT_SMM_DISABLE:
+		printk(BIOS_DEBUG, "%s: Disabling SMM.\n", fn);
+		break;
 	case APM_CNT_ELOG_GSMI:
 		break;
 	case APM_CNT_SMMSTORE:

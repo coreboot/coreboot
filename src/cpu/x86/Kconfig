@@ -148,6 +148,15 @@ config HAVE_SMI_HANDLER
 	default n
 	depends on (SMM_ASEG || SMM_TSEG)
 
+config X86_SMM_DISABLE_BEFORE_OS
+	bool
+	depends on HAVE_SMI_HANDLER
+	help
+	  Selected by SoC/platform code when SMM remains enabled during
+	  firmware execution and is disabled and locked before OS handoff.
+	  When enabled, coreboot omits SMI_CMD, ACPI_ENABLE, and ACPI_DISABLE
+	  from the ACPI FADT so the OS does not invoke runtime SMIs.
+
 config NO_SMM
 	bool
 	default n

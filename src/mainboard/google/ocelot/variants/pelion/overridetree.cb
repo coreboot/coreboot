@@ -38,6 +38,10 @@ fw_config
 		option KEYBOARD_LAYOUT_DEFAULT	0
 		option KEYBOARD_LAYOUT_CA_FR	1
 	end
+	field AP_OEM_3BIT_FIELD0 56 58
+		option WIFI_SAR_ID0	0
+		option WIFI_SAR_ID1	1
+	end
 	field AP_OEM_2BIT_FIELD0 59 60
 		option IO_BOARD_USB2A2C_HDMI	0
 		option IO_BOARD_USB3C	1

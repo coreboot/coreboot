@@ -74,6 +74,7 @@ config SOC_INTEL_ELKHARTLAKE
 	select USE_FSP_NOTIFY_PHASE_POST_PCI_ENUM
 	select SOC_INTEL_RAPL_DISABLE_VIA_MCHBAR
 	select X86_CLFLUSH_CAR
+	select IBB_IN_FIT
 	help
 	  Intel Elkhartlake support
 

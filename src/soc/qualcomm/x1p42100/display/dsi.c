@@ -176,7 +176,8 @@ static void dsi_video_mode_config_instance(struct edid *edid, u32 bpp,
 	 */
 	DSI_WR32(&active_dsi->int_ctrl, 0x0);
 	setbits32(&active_dsi->int_ctrl,
-		  DSI_VIDEO_MODE_DONE_MASK | DSI_ERROR_MASK | DSI_CMD_MODE_DMA_DONE_MASK | DSI_BTA_DONE_MASK);
+		  DSI_CMD_MODE_DMA_DONE_AK | DSI_CMD_MODE_MDP_DONE_AK |
+		  DSI_VIDEO_MODE_DONE_AK | DSI_BTA_DONE_AK | DSI_ERROR_AK);
 }
 
 static enum cb_err dsi_config_instance(struct edid *edid, u32 num_of_lanes, u32 bpp)

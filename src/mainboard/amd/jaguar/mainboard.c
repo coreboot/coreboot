@@ -1,9 +1,11 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 #include "gpio.h"
 
+#include <acpi/acpigen.h>
 #include <amdblocks/acpi.h>
 #include <amdblocks/amd_pci_util.h>
 #include <amdblocks/i2c.h>
+#include <console/console.h>
 #include <device/device.h>
 #include <ec/acpi/ec.h>
 #include <soc/amd/glinda/chip.h>
@@ -139,6 +141,36 @@ static void mainboard_init(void *chip_info)
 		mainboard_configure_ec();
 }
 
+static void mainboard_fill_ssdt(const struct device *dev)
+{
+	/*
+	 * Advertise 'BOCO state at boot time' only when the slot is enabled,
+	 * not a SIMNOW build and the eval card is present in PCIe Slot0.
+	 * Will be used by ACPI code when the Embedded Controller OpRegion
+	 * driver hasn't loaded yet to query this directly from EC.
+	 *
+	 * The Eval card has:
+	 *  - Upstream switch port (SWUS)
+	 *  - Downstream switch port (SWDS)
+	 *  - The endpoint (DGPU) with onboard VR enable line (EVON)
+	 */
+	const bool eval_card = mb_cfg_pcie_slot0_enable() &&
+			       !CONFIG(SOC_AMD_COMMON_BLOCK_SIMNOW_BUILD) &&
+			       (ec_read(EC_EVAL_STS) & EC_EVAL_STS_CARD_DETECTED);
+
+	printk(BIOS_INFO, "Eval card %sdetected in Slot0\n", eval_card ? "" : "not ");
+
+	acpigen_write_scope("\\_SB.PCI0.LPCB.EC0");
+	acpigen_write_name_integer("BCON", eval_card ? 1 : 0);
+	acpigen_write_scope_end();
+}
+
+static void mainboard_enable(struct device *dev)
+{
+	dev->ops->acpi_fill_ssdt = mainboard_fill_ssdt;
+}
+
 struct chip_operations mainboard_ops = {
 	.init = mainboard_init,
+	.enable_dev = mainboard_enable,
 };

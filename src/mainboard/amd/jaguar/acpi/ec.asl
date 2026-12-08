@@ -99,6 +99,9 @@ Device (EC0)
 			UPEP = Arg0
 		}
 	}
+
+	/* BOCO enabled: Set by mainboard SSDT when Eval card was detected */
+	External (BCON, IntObj)
 }
 
 Scope (\_SB.PCI0.GP11)
@@ -196,6 +199,11 @@ Scope (\_SB.PCI0.GP19.SWUS.SWDS.DGPU)
 	/* Get BOCO enabled state */
 	Method (BCEN, 0)
 	{
+		If (\_SB.PCI0.LPCB.EC0.OKEC == 0)
+		{
+			/* When EC OperationRegion driver hasn't loaded yet use boot state */
+			Return (\_SB.PCI0.LPCB.EC0.BCON)
+		}
 		/* Advertise BOCO only when Eval card is present in Slot0 (EVCD).
 		 *
 		 * The Eval card has:
@@ -211,8 +219,8 @@ Scope (\_SB.PCI0.GP19.SWUS.SWDS.DGPU)
 	{
 		If (\_SB.PCI0.LPCB.EC0.OKEC == 0)
 		{
-			Debug = "EC not ready"
-			Return (0)
+			/* When EC OperationRegion driver hasn't loaded yet use boot state */
+			Return (\_SB.PCI0.LPCB.EC0.BCON)
 		}
 
 		Return (\_SB.PCI0.LPCB.EC0.EVON)

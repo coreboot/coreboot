@@ -12,9 +12,9 @@ romstage-$(CONFIG_HAVE_SPD_IN_CBFS) += spd.c
 
 ramstage-y += ../haswell/acpi.c
 ramstage-y += gma.c
-ramstage-y += memmap.c
-romstage-y += memmap.c
-postcar-y += memmap.c
+ramstage-y += ../haswell/memmap.c
+romstage-y += ../haswell/memmap.c
+postcar-y += ../haswell/memmap.c
 ramstage-y += minihd.c
 ramstage-y += northbridge.c
 ramstage-y += pei_data.c

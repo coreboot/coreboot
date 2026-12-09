@@ -140,15 +140,31 @@ static int send_pmc_connect_request(int port, const struct usbc_mux_info *mux_da
 	uint32_t cmd;
 	struct pmc_ipc_buffer req = { 0 };
 	struct pmc_ipc_buffer rsp;
+	bool ufp = mux_data->ufp;
+	bool dbg_acc = mux_data->dbg_acc;
+
+	/*
+	 * Do not allow EC-reported mux state to program the PMC/IOM into
+	 * UFP (device role) or Debug-Accessory mode when UDC is disallowed
+	 * by vboot policy (mirroring xdci_can_enable()).
+	 */
+	if (!vboot_can_enable_udc()) {
+		if (ufp || dbg_acc)
+			printk(BIOS_WARNING,
+			       "port C%d: clearing EC ufp=%d dbg_acc=%d (UDC disabled)\n",
+			       port, ufp, dbg_acc);
+		ufp = false;
+		dbg_acc = false;
+	}
 
 	cmd = tcss_make_conn_cmd(
 		PMC_IPC_TCSS_CONN_REQ_RES,
 		port_map->usb3_port,
 		port_map->usb2_port,
-		mux_data->ufp,
+		ufp,
 		mux_data->polarity,
 		mux_data->polarity,
-		mux_data->dbg_acc);
+		dbg_acc);
 
 	req.buf[0] = cmd;
 

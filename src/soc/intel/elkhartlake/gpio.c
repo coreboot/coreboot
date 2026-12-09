@@ -19,21 +19,21 @@ static const struct reset_mapping rst_map_gpd[] = {
 };
 
 /*
- * The GPIO driver for Elkhartlake on Windows/Linux expects 32 GPIOs per pad
- * group, regardless of whether or not there is a physical pad for each
- * exposed GPIO number.
- *
- * This results in the OS having a sparse GPIO map, and devices that need
- * to export an ACPI GPIO must use the OS expected number.
- *
- * Not all pins are usable as GPIO and those groups do not have a pad base.
- *
- * This layout matches the Linux kernel pinctrl map for MCC at:
+ * Hardware pad groups match the Linux pinctrl map:
  * linux/drivers/pinctrl/intel/pinctrl-elkhartlake.c
+ * PADCFGLOCK, HOSTSW_OWN and the GPI registers are indexed by these
+ * groups. Clock-loopback pads belong to the preceding group; a separate
+ * group for them selects the next group's registers.
+ *
+ * The OS still numbers most groups on 32-pad boundaries. acpi_pad_base
+ * carries that number. Groups with no OS pin base use PAD_BASE_NONE.
+ *
+ * Intel Atom x6000E Series datasheet volume 1 (#636112) section 21.2
+ * groups pads into families and communities. Per-group pad registers are
+ * in volume 2 book 2 (#636722).
  */
 static const struct pad_group ehl_community0_groups[] = {
-	INTEL_GPP_BASE(GPP_B0, GPP_B0, GPP_B23, 0),		/* GPP_B */
-	INTEL_GPP(GPP_B0, GPIO_RSVD_0, GPIO_RSVD_1),
+	INTEL_GPP_BASE(GPP_B0, GPP_B0, GPIO_RSVD_1, 0),		/* GPP_B */
 	INTEL_GPP_BASE(GPP_B0, GPP_T0, GPP_T15, 32),		/* GPP_T */
 	INTEL_GPP_BASE(GPP_B0, GPP_G0, GPIO_RSVD_2, 64),	/* GPP_G */
 };
@@ -42,8 +42,7 @@ static const struct pad_group ehl_community1_groups[] = {
 	INTEL_GPP_BASE(GPP_V0, GPP_V0, GPP_V15, 96),		/* GPP_V */
 	INTEL_GPP_BASE(GPP_V0, GPP_H0, GPP_H23, 128),		/* GPP_H */
 	INTEL_GPP_BASE(GPP_V0, GPP_D0, GPIO_RSVD_3, 160),	/* GPP_D */
-	INTEL_GPP_BASE(GPP_V0, GPP_U0, GPP_U19, 192),		/* GPP_U */
-	INTEL_GPP(GPP_V0, GPIO_RSVD_4, GPIO_RSVD_7),
+	INTEL_GPP_BASE(GPP_V0, GPP_U0, GPIO_RSVD_7, 192),	/* GPP_U */
 	INTEL_GPP_BASE(GPP_V0, VGPIO_0, VGPIO_39, 224),		/* VGPIO */
 };
 
@@ -61,8 +60,8 @@ static const struct pad_group ehl_community3_groups[] = {
 
 static const struct pad_group ehl_community4_groups[] = {
 	INTEL_GPP_BASE(GPP_C0, GPP_C0, GPP_C23, 352),		/* GPP_C */
-	INTEL_GPP_BASE(GPP_C0, GPP_F0, GPP_F23, 384),		/* GPP_F */
-	INTEL_GPP(GPP_C0, GPIO_RSVD_30, GPIO_RSVD_36),
+	INTEL_GPP_BASE(GPP_C0, GPP_F0, GPIO_RSVD_30, 384),	/* GPP_F */
+	INTEL_GPP(GPP_C0, GPIO_RSVD_31, GPIO_RSVD_36),		/* HVCMOS */
 	INTEL_GPP_BASE(GPP_C0, GPP_E0, GPP_E23, 416),		/* GPP_E */
 };
 

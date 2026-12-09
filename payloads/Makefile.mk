@@ -30,6 +30,7 @@ payloads/external/LinuxBoot \
 payloads/external/skiboot \
 payloads/external/leanefi \
 payloads/external/coreDOOM \
+payloads/external/CrabEFI \
 
 force-payload:
 

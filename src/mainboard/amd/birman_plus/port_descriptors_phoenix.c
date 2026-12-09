@@ -16,7 +16,7 @@
 	.link_speed_capability = GEN_MAX,		\
 	.turn_off_unused_lanes = true,			\
 	.link_aspm = ASPM_L1,				\
-	.link_hotplug = HOTPLUG_DISABLED,		\
+	.link_hotplug = HOTPLUG_BASIC,	/* Required for D3cold */ \
 	.clk_req = CLK_REQ0,				\
 	.port_params = {PP_PSPP_AC, 0x144, PP_PSPP_DC, 0x133}, \
 }
@@ -31,7 +31,7 @@
 	.link_speed_capability = GEN_MAX,		\
 	.turn_off_unused_lanes = true,			\
 	.link_aspm = ASPM_L1,				\
-	.link_hotplug = HOTPLUG_DISABLED,		\
+	.link_hotplug = HOTPLUG_BASIC, /* Required for D3cold */ \
 	.clk_req = CLK_REQ2, \
 	.port_params = {PP_PSPP_AC, 0x144, PP_PSPP_DC, 0x133}, \
 }
@@ -46,7 +46,7 @@
 	.link_speed_capability = GEN_MAX,		\
 	.turn_off_unused_lanes = true,			\
 	.link_aspm = ASPM_L1,				\
-	.link_hotplug = HOTPLUG_DISABLED,		\
+	.link_hotplug = HOTPLUG_BASIC, /* Required for D3cold */ \
 	.clk_req = CLK_REQ3,				\
 }
 
@@ -60,7 +60,7 @@
 	.link_speed_capability = GEN_MAX,		\
 	.turn_off_unused_lanes = true,			\
 	.link_aspm = ASPM_L1,				\
-	.link_hotplug = HOTPLUG_DISABLED,		\
+	.link_hotplug = HOTPLUG_BASIC, /* Required for D3cold */ \
 	.clk_req = CLK_REQ1,				\
 	.port_params = {PP_PSPP_AC, 0x144, PP_PSPP_DC, 0x133}, \
 }
@@ -75,7 +75,7 @@
 	.link_speed_capability = GEN_MAX,		\
 	.turn_off_unused_lanes = true,			\
 	.link_aspm = ASPM_L1,				\
-	.link_hotplug = HOTPLUG_DISABLED,		\
+	.link_hotplug = HOTPLUG_BASIC, /* Required for D3cold */ \
 	.clk_req = CLK_REQ4,				\
 	.port_params = {PP_PSPP_AC, 0x144, PP_PSPP_DC, 0x133}, \
 }
@@ -90,7 +90,7 @@
 	.link_speed_capability = GEN_MAX,			\
 	.turn_off_unused_lanes = true,			\
 	.link_aspm = ASPM_L1,				\
-	.link_hotplug = HOTPLUG_DISABLED,		\
+	.link_hotplug = HOTPLUG_BASIC, /* Required for D3cold */ \
 	.clk_req = CLK_REQ6,				\
 	.port_params = {PP_PSPP_AC, 0x144, PP_PSPP_DC, 0x133}, \
 }
@@ -105,7 +105,7 @@
 	.link_speed_capability = GEN_MAX,		\
 	.turn_off_unused_lanes = true,			\
 	.link_aspm = ASPM_L1,				\
-	.link_hotplug = HOTPLUG_BASIC,		\
+	.link_hotplug = HOTPLUG_BASIC, /* Required for D3cold */ \
 	.clk_req = CLK_REQ5,				\
 	.port_params = {PP_PSPP_AC, 0x144, PP_PSPP_DC, 0x133}, \
 }

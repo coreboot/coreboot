@@ -42,6 +42,7 @@ static bool battery_needs_recovery = false;
 static bool battery_is_full_charged = false;
 static bool chipset_dload_mode_active = false; /* Mode for crashlog */
 static bool below_trickle_battery_voltage = false;
+static bool do_load_soccp_fw = true;
 
 /*
  * is_off_mode - Check if the system is booting due to an off-mode power event.
@@ -373,18 +374,28 @@ void platform_romstage_main(void)
 		bool ret = platform_get_battery_soc_information(&batt_pct);
 		if (ret) {
 			printk(BIOS_INFO, "Battery state-of-charge %u%%\n", batt_pct);
-
-			/*
-			 * Avoid booting deeper if battery is full and device
-			 * is waking due to an RTC wake. The charging applet
-			 * would call chromeec_finalize_and_poweroff() anyway.
-			 *
-			 * This effort has helped to avoid loading SoCCP FW in
-			 * this boot where probably doesn't make sense to enable
-			 * charging.
-			 */
-			if ((boot_mode == LB_BOOT_MODE_RTC_WAKE) && (battery_is_full_charged == true))
-				chromeec_finalize_and_poweroff(false);
+			if (battery_is_full_charged == true) {
+			 	/*
+			 	* Avoid booting deeper if battery is full and device
+			 	* is waking due to an RTC wake. The charging applet
+			 	* would call chromeec_finalize_and_poweroff() anyway.
+			 	*
+			 	* This effort has helped to avoid loading SoCCP FW in
+			 	* this boot where probably doesn't make sense to enable
+			 	* charging.
+			 	*/
+			 	if (boot_mode == LB_BOOT_MODE_RTC_WAKE)
+			 		chromeec_finalize_and_poweroff(false);
+			 	/*
+			 	* Skip loading SoCCP FW when the battery is full in off-mode
+			 	* charging.
+			 	* The charging applet still runs and powers off via
+			 	* chromeec_finalize_and_poweroff(), while avoiding
+			 	* a premature SoCCP/PMIC POWER_GOOD drop.
+			 	*/
+			 	if (boot_mode == LB_BOOT_MODE_OFFMODE_CHARGING)
+			 		do_load_soccp_fw = false;
+			 }
 		} else {
 			printk(BIOS_WARNING, "Failed to get battery level\n");
 		}
@@ -403,7 +414,10 @@ static void mainboard_peripherals_reinit(void)
 bool qclib_do_load_soccp_fw(void)
 {
 	/* Always load SoCCP FW */
-	return true;
+	if (do_load_soccp_fw)
+		return true;
+
+	return false;
 }
 
 void platform_romstage_postram(void)
@@ -419,7 +433,9 @@ void platform_romstage_postram(void)
 	if (board_support_dead_battery_charging())
 		configure_dead_battery_boot();
 
-	enable_fast_battery_charging();
+	/* Load SoCCP FW if absolutely necessary */
+	if (do_load_soccp_fw)
+		enable_fast_battery_charging();
 
 	qclib_rerun();
 

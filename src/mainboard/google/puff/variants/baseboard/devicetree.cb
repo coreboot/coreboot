@@ -41,8 +41,6 @@ chip soc/intel/cannonlake
 	register "DdiPortBHpd" = "1"
 	register "DdiPortCHpd" = "1"
 	register "tcc_offset" = "10"	# TCC of 90C
-	# Unlock GPIO pads
-	register "PchUnlockGpioPads" = "1"
 	# SD card WP pin configuration
 	register "ScsSdCardWpPinEnabled" = "0"
 

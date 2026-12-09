@@ -153,8 +153,8 @@ static const struct pad_config gpio_table[] = {
 	PAD_NC(GPP_D12, NONE),
 	/* GPP_D13:     Not used */
 	PAD_NC(GPP_D13, NONE),
-	/* GPP_D16:     Not used  */ /* DMIC connect to Audio Codec */
-	PAD_NC(GPP_D16, NONE),
+	/* GPP_D16:     TP_PWR_EN */
+	PAD_CFG_GPO(GPP_D16, 1, DEEP),
 	/* GPP_D17:     Not used  */
 	PAD_NC(GPP_D17, NONE),
 	/* GPP_D19:     EN_TCHSCR_PWR ==> TOUCH_ENABLE */
@@ -353,6 +353,8 @@ static const struct pad_config early_gpio_table[] = {
 
 	/* GPP_D08:     HW_ID4 */
 	PAD_CFG_GPI_LOCK(GPP_D08, NONE, LOCK_CONFIG),
+	/* GPP_D16:     TP_PWR_EN */
+	PAD_CFG_GPO(GPP_D16, 0, PLTRST),
 
 	/* GPP_E05:     FP_PWR_EN */
 	PAD_CFG_GPO(GPP_E05, 1, PLTRST),

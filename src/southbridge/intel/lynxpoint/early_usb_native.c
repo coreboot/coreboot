@@ -133,7 +133,7 @@ static void common_xhci_hc_init(void)
 
 	if (!is_lp) {
 		const unsigned int max_ports = 15 + ss_port_count();
-		clrsetbits32(xhci_bar + XHCI_HCS_PARAMS_1, 0xf << 28, max_ports << 28);
+		clrsetbits32(xhci_bar + XHCI_HCS_PARAMS_1, 0xff << 24, max_ports << 24);
 	}
 
 	clrsetbits32(xhci_bar + XHCI_HCS_PARAMS_3, 0xffff << 16 | 0xff, 0x200 << 16 | 0x0a);

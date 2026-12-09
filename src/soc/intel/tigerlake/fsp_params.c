@@ -366,7 +366,7 @@ void platform_fsp_silicon_init_params_cb(FSPS_UPD *supd)
 	const bool lockdown_by_fsp = get_lockdown_config() == CHIPSET_LOCKDOWN_FSP;
 	params->PchLockDownGlobalSmi = lockdown_by_fsp;
 	params->PchLockDownBiosInterface = lockdown_by_fsp;
-	params->PchUnlockGpioPads = !lockdown_by_fsp;
+	params->PchUnlockGpioPads = 0;
 	params->RtcMemoryLock = lockdown_by_fsp;
 	params->SkipPamLock = !lockdown_by_fsp;
 

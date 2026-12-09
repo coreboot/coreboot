@@ -137,6 +137,7 @@ Scope (\_SB.PCI0.GP12)
 			 * in SSDT. Opt out when EC is not ready, GP12 is off or PR is already on. */
 			If ((\_SB.PCI0.LPCB.EC0.OKEC == One) && (_STA () == Zero) && CondRefOf(\_SB.PCI0.GP12.RETR))
 			{
+				\_SB.PCI0.LPCB.EC0.SDRS = Zero
 				\_SB.PCI0.LPCB.EC0.SDPW = One
 				/* Tpvperl: power stable to PERST# deassertion */
 				Sleep (100)
@@ -230,6 +231,7 @@ Scope (\_SB.PCI0.GP11)
 			 * in SSDT. Opt out when EC is not ready, GP11 is off or PR is already on. */
 			If ((\_SB.PCI0.LPCB.EC0.OKEC == One) && (_STA () == Zero) && CondRefOf(\_SB.PCI0.GP11.RETR))
 			{
+				\_SB.CTXS (GPIO_78)
 				\_SB.PCI0.LPCB.EC0.SSPW = One
 				/* Tpvperl: power stable to PERST# deassertion */
 				Sleep (100)
@@ -327,6 +329,7 @@ Scope (\_SB.PCI0.GP14)
 			 * in SSDT. Opt out when EC is not ready, GP14 is off or PR is already on. */
 			If ((\_SB.PCI0.LPCB.EC0.OKEC == One) && (_STA () == Zero) && CondRefOf(\_SB.PCI0.GP14.RETR))
 			{
+				\_SB.PCI0.LPCB.EC0.LORS = Zero
 				\_SB.PCI0.LPCB.EC0.LOPW = One
 				/* Tpvperl: power stable to PERST# deassertion */
 				Sleep (100)

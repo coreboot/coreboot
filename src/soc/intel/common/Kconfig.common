@@ -59,7 +59,7 @@ config INTEL_TOP_SWAP_SEPARATE_REGIONS
 
 config INTEL_TOP_SWAP_OPTION_CONTROL
 	bool "Toggle the Top Swap functionality using a CMOS option"
-	depends on INTEL_TOP_SWAP_SEPARATE_REGIONS && USE_OPTION_TABLE && SOC_INTEL_ALDERLAKE
+	depends on INTEL_TOP_SWAP_SEPARATE_REGIONS && SOC_INTEL_ALDERLAKE
 	default n
 	help
 	  Switch between the Top Swap bootblocks using the "attempt_slot_b" CMOS
@@ -68,7 +68,7 @@ config INTEL_TOP_SWAP_OPTION_CONTROL
 
 config TOP_SWAP_REDUNDANCY
 	bool "Toggle the Intel Top Swap - based redundancy"
-	depends on HAVE_OPTION_TABLE && INTEL_HAS_TOP_SWAP
+	depends on INTEL_HAS_TOP_SWAP
 	select INTEL_ADD_TOP_SWAP_BOOTBLOCK
 	select MAINBOARD_NEEDS_CMOS_OPTIONS
 	select INTEL_TOP_SWAP_SEPARATE_REGIONS

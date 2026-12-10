@@ -8,3 +8,6 @@ config BOARD_ASUS_MAXIMUS_VI_GENE
 
 config BOARD_ASUS_MAXIMUS_VI_HERO
 	bool "Maximus VI HERO"
+
+config BOARD_ASUS_MAXIMUS_VI_IMPACT
+	bool "Maximus VI IMPACT"

@@ -157,7 +157,11 @@ Device (HKEY)
 	/* Master wireless switch state */
 	Method (WLSW, 0, NotSerialized)
 	{
+#if CONFIG(H8_NO_WLAN_SWITCH)
+		Return (One)
+#else
 		Return (\_SB.PCI0.LPCB.EC.GSTS)
+#endif
 	}
 
 	/* Set to one on first boot */

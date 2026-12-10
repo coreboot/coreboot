@@ -41,6 +41,12 @@ config H8_FN_CTRL_SWAP
 	  The main use-case for this Kconfig option is to enable Fn-Ctrl swap
 	  without using any runtime configurable option backends (e.g. CMOS).
 
+config H8_NO_WLAN_SWITCH
+	bool
+	help
+	  The board has no hardware radio switch. HKEY.WLSW reports the
+	  switch as on instead of reading it from the EC.
+
 config H8_HAS_BAT_CHARGE_BEHAVIOUR
 	bool
 	default n

@@ -21,9 +21,12 @@
 - Facebook Monolith
 
 ## Framework
+- Laptop 13 (12th Gen Intel Core)
+- Dahlia (Intel Wildcat Lake)
 - Laptop 13 (Intel Core Ultra Series 1)
 - Laptop 13 Pro (Intel Core Ultra Series 3)
 - Laptop 12 (13th Gen Intel Core)
+- Laptop 13 (11th Gen Intel Core)
 
 ## Google
 - Asurada
@@ -50,6 +53,7 @@
 - Mica
 - Annite
 - Pic
+- Pics
 - Aneto
 - Meru
 - Brox
@@ -147,6 +151,7 @@
 - Calypso
 - Mensa
 - C1nv
+- C1nvs
 - Cherry
 - Dojo (HP Chromebook x360 (13b-ca0002sa))
 - Tomato (Acer Chromebook Spin 513 (CP513-2H))
@@ -176,6 +181,8 @@
 - Terra (ASUS Chromebook C202SA/C300SA/C301SA)
 - Ultima (Lenovo Yoga 11e G3)
 - Wizpig (Multiple devices - See help text)
+- Dougie
+- Bandit
 - Drallion/Drallion360 (Dell Latitude 7410 Chromebook Enterprise)
 - Eve (Google Pixelbook)
 - Fatcat
@@ -274,10 +281,14 @@
 - Oak
 - Elm (Acer Chromebook R13)
 - Hana (Lenovo N23 Yoga Chromebook)
+- bianco
+- Blanc
+- Coolum
 - Hekla
+- Heklas
 - Kodkod
+- Libra
 - Matsu
-- Pelion
 - Ocelot
 - Ocelotite
 - Ocelotmchp
@@ -286,6 +297,7 @@
 - Ocelotite4ES
 - Ocelotmchp4ES
 - Ocicat
+- Pelion
 - Parrot (Acer C7/C710 Chromebook)
 - Atlas (Google Pixelbook Go)
 - Poppy
@@ -455,6 +467,9 @@
 - Whitetip Mountain 2 CRB
 
 ## Lenovo
+- ThinkPad X61 / X61s
+- ThinkPad T61 / T61p
+- ThinkPad R61
 - ThinkPad T440p
 - ThinkPad W541
 - ThinkCentre M700 / M900 Tiny
@@ -486,7 +501,6 @@
 - ThinkPad X230s
 - ThinkPad X230 eDP Mod (2K/FHD)
 - ThinkPad X60 / X60s / X60t
-- ThinkPad X61 / X61s
 
 ## MSI
 - PRO Z690-A (WIFI) DDR4
@@ -533,6 +547,7 @@
 - Star Labs StarBook Mk V (i3-1115G4 and i7-1165G7)
 - Star Labs StarBook Mk VI (i3-1220P and i7-1260P)
 - Star Labs StarBook Mk VI (i3-1315U and i7-1360P)
+- Star Labs StarBook Mk VIII (i5-1334U)
 - Star Labs StarBook Mk VII (N200)
 - Star Labs StarBook Mk VII (165H)
 - Star Labs StarFighter Mk I (i3-1315U, i7-13700H and i9-13900H)

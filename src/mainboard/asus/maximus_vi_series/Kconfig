@@ -19,6 +19,9 @@ config BOARD_ASUS_MAXIMUS_VI_SERIES
 config BOARD_ASUS_MAXIMUS_VI_FORMULA
 	select BOARD_ASUS_MAXIMUS_VI_SERIES
 
+config BOARD_ASUS_MAXIMUS_VI_GENE
+	select BOARD_ASUS_MAXIMUS_VI_SERIES
+
 config BOARD_ASUS_MAXIMUS_VI_HERO
 	select BOARD_ASUS_MAXIMUS_VI_SERIES
 
@@ -28,12 +31,14 @@ config MAINBOARD_DIR
 	default "asus/maximus_vi_series"
 
 config MAINBOARD_PART_NUMBER
-	default "Maximus VI HERO" if BOARD_ASUS_MAXIMUS_VI_HERO
 	default "Maximus VI FORMULA" if BOARD_ASUS_MAXIMUS_VI_FORMULA
+	default "Maximus VI GENE" if BOARD_ASUS_MAXIMUS_VI_GENE
+	default "Maximus VI HERO" if BOARD_ASUS_MAXIMUS_VI_HERO
 
 config VARIANT_DIR
-	default "maximus_vi_hero" if BOARD_ASUS_MAXIMUS_VI_HERO
 	default "maximus_vi_formula" if BOARD_ASUS_MAXIMUS_VI_FORMULA
+	default "maximus_vi_gene" if BOARD_ASUS_MAXIMUS_VI_GENE
+	default "maximus_vi_hero" if BOARD_ASUS_MAXIMUS_VI_HERO
 
 config DEVICETREE
 	default "variants/\$(CONFIG_VARIANT_DIR)/devicetree.cb"

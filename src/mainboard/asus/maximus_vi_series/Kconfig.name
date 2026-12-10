@@ -1,7 +1,10 @@
 ## SPDX-License-Identifier: GPL-2.0-only
 
-config BOARD_ASUS_MAXIMUS_VI_HERO
-	bool "Maximus VI HERO"
-
 config BOARD_ASUS_MAXIMUS_VI_FORMULA
 	bool "Maximus VI FORMULA"
+
+config BOARD_ASUS_MAXIMUS_VI_GENE
+	bool "Maximus VI Gene"
+
+config BOARD_ASUS_MAXIMUS_VI_HERO
+	bool "Maximus VI HERO"

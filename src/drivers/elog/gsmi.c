@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 
 #include <console/console.h>
+#include <cpu/x86/smm.h>
 #include <elog.h>
 #include <stdint.h>
 
@@ -61,17 +62,16 @@ u32 gsmi_exec(u8 command, u32 *param)
 	case GSMI_CMD_SET_EVENT_LOG:
 		/* Look for a type1 event */
 		sel = (struct gsmi_set_eventlog_param *)(uintptr_t)(*param);
-		if (!sel)
+		if (!sel || smm_points_to_smram(sel, sizeof(*sel)))
 			break;
 
 		/* Make sure the input is usable */
-		if (sel->type != 1 && sel->data_ptr != 0 &&
-		    sel->data_len != sizeof(struct gsmi_set_eventlog_type1))
+		if (sel->type != 1 || sel->data_len != sizeof(struct gsmi_set_eventlog_type1))
 			break;
 
 		/* Event structure within the data buffer */
 		type1 = (struct gsmi_set_eventlog_type1 *)(uintptr_t)(sel->data_ptr);
-		if (!type1)
+		if (!type1 || smm_points_to_smram(type1, sizeof(*type1)))
 			break;
 
 		printk(BIOS_DEBUG, "GSMI Set Event Log "
@@ -92,7 +92,7 @@ u32 gsmi_exec(u8 command, u32 *param)
 	case GSMI_CMD_CLEAR_EVENT_LOG:
 		/* Get parameter buffer even though we don't use it */
 		cel = (struct gsmi_clear_eventlog_param *)(uintptr_t)(*param);
-		if (!cel)
+		if (!cel || smm_points_to_smram(cel, sizeof(*cel)))
 			break;
 
 		printk(BIOS_DEBUG, "GSMI Clear Event Log (%u%% type=%u)\n",

@@ -19,6 +19,10 @@ static bool is_valid_rw_byte_count(struct mbox_psp_cmd_spi_read_write *cmd_buf,
 	const size_t payload_buffer_offset =
 		offsetof(struct mbox_psp_cmd_spi_read_write, req) +
 		offsetof(struct psp_spi_read_write_request, buffer);
+
+	if (cmd_buf_size < payload_buffer_offset)
+		return false;
+
 	return num_bytes <= cmd_buf_size - payload_buffer_offset;
 }
 

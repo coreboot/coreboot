@@ -48,7 +48,8 @@ static enum cb_err build_walker(cbfs_dev_t dev, size_t offset, const union cbfs_
 	union mcache_entry *entry = args->mcache;
 	const uint32_t data_offset = be32toh(mdata->h.offset);
 
-	if (args->end - args->mcache < data_offset)
+	if (args->end < args->mcache ||
+	    (size_t)(args->end - args->mcache) < data_offset)
 		return CB_CBFS_CACHE_FULL;
 
 	if (cbfs_copy_fill_metadata(args->mcache, mdata, already_read, dev, offset))

@@ -11,7 +11,7 @@ const u32 cim_verb_data[] = {
 	/* coreboot specific header */
 	0x10ec0256,	/* Codec Vendor / Device ID: Realtek ALC256 */
 	0x103c0000,	/* Subsystem ID */
-	0x00000022,	/* Number of jacks (groups of 4 dwords) after this header */
+	0x0000001a,	/* Number of jacks (groups of 4 dwords) after this header */
 
 	AZALIA_RESET(0x1),
 
@@ -70,31 +70,15 @@ const u32 cim_verb_data[] = {
 	0x057409a3,
 	/* EQ verb table: disable EQ first */
 	0x05350000,
-	0x0534202a,
+	0x0534201a,
 	/* Left channel */
 	0x0535001d,
 	0x05340800,
 	0x0535001e,
 	0x05340800,
-	0x05350005,
-	0x053403f6,
-	0x05350006,
-	0x0534854c,
-	0x05350007,
-	0x05341e09,
-	0x05350008,
-	0x05346472,
-	0x05350009,
-	0x053401fb,
-	0x0535000a,
-	0x05344836,
-	0x0535000b,
-	0x05341c00,
-	0x0535000c,
-	0x05340000,
-	0x0535000d,
-	0x05340200,
-	0x0535000e,
+	0x05350003,
+	0x05341f95,
+	0x05350004,
 	0x05340000,
 	/* Right channel */
 	0x05450000,
@@ -103,34 +87,18 @@ const u32 cim_verb_data[] = {
 	0x05440800,
 	0x0545001e,
 	0x05440800,
-	0x05450005,
-	0x054403f6,
-	0x05450006,
-	0x0544854c,
-	0x05450007,
-	0x05441e09,
-	0x05450008,
-	0x05446472,
-	0x05450009,
-	0x054401fb,
-	0x0545000a,
-	0x05444836,
-	0x0545000b,
-	0x05441c00,
-	0x0545000c,
-	0x05440000,
-	0x0545000d,
-	0x05440200,
-	0x0545000e,
+	0x05450003,
+	0x05441f95,
+	0x05450004,
 	0x05440000,
 	/* Enable EQ */
 	0x05350000,
-	0x0534e02a,
+	0x0534e01a,
 	/* Widget node 0x20 - vendor registers */
 	0x02050038,
 	0x02046901,
 	0x02050013,
-	0x0204401f,
+	0x0204a01f,
 	0x02050016,
 	0x02044c50,
 	0x02050012,
@@ -147,18 +115,16 @@ const u32 cim_verb_data[] = {
 };
 
 const u32 pc_beep_verbs[] = {
-	/* PC-BEEP Enable in DOS */
+	/* Dos beep path - 1 */
+	0x01470C00,
 	0x02050036,
 	0x02047151,
-	0x02050000,
-	0x02050010,
-	0x02040020,
-	0x02050000,
-	/* PC-BEEP Enable in DOS - 2 */
-	0x00170500,
-	0x0143b000,
 	0x01470740,
-	0x01470c00,
+	/* Dos beep path - 2 */
+	0x0143b000,
+	0x01470C02,
+	0x01470C02,
+	0x01470C02,
 };
 
 AZALIA_ARRAY_SIZES;

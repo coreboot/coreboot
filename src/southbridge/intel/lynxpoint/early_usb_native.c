@@ -402,7 +402,7 @@ static void usb_overcurrent_mapping(void)
 		}
 		/* Ports 8 .. 13 => OC 4 .. 7 (LPT-H only) */
 		if (!is_lp && idx >= 8 && oc_pin >= 4) {
-			const int shift = PORT_TO_OC_SHIFT(idx, oc_pin - 4);
+			const int shift = PORT_TO_OC_SHIFT(idx - 8, oc_pin - 4);
 			if (shift_ok(shift)) {
 				printk(BIOS_DEBUG, "mapped to OC pin %u\n", oc_pin);
 				ehci_2_ocmap |= 1 << shift;

@@ -197,7 +197,9 @@ static void gma_generate_ssdt(const struct device *device)
 {
 	const struct i915_gpu_controller_info *gfx = intel_igd_get_controller_info(device);
 
-	pci_rom_ssdt(device);
+	/* The IGD has no on-device option ROM; only expose a VBIOS shipped in CBFS. */
+	if (CONFIG(VGA_BIOS))
+		pci_rom_ssdt(device);
 
 	if (gfx)
 		drivers_intel_gma_displays_ssdt_generate(gfx);

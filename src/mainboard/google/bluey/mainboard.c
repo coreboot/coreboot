@@ -307,6 +307,19 @@ void mainboard_soc_init(void)
 	setup_usb_late();
 }
 
+bool platform_get_charging_status(void)
+{
+	if (!CONFIG(EC_GOOGLE_CHROMEEC))
+		return false;
+
+	struct ec_response_battery_get_misc_info misc_info;
+
+	if (google_chromeec_get_battery_misc_info(&misc_info) != 0)
+		return false;
+
+	return !!(misc_info.battery_status & STATUS_FULLY_CHARGED);
+}
+
 static void mainboard_enable(struct device *dev)
 {
 	dev->ops->init = &mainboard_late_init;

@@ -822,6 +822,11 @@ int elog_add_event_raw(u8 event_type, void *data, u8 data_size)
 
 	elog_debug("%s(type=%X)\n", __func__, event_type);
 
+	if (event_type == ELOG_TYPE_EOL) {
+		printk(BIOS_ERR, "ELOG: Cannot add EOL event type\n");
+		return -1;
+	}
+
 	/* Make sure ELOG structures are initialized */
 	if (elog_init() < 0)
 		return -1;

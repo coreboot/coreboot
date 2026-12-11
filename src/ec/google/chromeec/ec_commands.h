@@ -9450,6 +9450,18 @@ struct ec_response_battery_get_misc_info {
 	int32_t dfet_status;
 } __ec_align4;
 
+/* Battery status */
+#define STATUS_FULLY_DISCHARGED BIT(4)
+#define STATUS_FULLY_CHARGED BIT(5)
+#define STATUS_DISCHARGING BIT(6)
+#define STATUS_INITIALIZED BIT(7)
+#define STATUS_REMAINING_TIME_ALARM BIT(8)
+#define STATUS_REMAINING_CAPACITY_ALARM BIT(9)
+#define STATUS_TERMINATE_DISCHARGE_ALARM BIT(11)
+#define STATUS_OVERTEMP_ALARM BIT(12)
+#define STATUS_TERMINATE_CHARGE_ALARM BIT(14)
+#define STATUS_OVERCHARGED_ALARM BIT(15)
+
 /**
  * Power monitoring. Used to read power consumptions on rails
  */

@@ -39,6 +39,7 @@ static int32_t battery_cfet_status = 1; /* Active C-FET */
 static int32_t battery_dfet_status = 1; /* Active D-FET */
 static bool battery_is_cutoff = false;
 static bool battery_needs_recovery = false;
+static bool battery_is_full_charged = false;
 static bool chipset_dload_mode_active = false; /* Mode for crashlog */
 static bool below_trickle_battery_voltage = false;
 
@@ -145,6 +146,7 @@ static void update_battery_status(void)
 	if (battery_present && (google_chromeec_get_battery_misc_info(&misc_info) == 0)) {
 		battery_cfet_status = misc_info.cfet_status;
 		battery_dfet_status = misc_info.dfet_status;
+		battery_is_full_charged = misc_info.battery_status & STATUS_FULLY_CHARGED;
 		misc_info_valid = true;
 	} else {
 		printk(BIOS_WARNING, "Failed to get battery FET status from EC\n");

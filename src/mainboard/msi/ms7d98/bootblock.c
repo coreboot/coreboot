@@ -2,6 +2,7 @@
 
 #include <bootblock_common.h>
 #include <device/pnp_ops.h>
+#include <option.h>
 #include <superio/nuvoton/common/nuvoton.h>
 #include <superio/nuvoton/nct6687d/nct6687d.h>
 #include <superio/nuvoton/nct6687d/nct6687d_ec.h>
@@ -71,6 +72,8 @@ void bootblock_mainboard_early_init(void)
 	nct6687d_ec_and_or_page(EC_IO_BASE, 0, 0x34, 0xc0, 0x00);
 	nct6687d_ec_and_or_page_ff(EC_IO_BASE, 8, 0x07, 0xff, 0x03);
 	nct6687d_ec_and_or_page(EC_IO_BASE, 0, 0x3d, 0xbf, 0x40);
+	nct6687d_ec_and_or_page(EC_IO_BASE, 0, 0x3d, 0x7f,
+				get_uint_option("wake_on_lan", 0) ? 0x80 : 0x00);	// LAN_WAKE
 	nct6687d_ec_and_or_page_ff(EC_IO_BASE, 8, 0x00, 0xff, 0x00);
 	nct6687d_ec_and_or_page_ff(EC_IO_BASE, 0, 0x34, 0xfb, 0x00);
 

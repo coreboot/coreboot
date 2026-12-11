@@ -25,6 +25,14 @@ static const struct sm_object tdp_pl2_override = SM_DECLARE_NUMBER({
 	.display_flags  = 0,
 });
 
+static const struct sm_object wake_on_lan = SM_DECLARE_BOOL({
+	.opt_name       = "wake_on_lan",
+	.ui_name        = "Wake on LAN",
+	.ui_helptext    = "Allow the onboard LAN and other PCIe devices to wake the system"
+			  " from suspend. The OS must also enable wake on the device.",
+	.default_value  = false,
+});
+
 static struct sm_obj_form platform = {
 	.ui_name = "Platform",
 	.obj_list = (const struct sm_object *[]) {
@@ -69,6 +77,7 @@ static struct sm_obj_form power = {
 	.ui_name = "Power",
 	.obj_list = (const struct sm_object *[]) {
 		&power_on_after_fail,
+		&wake_on_lan,
 		NULL
 	},
 };

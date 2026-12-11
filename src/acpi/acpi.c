@@ -862,7 +862,7 @@ static void acpi_create_dbg2(acpi_dbg2_header_t *dbg2,
 	namespace = (char *)current;
 	device->namespace_string_length = path_len;
 	device->namespace_string_offset = current - (uintptr_t)device;
-	strncpy(namespace, path, path_len);
+	strscpy(namespace, path, path_len);
 	current += path_len;
 
 	/* Update structure lengths and checksum */

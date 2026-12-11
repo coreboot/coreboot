@@ -39,7 +39,7 @@ int rpmh_rsc_init(void)
 	drv->tcs_distance = RPMH_TCS_DISTANCE;
 	drv->id = RPMH_RSC_DRV_ID;
 	drv->num_channels = RPMH_NUM_CHANNELS;
-	strncpy(drv->name, RPMH_RSC_NAME, sizeof(drv->name) - 1);
+	strscpy(drv->name, RPMH_RSC_NAME, sizeof(drv->name));
 
 	/* Read hardware version */
 	rsc_id = read32(drv->base);

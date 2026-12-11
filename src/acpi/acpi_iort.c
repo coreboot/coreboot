@@ -85,7 +85,7 @@ unsigned long acpi_iort_nc_entry(unsigned long current, acpi_iort_t *iort,
 
 	/* Path of namespace object */
 	memset(nc_node_data->device_name, 0, device_name_len + 5);
-	strncpy(nc_node_data->device_name, device_name, device_name_len + 1);
+	strscpy(nc_node_data->device_name, device_name, device_name_len + 1);
 
 	current += device_name_len + 2;
 	current = ALIGN_UP(current, 4);

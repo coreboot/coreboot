@@ -67,8 +67,7 @@ void sb_cfr_set_string(enum sb_cfr_strings e, const char *value)
 {
 	switch (e) {
 	case ME_STRING_VERSION:
-		strncpy(version, value, sizeof(version) - 1);
-		version[sizeof(version) - 1] = '\0';
+		strscpy(version, value, sizeof(version));
 		break;
 	case ME_STRING_OPERATIONAL_STATE:
 		me_operational_state.sm_varchar.default_value = value;

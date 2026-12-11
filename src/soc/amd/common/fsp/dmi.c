@@ -89,8 +89,8 @@ static void transfer_memory_info(const TYPE17_DMI_INFO *dmi17,
 	dimm->vdd_voltage = dmi17->ConfiguredVoltage ? dmi17->ConfiguredVoltage :
 			    ddr_get_voltage(dmi17->MemoryType);
 
-	strncpy((char *)dimm->module_part_number, dmi17->PartNumber,
-		sizeof(dimm->module_part_number) - 1);
+	strscpy((char *)dimm->module_part_number, dmi17->PartNumber,
+		sizeof(dimm->module_part_number));
 }
 
 static void print_dimm_info(const struct dimm_info *dimm)
@@ -241,11 +241,8 @@ static void prepare_dmi_16_17(void *unused)
 			dimm_info->dimm_num = dimm;
 			transfer_memory_info(type17_dmi_info, dimm_info);
 			if (use_cbi_part_number) {
-				/* mem_info is memset to 0 above, so it's
-				   safe to assume module_part_number will be
-				   null terminated */
-				strncpy((char *)dimm_info->module_part_number, cbi_part_number,
-					sizeof(dimm_info->module_part_number) - 1);
+				strscpy((char *)dimm_info->module_part_number, cbi_part_number,
+					sizeof(dimm_info->module_part_number));
 
 				/* These ID values match what's used in device/dram/spd.c */
 				switch (dimm_info->module_part_number[0]) {

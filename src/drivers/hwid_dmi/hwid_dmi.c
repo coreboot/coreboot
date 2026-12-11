@@ -90,8 +90,7 @@ const char *smbios_system_product_name(void)
 
 	/* Fall back to default if file not found or processing resulted in empty string */
 	printk(BIOS_WARNING, "HWID: File not found or invalid, using default product name\n");
-	strncpy(hwid_str, CONFIG_MAINBOARD_SMBIOS_PRODUCT_NAME, MAX_HWID_LENGTH);
-	hwid_str[MAX_HWID_LENGTH] = '\0';
+	strscpy(hwid_str, CONFIG_MAINBOARD_SMBIOS_PRODUCT_NAME, sizeof(hwid_str));
 
 	return hwid_str;
 }

@@ -87,14 +87,14 @@ static void copy_meminfo(const struct dimm_info *dimm, union eeprom_dimm_layout 
 	if (dimm->dimm_size == 0)
 		return;
 
-	strncpy(l->name, (char *)dimm->module_part_number, sizeof(l->name) - 1);
+	strscpy(l->name, (char *)dimm->module_part_number, sizeof(l->name));
 	l->capacity_mib = dimm->dimm_size;
 	l->data_width_bits = 8 * (1 << (dimm->bus_width & 0x7));
 	l->bus_width_bits = l->data_width_bits + 8 * ((dimm->bus_width >> 3) & 0x3);
 	l->ranks = dimm->rank_per_dimm;
 	l->controller_id = 0;
-	strncpy(l->manufacturer, spd_manufacturer_name(dimm->mod_id),
-		sizeof(l->manufacturer) - 1);
+	strscpy(l->manufacturer, spd_manufacturer_name(dimm->mod_id),
+		sizeof(l->manufacturer));
 }
 
 /*
@@ -113,7 +113,7 @@ static void update_board_layout(void)
 			continue;
 		layout.cpu_count++;
 		if (!layout.cpu_name[0])
-			strncpy(layout.cpu_name, cpu->name, sizeof(layout.cpu_name));
+			strscpy(layout.cpu_name, cpu->name, sizeof(layout.cpu_name));
 	}
 
 	if (cpuid_get_max_func() >= 0x16)

@@ -69,7 +69,8 @@ static int read_cse_file(const char *path, void *buff, size_t *size,
 		printk(BIOS_ERR, "path too big for msg.file_name buffer\n");
 		return 0;
 	}
-	strncpy(msg.file_name, path, sizeof(msg.file_name));
+	size_t copied = strscpy(msg.file_name, path, sizeof(msg.file_name));
+	memset(&msg.file_name[copied], 0, sizeof(msg.file_name) - copied);
 	msg.hdr.group_id = MKHI_GROUP_ID_MCA;
 	msg.hdr.command = READ_FILE;
 	msg.flags = flags;

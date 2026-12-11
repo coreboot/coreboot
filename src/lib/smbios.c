@@ -129,8 +129,7 @@ static void smbios_fill_dimm_part_number(const char *part_number, struct smbios_
 	size_t i, len;
 	char trimmed_part_number[DIMM_INFO_PART_NUMBER_SIZE];
 
-	strncpy(trimmed_part_number, part_number, sizeof(trimmed_part_number));
-	trimmed_part_number[sizeof(trimmed_part_number) - 1] = '\0';
+	strscpy(trimmed_part_number, part_number, sizeof(trimmed_part_number));
 
 	/*
 	 * SPD mandates that unused characters be represented with a ' '.

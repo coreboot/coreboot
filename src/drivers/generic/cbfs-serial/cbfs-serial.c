@@ -20,8 +20,7 @@ const char *smbios_mainboard_serial_number(void)
 		return serial_number;
 	}
 
-	strncpy(serial_number, CONFIG_MAINBOARD_SERIAL_NUMBER,
-			MAX_SERIAL_LENGTH);
+	strscpy(serial_number, CONFIG_MAINBOARD_SERIAL_NUMBER, sizeof(serial_number));
 
 	return serial_number;
 }

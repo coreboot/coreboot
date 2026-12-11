@@ -251,9 +251,7 @@ static enum nri_status try_raminit(
 		printk(BIOS_NOTICE, "+------------------+------------+\n");
 		assert(i <= length);
 		for (size_t j = 0; j < i; j++) {
-			char buf[] = "                ";
-			strncpy(buf, schedule[j].name, strlen(schedule[j].name));
-			printk(BIOS_NOTICE, "| %s | % 10ld |\n", buf, spent_time[j] / T_SCALE);
+			printk(BIOS_NOTICE, "| %-16s | % 10ld |\n", schedule[j].name, spent_time[j] / T_SCALE);
 			total += spent_time[j];
 		}
 		const long wait_time = ctrl->wait_time_us;

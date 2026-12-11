@@ -55,6 +55,7 @@ char *strrchr(const char *s, int c)
 	return p;
 }
 
+/* Deprecated: Use strscpy when possible */
 char *strncpy(char *to, const char *from, size_t count)
 {
 	char *ret = to;

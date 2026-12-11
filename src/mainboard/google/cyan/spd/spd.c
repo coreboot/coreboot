@@ -135,9 +135,8 @@ static void set_dimm_info(const uint8_t *spd, struct dimm_info *dimm)
 	}
 	dimm->dimm_size = capmb / 8 * busw / devw * ranks;  /* MiB */
 	dimm->mod_type = spd[3] & 0xf;
-	strncpy((char *)&dimm->module_part_number[0], (char *)&spd[0x80],
-		SPD_DDR3_PART_LEN);
-	dimm->module_part_number[SPD_DDR3_PART_LEN] = 0;
+	strscpy((char *)&dimm->module_part_number[0], (char *)&spd[0x80],
+		SPD_DDR3_PART_LEN + 1);
 	dimm->mod_id = *(uint16_t *)&spd[0x94];
 
 	switch (busw) {

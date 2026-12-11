@@ -77,8 +77,7 @@ void tpm_cb_log_add_table_entry(const char *name, const uint32_t pcr,
 	}
 
 	struct tpm_cb_log_entry *tce = &tclt->entries[tclt->num_entries++];
-	strncpy(tce->name, name, TPM_CB_LOG_PCR_HASH_NAME - 1);
-	tce->name[TPM_CB_LOG_PCR_HASH_NAME - 1] = '\0';
+	strscpy(tce->name, name, TPM_CB_LOG_PCR_HASH_NAME);
 
 	tce->pcr = pcr;
 
@@ -87,9 +86,9 @@ void tpm_cb_log_add_table_entry(const char *name, const uint32_t pcr,
 		return;
 	}
 
-	strncpy(tce->digest_type,
+	strscpy(tce->digest_type,
 		vb2_get_hash_algorithm_name(digest_algo),
-		TPM_CB_LOG_PCR_HASH_LEN - 1);
+		TPM_CB_LOG_PCR_HASH_LEN);
 	tce->digest_length = digest_len;
 	memcpy(tce->digest, digest, tce->digest_length);
 }
@@ -158,8 +157,7 @@ void tpm_cb_log_copy_entries(const void *from, void *to)
 
 		struct tpm_cb_log_entry *tce = &to_log->entries[to_log->num_entries++];
 
-		strncpy(tce->name, from_log->entries[i].name, TPM_CB_LOG_PCR_HASH_NAME - 1);
-		tce->name[TPM_CB_LOG_PCR_HASH_NAME - 1] = '\0';
+		strscpy(tce->name, from_log->entries[i].name, TPM_CB_LOG_PCR_HASH_NAME);
 
 		tce->pcr = from_log->entries[i].pcr;
 
@@ -168,9 +166,8 @@ void tpm_cb_log_copy_entries(const void *from, void *to)
 			return;
 		}
 
-		strncpy(tce->digest_type, from_log->entries[i].digest_type,
-			TPM_CB_LOG_PCR_HASH_LEN - 1);
-		tce->digest_type[TPM_CB_LOG_PCR_HASH_LEN - 1] = '\0';
+		strscpy(tce->digest_type, from_log->entries[i].digest_type,
+			TPM_CB_LOG_PCR_HASH_LEN);
 
 		tce->digest_length = MIN(from_log->entries[i].digest_length,
 					 TPM_CB_LOG_DIGEST_MAX_LENGTH);

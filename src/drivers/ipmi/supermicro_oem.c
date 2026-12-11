@@ -49,8 +49,7 @@ static void set_coreboot_date(const uint16_t kcs_port)
 	struct ipmi_rsp rsp;
 	int ret;
 
-	strncpy(bios_ver.str, coreboot_dmi_date, 15);
-	bios_ver.str[15] = 0;
+	strscpy(bios_ver.str, coreboot_dmi_date, sizeof(bios_ver.str));
 	bios_ver.ver = IPMI_LUN0_AC_SET_BIOS_DATE;
 
 	ret = ipmi_message(kcs_port, IPMI_NETFN_OEM, 0, IPMI_LUN0_SET_BIOS_STRING,

@@ -18,7 +18,7 @@ int wilco_ec_get_info(enum get_ec_info_cmd type, char *info)
 		return -1;
 
 	/* Copy returned string */
-	strncpy(info, rsp.data, sizeof(rsp.data));
+	strscpy(info, rsp.data, sizeof(rsp.data));
 	return 0;
 }
 

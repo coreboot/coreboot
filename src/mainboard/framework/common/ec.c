@@ -101,7 +101,7 @@ static void framework_set_stylus_protocol(void)
 		.val = (proto == STYLUS_PROTOCOL_USI) ? 0 : 1,
 	};
 
-	strncpy(params.name, STYLUS_PROTOCOL_GPIO_NAME, sizeof(params.name));
+	strscpy(params.name, STYLUS_PROTOCOL_GPIO_NAME, sizeof(params.name));
 
 	if (framework_ec_send(EC_CMD_GPIO_SET, &params, sizeof(params)))
 		printk(BIOS_ERR, "Failed to set stylus protocol GPIO\n");

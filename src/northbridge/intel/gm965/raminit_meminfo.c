@@ -44,8 +44,7 @@ static void ddr2_extract_ids(const sysinfo_t *si, struct dimm_info *dimm, int sl
 		part[i] = spd[SPD_MANUFACTURER_PART_NUMBER + i];
 	}
 	part[16] = '\0';
-	strncpy((char *)dimm->module_part_number, part, DIMM_INFO_PART_NUMBER_SIZE);
-	dimm->module_part_number[DIMM_INFO_PART_NUMBER_SIZE - 1] = '\0';
+	strscpy((char *)dimm->module_part_number, part, DIMM_INFO_PART_NUMBER_SIZE);
 
 	/* Manufacturer ID from SPD bytes 64-65 (little-endian 16-bit) */
 	dimm->mod_id = (u16)spd[64] | ((u16)spd[65] << 8);

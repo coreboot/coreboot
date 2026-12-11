@@ -33,17 +33,19 @@ void mptable_init(struct mp_config_table *mc)
 	mc->mpe_checksum = 0;
 	mc->reserved = 0;
 
-	strncpy(mc->mpc_oem, mainboard_vendor, 8);
-	strncpy(mc->mpc_productid, mainboard_part_number, 12);
-
 	/*
 	 * The oem/productid fields are exactly 8/12 bytes long. If the resp.
 	 * entry is shorter, the remaining bytes are filled with spaces.
+	 * Fill buffer first and then copy in the string without the \NUL.
 	 */
-	for (i = MIN(strlen(mainboard_vendor), 8); i < 8; i++)
-		mc->mpc_oem[i] = ' ';
-	for (i = MIN(strlen(mainboard_part_number), 12); i < 12; i++)
-		mc->mpc_productid[i] = ' ';
+	memset(mc->mpc_oem, ' ', sizeof(mc->mpc_oem));
+	memset(mc->mpc_productid, ' ', sizeof(mc->mpc_productid));
+
+	i = strnlen(mainboard_vendor, sizeof(mc->mpc_oem));
+	memcpy(mc->mpc_oem, mainboard_vendor, i);
+
+	i = strnlen(mainboard_part_number, sizeof(mc->mpc_productid));
+	memcpy(mc->mpc_productid, mainboard_part_number, i);
 }
 
 static unsigned char smp_compute_checksum(void *v, int len)

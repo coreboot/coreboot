@@ -71,9 +71,9 @@ void soc_save_dimm_info(void)
 			mem_info->dimm[index].dimm_num =
 				dimm_info->DimmId;
 
-			strncpy((char *)
+			strscpy((char *)
 				mem_info->dimm[index].module_part_number,
-				(char *)dimm_info->ModulePartNum, 18);
+				(char *)dimm_info->ModulePartNum, 18 + 1);
 			mem_info->dimm[index].mod_id =
 				dimm_info->MfgId;
 			switch (memory_info_hob->DataWidth) {

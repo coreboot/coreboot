@@ -46,8 +46,8 @@ static void transfer_memory_info(TYPE17_DMI_INFO *dmi17,
 
 	dimm->bank_locator = 0;
 
-	strncpy((char *)dimm->module_part_number, dmi17->PartNumber,
-				sizeof(dimm->module_part_number) - 1);
+	strscpy((char *)dimm->module_part_number, dmi17->PartNumber,
+				sizeof(dimm->module_part_number));
 }
 
 static void print_dimm_info(const struct dimm_info *dimm)

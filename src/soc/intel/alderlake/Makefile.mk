@@ -109,7 +109,7 @@ $(obj)/hsphy_fw.bin: $(call strip_quotes,$(top)/$(CONFIG_HSPHY_FW_FILE))
 	$(shell wc -c $< | awk '{print $$1}' | tr -d '\n' | xargs -0 printf '%08X' | \
 			 tac -rs .. | xxd -r -p > $@)
 	$(shell printf '%02X' 3 | xxd -r -p >> $@)
-	$(shell sha384sum $< | awk '{print $$1}' | tac -rs .. | xxd -r -p >> $@)
+	$(shell sha384sum $< | awk '{print $$1}' | xxd -r -p >> $@)
 	$(shell dd if=/dev/zero bs=1 count=16 2> /dev/null >> $@)
 	$(shell cat $< >> $@)
 

@@ -1,8 +1,6 @@
+## SPDX-License-Identifier: GPL-2.0-or-later
+
 chip northbridge/intel/haswell
-	register "gpu_ddi_e_connected" = "1"
-	register "gpu_dp_b_hotplug" = "4"
-	register "gpu_dp_c_hotplug" = "4"
-	register "gpu_dp_d_hotplug" = "4"
 	register "spd_addresses" = "{0x50, 0, 0x52, 0}"
 
 	chip cpu/intel/haswell
@@ -14,57 +12,64 @@ chip northbridge/intel/haswell
 	device domain 0 on
 		ops haswell_pci_domain_ops
 
-		device pci 00.0 on # Desktop Host bridge
+		device pci 00.0 on		# Desktop Host bridge
 			subsystemid 0x1849 0x0c00
 		end
-		device pci 01.0 on # PEG
+		device pci 01.0 on		# PEG
 			subsystemid 0x1849 0x0c01
+			smbios_slot_desc "SlotTypePciExpressGen3" "SlotLengthLong"
+					 "PCIE1" "SlotDataBusWidth16X"
 		end
-		device pci 02.0 on # iGPU
+		device pci 02.0 on		# iGPU
 			subsystemid 0x1849 0x0412
+			register "gpu_ddi_e_connected" = "1"
+			register "gpu_dp_b_hotplug" = "4"
+			register "gpu_dp_c_hotplug" = "4"
+			register "gpu_dp_d_hotplug" = "4"
 		end
-		device pci 03.0 on # Mini-HD audio
+		device pci 03.0 on		# Mini-HD audio
 			subsystemid 0x1849 0x0c0c
 		end
 
 		chip southbridge/intel/lynxpoint # Intel 9 Series Lynx Point PCH
-			register "gen1_dec" = "LPC_IO(0x290, 0x10)"
 			register "gpe0_en_1" = "0x40002046"
-			register "sata_port0_gen3_dtle" = "0x2"
-			register "sata_port1_gen3_dtle" = "0x2"
-			register "sata_port_map" = "0x3f"
 
-			device pci 14.0 on 		# xHCI Controller
+			device pci 14.0 on		# xHCI Controller
 				subsystemid 0x1849 0x8cb1
 			end
 			device pci 16.0 on  end		# MEI #1
 			device pci 16.1 off end		# MEI #2
-			device pci 19.0 on 		# Intel Gigabit Ethernet
+			device pci 19.0 on		# Intel I218V GbE
 				subsystemid 0x1849 0x15a1
 			end
-			device pci 1a.0 on 		# USB2 EHCI #2
+			device pci 1a.0 on		# USB2 EHCI #2
 				subsystemid 0x1849 0x8cad
 			end
-			device pci 1b.0 on 		# High Definition Audio
+			device pci 1b.0 on		# High Definition Audio
 				subsystemid 0x1849 0x1150
 			end
-			device pci 1c.0 on 		# RP #1 M.2 PCIe SSD
+			device pci 1c.0 on		# RP #1
 				subsystemid 0x1849 0x8c90
+				smbios_slot_desc "SlotTypeM2Socket3" "SlotLengthOther"
+						 "M2" "SlotDataBusWidth2X"
 			end
 			device pci 1c.2 off end		# RP #3
-			device pci 1c.3 on 		# RP #4 mPCIe WiFi
+			device pci 1c.3 on		# RP #4
 				subsystemid 0x1849 0x8c96
+				smbios_slot_desc "SlotTypePciExpressMini52pinWithoutBSKO"
+						 "SlotLengthShort" "MPCIE1"
+						 "SlotDataBusWidth1X"
 			end
 			device pci 1c.4 off end		# RP #5
 			device pci 1c.5 off end		# RP #6
 			device pci 1c.6 off end		# RP #7
 			device pci 1c.7 off end		# RP #8
-			device pci 1d.0 on 		# USB2 EHCI #1
+			device pci 1d.0 on		# USB2 EHCI #1
 				subsystemid 0x1849 0x8ca6
 			end
-			device pci 1f.0 on 		# LPC bridge
+			device pci 1f.0 on		# LPC bridge
 				subsystemid 0x1849 0x8cc4
-
+				register "gen1_dec" = "LPC_IO(0x290, 0x10)"
 				chip superio/nuvoton/nct6776
 					device pnp 2e.0   off end	# Floppy
 					device pnp 2e.1   off end	# Parallel
@@ -118,13 +123,16 @@ chip northbridge/intel/haswell
 					end
 				end
 				chip drivers/pc80/tpm
-					device pnp 0c31.0 on end	# TPM
+					device pnp 0c31.0 on end	# TPM (17-pin TPMS1)
 				end
 			end
-			device pci 1f.2 on 		# SATA Controller (AHCI)
+			device pci 1f.2 on		# SATA Controller (AHCI)
 				subsystemid 0x1849 0x8c82
+				register "sata_port0_gen3_dtle" = "0x2"
+				register "sata_port1_gen3_dtle" = "0x2"
+				register "sata_port_map" = "0x3f"
 			end
-			device pci 1f.3 on 		# SMBus
+			device pci 1f.3 on		# SMBus
 				subsystemid 0x1849 0x8ca2
 			end
 			device pci 1f.5 off end		# SATA Controller (Legacy)

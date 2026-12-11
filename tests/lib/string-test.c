@@ -130,6 +130,70 @@ static void test_strncpy(void **state)
 		assert_true(dst[i] == 'x');
 }
 
+static void test_strscpy(void **state)
+{
+	int i;
+	char src[] = "Hello";
+	char dst[sizeof(src) + 5];
+	size_t src_len = __builtin_strlen(src);
+	size_t dst_len = sizeof(dst);
+
+	/* count == 0: nothing written, error */
+	memset(dst, 'x', dst_len);
+	assert_int_equal(0, strscpy(dst, src, 0));
+	for (i = 0; i < dst_len; i++)
+		assert_true(dst[i] == 'x');
+
+	/* count == 1: only the NUL is written, truncated */
+	memset(dst, 'x', dst_len);
+	assert_int_equal(0, strscpy(dst, src, 1));
+	assert_true(dst[0] == '\0');
+	for (i = 1; i < dst_len; i++)
+		assert_true(dst[i] == 'x');
+
+	/* Truncation: count - 1 chars copied plus NUL */
+	memset(dst, 'x', dst_len);
+	assert_int_equal(0, strscpy(dst, src, 3));
+	assert_string_equal(dst, "He");
+	for (i = 3; i < dst_len; i++)
+		assert_true(dst[i] == 'x');
+
+	/* Exact fit: string plus NUL fill count */
+	memset(dst, 'x', dst_len);
+	assert_int_equal(src_len, strscpy(dst, src, src_len + 1));
+	assert_string_equal(dst, src);
+	for (i = src_len + 1; i < dst_len; i++)
+		assert_true(dst[i] == 'x');
+
+	/* Larger buffer: no padding behind the NUL */
+	memset(dst, 'x', dst_len);
+	assert_int_equal(src_len, strscpy(dst, src, dst_len));
+	assert_string_equal(dst, src);
+	for (i = src_len + 1; i < dst_len; i++)
+		assert_true(dst[i] == 'x');
+
+	/* Empty source */
+	memset(dst, 'x', dst_len);
+	assert_int_equal(0, strscpy(dst, "", dst_len));
+	assert_true(dst[0] == '\0');
+	assert_true(dst[1] == 'x');
+
+	/* Off by one: source is one char too long for count */
+	memset(dst, 'x', dst_len);
+	assert_int_equal(0, strscpy(dst, src, src_len));
+	assert_int_equal(0, memcmp(dst, src, src_len - 1));
+	assert_true(dst[src_len - 1] == '\0');
+	for (i = src_len; i < dst_len; i++)
+		assert_true(dst[i] == 'x');
+
+	/* Source longer than the whole destination buffer */
+	memset(dst, 'x', dst_len);
+	assert_int_equal(0, strscpy(dst, "Hello, coreboot world", dst_len));
+	assert_int_equal(0, memcmp(dst, "Hello, coreboot world", dst_len - 1));
+	assert_true(dst[dst_len - 1] == '\0');
+	assert_int_equal(dst_len - 1, __builtin_strlen(dst));
+}
+
 static void test_strcpy(void **state)
 {
 	char src[] = "Hello coreboot\n";
@@ -204,6 +268,7 @@ int main(void)
 		cmocka_unit_test(test_strchr),
 		cmocka_unit_test(test_strrchr),
 		cmocka_unit_test(test_strncpy),
+		cmocka_unit_test(test_strscpy),
 		cmocka_unit_test(test_strcpy),
 		cmocka_unit_test(test_strcmp),
 		cmocka_unit_test(test_strncmp),

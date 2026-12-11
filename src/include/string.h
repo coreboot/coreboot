@@ -15,6 +15,7 @@ char *strdup(const char *s);
 char *strconcat(const char *s1, const char *s2);
 char *strchr(const char *s, int c);
 char *strncpy(char *to, const char *from, size_t count);
+ssize_t strscpy(char *to, const char *from, size_t count);
 char *strcpy(char *dst, const char *src);
 int strcmp(const char *s1, const char *s2);
 int strncmp(const char *s1, const char *s2, size_t maxlen);

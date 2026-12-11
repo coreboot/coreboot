@@ -75,6 +75,40 @@ char *strncpy(char *to, const char *from, size_t count)
 	return ret;
 }
 
+/*
+ * Copy a C-string into a sized buffer.
+ *
+ * Copies at most count - 1 characters and, as long as count > 0, always
+ * NUL-terminates the destination. Unlike strncpy() the remainder of the
+ * buffer is not padded.
+ *
+ * Returns the number of characters copied (excluding the NUL), or 0 if the
+ * source didn't fit and was truncated or count is 0.
+ */
+ssize_t strscpy(char *to, const char *from, size_t count)
+{
+	ssize_t res = 0;
+	char data;
+
+	if (count == 0)
+		return 0;
+
+	/* Leave room for the final NUL */
+	while (count > 1) {
+		count--;
+		data = *from++;
+		*to++ = data;
+		if (data == '\0')
+			return res;
+		res++;
+	}
+
+	*to = '\0';
+
+	/* Buffer is full: only a success if the source ends here as well */
+	return *from == '\0' ? res : 0;
+}
+
 char *strcpy(char *dst, const char *src)
 {
 	char *ptr = dst;

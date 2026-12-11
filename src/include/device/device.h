@@ -96,39 +96,59 @@ struct bus {
  */
 
 struct device {
-	DEVTREE_CONST struct bus *upstream;
-	DEVTREE_CONST struct bus *downstream;
-
+	DEVTREE_CONST struct bus *upstream;	/* bus this device sits on */
+	DEVTREE_CONST struct bus *downstream;	/* bus behind this device (bridges), or NULL */
 	DEVTREE_CONST struct device *sibling;	/* next device on this bus */
-
 	DEVTREE_CONST struct device *next;	/* chain of all devices */
-
-	struct device_path path;
-	unsigned int	vendor;
-	unsigned int	device;
-	u16		subsystem_vendor;
-	u16		subsystem_device;
-	unsigned int	class;		/* 3 bytes: (base, sub, prog-if) */
-	unsigned int	hdr_type;	/* PCI header type */
-	unsigned int    enabled : 1;	/* set if we should enable the device */
-	unsigned int  initialized : 1; /* 1 if we have initialized the device */
-	unsigned int    on_mainboard : 1;
-	unsigned int    disable_pcie_aspm : 1;
-	/* set if we should hide from UI */
-	unsigned int    hidden : 1;
-	/* set if this device is used even in minimum PCI cases */
-	unsigned int    mandatory : 1;
-	unsigned int	hotplug_port : 1;
-	u8 command;
-	uint16_t hotplug_buses; /* Number of hotplug buses to allocate */
 
 	/* Base registers for this device. I/O, MEM and Expansion ROM */
 	DEVTREE_CONST struct resource *resource_list;
 
+	struct device_path path;		/* type and address on the upstream bus */
+
+	uint16_t	subsystem_vendor;	/* PCI SSVID to program (Kconfig overrides, 0: own VID) */
+	uint16_t	subsystem_device;	/* PCI SSID to program (Kconfig overrides, 0: own DID) */
+	unsigned int	enabled : 1;		/* set if we should enable the device */
+	unsigned int	on_mainboard : 1;	/* listed in devicetree (not found by bus scan) */
+	unsigned int	hidden : 1;		/* set if we should hide from UI */
+	unsigned int	mandatory : 1;		/* set if this device is used even in minimum PCI cases */
+
 #if !DEVTREE_EARLY
-	struct device_operations *ops;
-	struct chip_operations *chip_ops;
-	const char *name;
+	/*
+	 * Vendor ID, filled in during enumeration:
+	 *  - PCI:      16-bit vendor ID read from config space (pci_probe_dev()).
+	 *  - x86 CPU:  X86_VENDOR_* enum value (identify_cpu()).
+	 * 0 for devices that are not (yet) enumerated.
+	 */
+	unsigned int	vendor;
+	/*
+	 * Device ID, filled in during enumeration:
+	 *  - PCI:      16-bit device ID read from config space (pci_probe_dev()).
+	 *  - x86 CPU:  32-bit CPUID signature (family/model/stepping) from
+	 *              cpu_get_cpuid(), or 0x300/0x400 for 386/486 without CPUID.
+	 *              Matched against cpu_driver ID tables (identify_cpu()), so
+	 *              this field must stay 32 bits wide.
+	 */
+	unsigned int	device;
+	unsigned int	class;			/* 3 bytes: (base, sub, prog-if) */
+	unsigned int	initialized : 1; 	/* 1 if we have initialized the device */
+	unsigned int	disable_pcie_aspm : 1;	/* driver quirk: don't enable PCIe ASPM */
+	unsigned int	hotplug_port : 1;	/* PCIe hotplug capable downstream port */
+	unsigned int	reserved : 29;		/* Unused, padding */
+
+	uint8_t		hdr_type;		/* PCI header type */
+	/*
+	 * PCI_COMMAND bits to set when the device's resources are enabled.
+	 * Collected during resource allocation and OR'ed into the PCI command
+	 * register by pci_dev_enable_resources(). Typically holds:
+	 * Only bits within the low byte of PCI_COMMAND are used.
+	 */
+	uint8_t		command;
+	uint16_t	hotplug_buses; /* Number of hotplug buses to allocate */
+
+	struct device_operations	*ops;		/* driver callbacks (resources, init, ACPI, ...) */
+	struct chip_operations		*chip_ops;	/* ops of the devicetree chip this device belongs to */
+	const char			*name;		/* optional name, only set for the mainboard device */
 	/*
 	 * A pointer to the corresponding PCI Option ROM.
 	 *
@@ -141,6 +161,7 @@ struct device {
 	 */
 	struct rom_header *pci_vga_option_rom;
 #if CONFIG(GENERATE_SMBIOS_TABLES)
+	/* SMBIOS type 9 system slot information, from devicetree */
 	u8 smbios_slot_type;
 	u8 smbios_slot_data_width;
 	u8 smbios_slot_length;
@@ -158,11 +179,11 @@ struct device {
 #endif
 #endif
 #endif
-	DEVTREE_CONST void *chip_info;
+	DEVTREE_CONST void *chip_info;	/* chip config struct (chip.h) from devicetree */
 
 	/* Zero-terminated array of fields and options to probe. */
 	DEVTREE_CONST struct fw_config *probe_list;
-	bool enable_on_unprovisioned_fw_config;
+	bool enable_on_unprovisioned_fw_config;	/* keep enabled if fw_config is unprovisioned */
 };
 
 /**

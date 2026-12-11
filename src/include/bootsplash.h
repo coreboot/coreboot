@@ -170,6 +170,7 @@ void convert_bmp_to_blt(uintptr_t logo, size_t logo_size,
 void render_text_to_framebuffer(struct logo_config *config, const char *str,
 	enum bootsplash_text_type type);
 bool platform_get_splash_text(enum bootsplash_type logo_type, char *msg, size_t msg_max);
+bool platform_get_charging_status(void);
 
 /* Mainboard-specific override for logo filenames */
 const char *mainboard_bmp_logo_filename(void);

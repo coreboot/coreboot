@@ -14,6 +14,11 @@
  */
 #define MIN_BATTERY_THRESHOLD_FOR_CRITICAL_BOOT 4
 
+__weak bool platform_get_charging_status(void)
+{
+	return false;
+}
+
 static bool get_battery_status_msg(char *msg, size_t msg_max)
 {
 	uint32_t batt_pct;
@@ -38,7 +43,13 @@ static bool get_battery_status_msg(char *msg, size_t msg_max)
 	if (google_chromeec_is_critically_low_on_battery()) {
 		snprintf(msg, msg_max, "%u%%", user_batt_pct);
 	} else if (google_chromeec_is_charger_present()) {
-		if (user_batt_pct == 100)
+		bool is_charged;
+
+		is_charged = (user_batt_pct == 100);
+		if (CONFIG(PLATFORM_HAS_OFF_MODE_CHARGING_INDICATOR) && !is_charged)
+			is_charged = platform_get_charging_status();
+
+		if (is_charged)
 			snprintf(msg, msg_max, "Charged");
 		else
 			snprintf(msg, msg_max, "Charging: %u%%", user_batt_pct);

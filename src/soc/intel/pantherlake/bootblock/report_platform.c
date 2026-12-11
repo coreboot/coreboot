@@ -160,6 +160,10 @@ static struct {
 	{ PCI_DID_INTEL_PTL_H_GT2_5, "Pantherlake-H GT2" },
 	{ PCI_DID_INTEL_PTL_H_GT2_6, "Pantherlake-H GT2" },
 	{ PCI_DID_INTEL_PTL_H_GT2_7, "Pantherlake-H GT2" },
+	{ PCI_DID_INTEL_PTL_H_GT2_8, "Pantherlake-H GT2" },
+	{ PCI_DID_INTEL_PTL_H_GT2_9, "Pantherlake-H GT2" },
+	{ PCI_DID_INTEL_PTL_H_GT2_10, "Pantherlake-H GT2" },
+	{ PCI_DID_INTEL_PTL_H_GT2_11, "Pantherlake-H GT2" },
 	{ PCI_DID_INTEL_WCL_GT2_1, "Wildcatlake GT2" },
 	{ PCI_DID_INTEL_WCL_GT2_2, "Wildcatlake GT2" },
 };

@@ -7,6 +7,7 @@ package gerrit_stats;
 # To install any needed modules install the cpanm app, and use it to install the required modules:
 #  sudo cpan App::cpanminus
 #  sudo /usr/local/bin/cpanm JSON::Util Net::OpenSSH DateTime Devel::Size
+# HTTP::Tiny is part of core Perl; its HTTPS support needs IO::Socket::SSL.
 
 # perltidy -l=200 -bt=2 -ce
 
@@ -19,15 +20,19 @@ use Getopt::Long;
 use Getopt::Std;
 use JSON::Util;
 use Net::OpenSSH;
+use HTTP::Tiny;
 use Data::Dumper qw(Dumper);
 use DateTime;
 use Devel::Size qw(size total_size);
 
 my $old_version;
 my $new_version;
-my $infodir = "$ENV{'HOME'}/.local/commit_info/" . `git config -l | grep remote.origin.url | sed 's|.*@||' | sed 's|:.*||'`;
-chomp($infodir);
+
+# Both are set in Main from the gerrit url, once the arguments are parsed
+my $GERRIT_HOST = "";
+my $infodir;
 my $URL_WITH_USER;
+my $http;
 my $SKIP_GERRIT_CHECK;
 my $print_commit_list = 1;
 
@@ -151,6 +156,12 @@ sub Main {
     if ( !$URL_WITH_USER ) {
         get_user();
     }
+
+    # user@host:port - the REST API and the cache directory use the same host
+    # as the ssh queries.
+    ($GERRIT_HOST) = $URL_WITH_USER =~ m{^(?:[^@/]*@)?([^:/\s]+)};
+    $GERRIT_HOST //= "";
+    $infodir = "$ENV{'HOME'}/.local/commit_info/" . $GERRIT_HOST;
 
     print "Saving data to $infodir\n";
 
@@ -622,9 +633,8 @@ sub get_commits {
 
     print "Using URL: ssh://$URL_WITH_USER\n";
 
-    if ( !-d $infodir ) {
-        mkpath($infodir);
-    }
+    mkpath($infodir);
+    mkpath("$infodir/inline");
 
     for my $commit_id (@commits) {
         $commit_id =~ s/^\s+|\s+$//g;
@@ -644,12 +654,24 @@ sub get_commits {
 
         if ( -f "$infodir/$commit_id" ) {
             $gerrit_review = 1;
+            open( my $HANDLE, "<", "$infodir/$commit_id" ) or die "Error: could not open file '$infodir/$commit_id'\n";
+            my $cached = <$HANDLE>;
+            close $HANDLE;
+            my $cached_info = eval { JSON::Util->decode($cached) };
+            if ( ref $cached_info eq 'HASH' ) {
+                get_inline_comments( $cached_info->{'number'} );
+            }
         } else {
             $gerrit_review = `git log $commit_id^..$commit_id | grep '\\sReviewed-on:\\s'`;
         }
 
         if ( $gerrit_review && $commit_id && ( !-f "$infodir/$commit_id" ) ) {
             print "Downloading $commit_id";
+
+            # --comments downloads the review messages of the change, but with
+            # --current-patch-set only the inline comments of the final patch set.
+            # Inline comments on earlier patch sets are fetched separately through
+            # the REST API (see get_inline_comments).
             my @info = $ssh->capture("gerrit query --format=JSON --comments --files --current-patch-set --all-approvals --submit-records --dependencies commit:$commit_id");
             $ssh->error and die "remote ls command failed: " . $ssh->error;
 
@@ -681,12 +703,62 @@ sub get_commits {
 
             $dt->set_time_zone('Europe/Paris');
             print " - submit time: " . $dt->strftime('%Y/%m/%d %H:%M:%S') . "\n";
+
+            get_inline_comments( $commit_info->{'number'} );
         } elsif ( $commit_id && ( !-f "$infodir/$commit_id" ) ) {
             print "No gerrit commit for $commit_id\n";
             write_cache_file( "$infodir/$commit_id", "No gerrit commit" );
         }
     }
     print "\n";
+}
+
+#-------------------------------------------------------------------------------
+# get_inline_comments downloads the line level (inline) comments for one change
+# through the Gerrit REST API.  review.coreboot.org allows anonymous reads, so
+# no credentials are needed.  Results are cached in $infodir/inline/<change>
+# and are only fetched once; failures are not cached and retried on the next run.
+#-------------------------------------------------------------------------------
+sub get_inline_comments {
+    my ($change_number) = @_;
+    return if !defined $change_number || $change_number !~ /^\d+$/ || $GERRIT_HOST eq "";
+
+    my $file = "$infodir/inline/$change_number";
+    return if -f $file;
+
+    # Pace the requests so a full backfill does not hammer the server
+    select( undef, undef, undef, 0.2 );
+
+    print "Fetching inline comments for change $change_number";
+
+    # One instance for all requests, so the connection is kept alive
+    $http //= HTTP::Tiny->new( agent => 'coreboot-gerrit_stats', timeout => 60, verify_SSL => 1 );
+    my $response = $http->get("https://$GERRIT_HOST/changes/$change_number/comments");
+    if ( !$response->{success} ) {
+
+        # 599 is an HTTP::Tiny internal error (DNS, TLS, timeout, ...) with
+        # the details in the content.
+        my $detail = "";
+        if ( $response->{status} == 599 && $response->{content} ) {
+            ( $detail = $response->{content} ) =~ s/\s+\z//;
+            $detail = " ($detail)";
+        }
+        print " - failed: $response->{status} $response->{reason}$detail\n";
+        return;
+    }
+
+    # Strip the Gerrit XSSI prefix in front of REST API responses
+    my $body = $response->{content};
+    $body =~ s/^\)\]\}'\r?\n//;
+    my $comments = eval { JSON::Util->decode($body) };
+    if ( ref $comments ne 'HASH' ) {
+        print " - unexpected response, will retry later\n";
+        return;
+    }
+
+    write_cache_file( $file, $body );
+
+    print " - " . ( keys %$comments ) . " files with comments\n";
 }
 
 #-------------------------------------------------------------------------------

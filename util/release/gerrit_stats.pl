@@ -636,6 +636,12 @@ sub get_commits {
             last;
         }
 
+        # A partial cache file left by an interrupted write has to be fetched again.
+        my $cache = "$infodir/$commit_id";
+        if ( -f $cache && !cache_file_ok($cache) ) {
+            unlink $cache or die "Error: could not remove bad cache file '$cache': $!\n";
+        }
+
         if ( -f "$infodir/$commit_id" ) {
             $gerrit_review = 1;
         } else {
@@ -651,9 +657,7 @@ sub get_commits {
             my $rowcount    = $commit_info->{'rowCount'};
             if ( defined $rowcount && ( $rowcount eq "0" ) ) {
                 print " - no gerrit commit for that id.\n";
-                open( my $HANDLE, ">", "$infodir/$commit_id" ) or die "Error: could not open file '$infodir/$commit_id'\n";
-                print $HANDLE "No gerrit commit";
-                close $HANDLE;
+                write_cache_file( "$infodir/$commit_id", "No gerrit commit" );
                 next;
             }
             my $approvals = $commit_info->{'currentPatchSet'}{'approvals'};
@@ -668,27 +672,67 @@ sub get_commits {
                 $dt = DateTime->from_epoch( epoch => $submit_time );
             } else {
                 print " - no submit time for that id.\n";
-                open( my $HANDLE, ">", "$infodir/$commit_id" ) or die "Error: could not open file '$infodir/$commit_id'\n";
-                print $HANDLE "No submit time";
-                close $HANDLE;
+                write_cache_file( "$infodir/$commit_id", "No submit time" );
 
                 next;
             }
 
-            open( my $HANDLE, ">", "$infodir/$commit_id" ) or die "Error: could not open file '$infodir/$commit_id'\n";
-            print $HANDLE $info[0];
-            close $HANDLE;
+            write_cache_file( "$infodir/$commit_id", $info[0] );
 
             $dt->set_time_zone('Europe/Paris');
             print " - submit time: " . $dt->strftime('%Y/%m/%d %H:%M:%S') . "\n";
         } elsif ( $commit_id && ( !-f "$infodir/$commit_id" ) ) {
             print "No gerrit commit for $commit_id\n";
-            open( my $HANDLE, ">", "$infodir/$commit_id" ) or die "Error: could not open file '$infodir/$commit_id'\n";
-            print $HANDLE "No gerrit commit";
-            close $HANDLE;
+            write_cache_file( "$infodir/$commit_id", "No gerrit commit" );
         }
     }
     print "\n";
+}
+
+#-------------------------------------------------------------------------------
+# write_cache_file writes content to a cache file atomically: via a temp file
+# followed by a rename, so an interrupted run can't leave a truncated file
+# that would later be mistaken for a complete one.
+#-------------------------------------------------------------------------------
+sub write_cache_file {
+    my ( $file, $content ) = @_;
+    my $tmpfile = "$file.tmp.$$";
+    open( my $HANDLE, ">", $tmpfile ) or die "Error: could not open file '$tmpfile': $!\n";
+
+    # A full disk may only show up when close flushes the buffered data
+    if ( !( print $HANDLE $content ) || !close $HANDLE ) {
+        my $err = $!;
+        unlink $tmpfile;
+        die "Error: could not write file '$tmpfile': $err\n";
+    }
+    if ( !rename( $tmpfile, $file ) ) {
+        my $err = $!;
+        unlink $tmpfile;
+        die "Error: could not rename '$tmpfile' to '$file': $err\n";
+    }
+}
+
+#-------------------------------------------------------------------------------
+# cache_file_ok: a sentinel or a complete JSON object. Anything else was left
+# by an interrupted in-place write and must be fetched again.
+#-------------------------------------------------------------------------------
+sub cache_file_ok {
+    my ($file) = @_;
+    return 0 if !-f $file;
+
+    open( my $HANDLE, "<", $file ) or return 0;
+    my $content = do { local $/; <$HANDLE> };
+    close $HANDLE;
+    return 0 if !defined $content;
+
+    # Exact bytes. write_cache_file() does not append a newline.
+    return 1 if $content eq "No gerrit commit" || $content eq "No submit time";
+
+    # JSON::Util->decode() feeds the string to IO::Any, and a string that
+    # does not look like JSON is opened as a pathname.
+    return 0 if $content !~ /^[\[{]/;
+
+    return eval { JSON::Util->decode($content); 1 } ? 1 : 0;
 }
 
 #-------------------------------------------------------------------------------

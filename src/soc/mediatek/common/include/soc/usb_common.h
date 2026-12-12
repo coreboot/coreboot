@@ -49,7 +49,12 @@ struct ssusb_ippc_regs {
 	u64 u2_ctrl_p[6];
 };
 
+/* U2PHY_COM USBPHYACR0 */
+#define PA0_RG_U2_INTR_EN		(0x1 << 5)
+
 /* U2PHY_COM USBPHYACR5 */
+#define PA5_RG_U2_SQD			(0x3 << 22)
+#define PA5_RG_U2_SQD_VAL(x)		((0x3 & (x)) << 22)
 #define PA5_RG_U2_HSTX_SRCTRL			(0x7 << 12)
 #define PA5_RG_U2_HSTX_SRCTRL_VAL(x)	((0x7 & (x)) << 12)
 #define PA5_RG_U2_HS_100U_U3_EN			(0x1 << 11)
@@ -118,7 +123,8 @@ struct ssusb_ippc_regs {
 #define P3D_RG_CDR_BIR_LTD0_VAL(x)		((0x1f & (x)) << 8)
 
 struct sif_u2_phy_com {
-	u32 reserved0[5];
+	u32 usbphyacr0;
+	u32 reserved0[4];
 	u32 usbphyacr5;
 	u32 usbphyacr6;
 	u32 u2phyacr3;
@@ -128,6 +134,7 @@ struct sif_u2_phy_com {
 	u32 u2phydtm1;
 	u32 reserved2[36];  /* 0x70 - 0xff */
 };
+check_member(sif_u2_phy_com, usbphyacr5, 0x14);
 check_member(sif_u2_phy_com, u2phydtm0, 0x68);
 
 struct sif_u3phyd {

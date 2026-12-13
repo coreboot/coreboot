@@ -1,9 +1,10 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 
+#include "../ec.h"
+
 #define BRIGHTNESS_UP \_SB.PCI0.GFX0.INCB
 #define BRIGHTNESS_DOWN \_SB.PCI0.GFX0.DECB
 #define EC_LENOVO_H8_EXTENDED_FN_LAYOUT 1
-#define THINKPAD_EC_GPE 22
 
 Name(\TCRT, 100)
 Name(\TPSV, 90)

@@ -38,8 +38,8 @@ chip northbridge/intel/gm965
 			#  1 SMI# (if corresponding ALT_GPI_SMI_EN bit is also set)
 			#  2 SCI (if corresponding GPIO_EN bit is also set)
 			register "gpi13_routing" = "2"
-			register "gpi8_routing" = "2"
-			register "gpi2_routing" = "2"
+			register "gpi8_routing" = "2" # EC WAKE (H8_WAKE#)
+			register "gpi2_routing" = "2" # EC SCI (H8SCI#)
 
 			# mainboard.c sets this to true in case dock is found
 			# register "ide_enable_primary" = "true"

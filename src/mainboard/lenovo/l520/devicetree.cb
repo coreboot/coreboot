@@ -33,8 +33,8 @@ chip northbridge/intel/sandybridge
 			register "gen2_dec" = "LPC_IO(0x68, 0x8)"
 			register "gen3_dec" = "LPC_IO(0x700, 0x10)"
 			register "gen4_dec" = "0x00000000"
-			register "gpi13_routing" = "2"
-			register "gpi6_routing" = "2"
+			register "gpi13_routing" = "2" # EC WAKE (unverified, GPIO13 is an output)
+			register "gpi6_routing" = "2" # EC SCI
 			register "pcie_hotplug_map" = "{ 0, 0, 1, 1, 1, 0, 0, 0 }"
 			register "pcie_port_coalesce" = "true"
 			register "sata_interface_speed_support" = "0x3"

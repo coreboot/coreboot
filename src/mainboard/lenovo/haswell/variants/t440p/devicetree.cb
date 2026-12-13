@@ -31,8 +31,8 @@ chip northbridge/intel/haswell
 			register "gen1_dec" = "LPC_IO(0x1600, 0x80)"
 			register "gen2_dec" = "LPC_IO(0x15e0, 0x10)"
 			register "gen4_dec" = "LPC_IO(0x6a0, 0x10)"
-			register "gpi13_routing" = "2"
-			register "gpi1_routing" = "2"
+			register "gpi13_routing" = "2" # EC WAKE
+			register "gpi1_routing" = "2" # EC SCI
 			# 0(HDD), 1(M.2), 5(ODD)
 			register "sata_port_map" = "0x23"
 			device pci 14.0 on  end	# xHCI Controller

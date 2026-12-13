@@ -22,9 +22,6 @@ DefinitionBlock(
 	#include <southbridge/intel/i82801gx/acpi/globalnvs.asl>
 	#include <southbridge/intel/common/acpi/platform.asl>
 
-	// General Purpose Events
-	#include "acpi/gpe.asl"
-
 	// mainboard specific devices
 	#include "acpi/mainboard.asl"
 

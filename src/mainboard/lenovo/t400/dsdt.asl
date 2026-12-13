@@ -22,9 +22,6 @@ DefinitionBlock(
 	#include <southbridge/intel/i82801ix/acpi/globalnvs.asl>
 	#include <southbridge/intel/common/acpi/platform.asl>
 
-	// General Purpose Events
-	#include "acpi/gpe.asl"
-
 	#include <cpu/intel/speedstep/acpi/cpu.asl>
 
 	Scope (\_SB) {

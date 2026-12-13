@@ -21,9 +21,6 @@ DefinitionBlock(
 
 	#include "acpi/platform.asl"
 
-	/* General Purpose Events */
-	#include "acpi/gpe.asl"
-
 	#include <cpu/intel/common/acpi/cpu.asl>
 
 	Scope (\_SB) {

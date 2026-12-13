@@ -375,6 +375,9 @@ Device(EC)
 #include "thermal.asl"
 #include "systemstatus.asl"
 #include "thinkpad.asl"
+#ifdef THINKPAD_EC_WAKE_GPE
+#include "gpe.asl"
+#endif
 }
 
 #if CONFIG(EC_LENOVO_H8)

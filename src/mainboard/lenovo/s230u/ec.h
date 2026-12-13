@@ -5,8 +5,6 @@
 
 #define THINKPAD_EC_GPE	23
 #define GPE_EC_SCI	7
-/* FIXME: check this */
-#define GPE_EC_WAKE	13
 
 #if !defined(__ACPI__)
 void lenovo_s230u_ec_init(void);

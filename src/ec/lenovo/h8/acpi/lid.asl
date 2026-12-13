@@ -19,11 +19,16 @@ Device(LID)
 		return (LIDS)
 	}
 
+#if defined(THINKPAD_EC_WAKE_GPE) || defined(THINKPAD_EC_GPE)
 	Method(_PRW, 0, NotSerialized)
 	{
-		Return (Package() { 0x18, 0x03 })
+#ifdef THINKPAD_EC_WAKE_GPE
+		Return (Package() { THINKPAD_EC_WAKE_GPE, 0x03 })
+#elif THINKPAD_EC_GPE
+		Return (Package() { THINKPAD_EC_GPE, 0x03 })
+#endif
 	}
-
+#endif
 	Method(_PSW, 1, NotSerialized)
 	{
 		if (Arg0) {

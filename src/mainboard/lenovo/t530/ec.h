@@ -6,6 +6,5 @@
 #define THINKPAD_EC_GPE	17
 #define THINKPAD_EC_WAKE_GPE	29
 #define GPE_EC_SCI	1
-#define GPE_EC_WAKE	13
 
 #endif /* MAINBOARD_LENOVO_T530_EC_H */

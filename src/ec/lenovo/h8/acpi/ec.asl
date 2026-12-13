@@ -87,6 +87,13 @@ Device(EC)
 		Return (ECMD)
 	}
 
+#ifdef THINKPAD_EC_WAKE_GPE
+	Method(_PRW, 0, NotSerialized)
+	{
+		Return (Package() { THINKPAD_EC_WAKE_GPE, 0x03 })
+	}
+#endif
+
 	Method (TLED, 1, NotSerialized)
 	{
 		LEDS = Arg0

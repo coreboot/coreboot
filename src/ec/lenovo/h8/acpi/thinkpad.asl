@@ -69,6 +69,11 @@ Device (HKEY)
 		}
 	}
 
+	/* Queue extended HKEY event (compatible with vendor firmware). */
+	Method (MHKQ, 1, NotSerialized) {
+		RHKX (Arg0)
+	}
+
 	/* Report tablet  */
 	Method (RTAB, 1, NotSerialized) {
 		Local0 = 1 << (Arg0 - 1)

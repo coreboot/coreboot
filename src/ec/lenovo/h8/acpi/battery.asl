@@ -460,16 +460,36 @@ Device (BAT1)
 	}
 }
 
-/* Battery 0 critical */
+/* Battery 0 or 1 critical low */
+Method (_Q22, 0, NotSerialized)
+{
+	If (B0PR)
+	{
+		Notify(BAT0, 0x80) // Status Change
+	}
+
+	If (B1PR)
+	{
+		Notify(BAT1, 0x80) // Status Change
+	}
+}
+
+/* Battery 0 Trip Point */
 Method(_Q24, 0, NotSerialized)
 {
 	Notify(BAT0, 0x80)
 }
 
-/* Battery 1 critical */
+/* Battery 1 Trip Point */
 Method(_Q25, 0, NotSerialized)
 {
 	Notify(BAT1, 0x80)
+}
+
+/* Battery critical hot */
+Method(_Q46, 0, NotSerialized)
+{
+	^HKEY.MHKQ (0x6012)
 }
 
 /* Battery 0 attach/detach */
@@ -494,4 +514,16 @@ Method(_Q4C, 0, NotSerialized)
 Method(_Q4D, 0, NotSerialized)
 {
 	Notify(BAT1, 0x80)
+}
+
+/* Battery hot */
+Method(_Q4E, 0, NotSerialized)
+{
+	^HKEY.MHKQ (0x6011)
+}
+
+/* Battery critically hot */
+Method(_Q4F, 0, NotSerialized)
+{
+	^HKEY.MHKQ (0x6012)
 }

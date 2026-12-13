@@ -4,6 +4,7 @@
 #define MAINBOARD_LENOVO_CRESTLINE_THINKPAD_EC_H
 
 #define THINKPAD_EC_GPE	0x12
+#define THINKPAD_EC_WAKE_GPE	0x18
 
 /*
  * GPIO2 is H8SCI# (the Embedded Controller SCI signal).

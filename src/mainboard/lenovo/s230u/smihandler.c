@@ -11,10 +11,7 @@
 
 #define GPE_PALMDET1	2
 #define GPE_PALMDET2	4
-#define GPE_EC_SCI	7
 #define GPE_EC_SMI	8
-/* FIXME: check this */
-#define GPE_EC_WAKE	13
 
 enum sleep_states {
 	S0 = 0,

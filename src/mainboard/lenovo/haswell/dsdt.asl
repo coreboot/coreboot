@@ -2,7 +2,8 @@
 
 #define BRIGHTNESS_UP \_SB.PCI0.GFX0.INCB
 #define BRIGHTNESS_DOWN \_SB.PCI0.GFX0.DECB
-#define THINKPAD_EC_GPE 17
+
+#include "ec.h"
 
 #include <acpi/acpi.h>
 DefinitionBlock(

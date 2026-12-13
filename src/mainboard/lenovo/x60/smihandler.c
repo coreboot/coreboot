@@ -11,9 +11,8 @@
 #include <ec/lenovo/h8/h8.h>
 #include <delay.h>
 #include "dock.h"
+#include "ec.h"
 #include "smi.h"
-
-#define GPE_EC_SCI	12
 
 static void mainboard_smi_save_cmos(void)
 {

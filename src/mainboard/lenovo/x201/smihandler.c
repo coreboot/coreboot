@@ -9,9 +9,7 @@
 #include <ec/lenovo/h8/h8.h>
 #include <delay.h>
 #include "dock.h"
-
-#define GPE_EC_SCI	1
-#define GPE_EC_WAKE	13
+#include "ec.h"
 
 static void mainboard_smi_handle_ec_sci(void)
 {

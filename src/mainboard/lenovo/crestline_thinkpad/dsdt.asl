@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 
-#define THINKPAD_EC_GPE 0x12
 #define BRIGHTNESS_UP \BRTU
 #define BRIGHTNESS_DOWN \BRTD
 
+#include "ec.h"
 #include "smi.h"
 
 #include <acpi/acpi.h>

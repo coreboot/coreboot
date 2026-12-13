@@ -8,14 +8,8 @@
 #include <ec/lenovo/h8/h8.h>
 #include <southbridge/intel/common/pmutil.h>
 #include "dock.h"
+#include "ec.h"
 #include "smi.h"
-
-/*
- * GPIO2 is H8SCI# (the Embedded Controller SCI signal).
- * In ICH8, GPI[n] maps to GPE0_STS bit (n + 16), so GPI2 -> GPE0 bit 18
- * (0x12), matching the EC device _GPE value in the DSDT.
- */
-#define GPE_EC_SCI	2
 
 static void mainboard_smi_dock_connect(void)
 {

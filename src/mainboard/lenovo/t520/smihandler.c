@@ -8,8 +8,7 @@
 #include <southbridge/intel/common/pmutil.h>
 #include <southbridge/intel/bd82x6x/pch.h>
 
-#define GPE_EC_SCI	1
-#define GPE_EC_WAKE	13
+#include "ec.h"
 
 static void mainboard_smi_handle_ec_sci(void)
 {

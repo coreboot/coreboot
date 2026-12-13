@@ -1,9 +1,10 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 
-#define THINKPAD_EC_GPE 17
 #define BRIGHTNESS_UP \_SB.PCI0.GFX0.INCB
 #define BRIGHTNESS_DOWN \_SB.PCI0.GFX0.DECB
 #define EC_LENOVO_H8_ALT_FN_F2F3_LAYOUT 1
+
+#include "ec.h"
 
 #include <acpi/acpi.h>
 DefinitionBlock(

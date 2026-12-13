@@ -9,9 +9,8 @@
 #include <southbridge/intel/common/pmutil.h>
 #include <ec/acpi/ec.h>
 #include "dock.h"
+#include "ec.h"
 #include "smi.h"
-
-#define GPE_EC_SCI	12
 
 #define LVTMA_BL_MOD_LEVEL 0x7af9 /* ATI Radeon backlight level */
 

@@ -1,0 +1,8 @@
+/* SPDX-License-Identifier: GPL-2.0-only */
+
+#ifndef MAINBOARD_LENOVO_X131E_EC_H
+#define MAINBOARD_LENOVO_X131E_EC_H
+
+#define THINKPAD_EC_GPE	22
+
+#endif /* MAINBOARD_LENOVO_X131E_EC_H */

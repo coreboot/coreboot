@@ -28,7 +28,6 @@ chip northbridge/intel/sandybridge
 			# GPI routing
 			register "alt_gp_smi_en" = "0x0000"
 			register "gpi6_routing" = "2" # EC SCI
-			register "gpi13_routing" = "2"
 
 			# Enable SATA ports 0 (2.5 inch) and 1 (mSATA)
 			register "sata_port_map" = "0x3"

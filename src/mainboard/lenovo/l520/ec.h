@@ -5,7 +5,5 @@
 
 #define THINKPAD_EC_GPE	22
 #define GPE_EC_SCI	6
-/* FIXME: check this */
-#define GPE_EC_WAKE	13
 
 #endif /* MAINBOARD_LENOVO_L520_EC_H */

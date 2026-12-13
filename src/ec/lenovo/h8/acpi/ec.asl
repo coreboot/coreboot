@@ -176,13 +176,17 @@ Device(EC)
 		\PNOT()
 	}
 
+	/* Lid opened */
 	Method(_Q2A, 0, NotSerialized)
 	{
+		^HKEY.MHKQ (0x5002)
 		Notify(^LID, 0x80)
 	}
 
+	/* Lid closed */
 	Method(_Q2B, 0, NotSerialized)
 	{
+		^HKEY.MHKQ (0x5001)
 		Notify(^LID, 0x80)
 	}
 

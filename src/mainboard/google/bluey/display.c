@@ -193,7 +193,7 @@ static void handle_dsi_reset(bool power_on)
 	if (!CONFIG(MAINBOARD_HAS_MIPI_DSI))
 		return;
 
-	mdelay(5);
+	mdelay(1);
 	if (power_on) {
 		const struct mdss_panel_ops *panel = mdss_get_panel_ops();
 		u16 pre_ms = (panel && panel->reset_pre_ms) ? panel->reset_pre_ms : 10;

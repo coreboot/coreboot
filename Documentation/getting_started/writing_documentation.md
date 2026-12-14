@@ -146,6 +146,34 @@ readable tables, using the following reStructuredText snipped:
 Of course this can only be done from a markdown file that is included in the
 TOC tree.
 
+## Documentation licenses
+
+Files under `Documentation/` are licensed under `CC-BY-4.0` (see the
+[Documentation License]).
+
+For documentation files outside `Documentation/` (such as `README.md`
+or `description.md` under `util/` or `src/`), **`CC-BY-4.0` is
+recommended** so that the text can be freely reused in `Documentation/`
+(for example, `util/*/description.md` files are copied into
+`Documentation/util.md`).
+
+Other licenses in `LICENSES/` that are compatible with `CC-BY-4.0`
+(meaning their text can be incorporated into `CC-BY-4.0` documentation
+while preserving required notices) include:
+
+* `CC-PDDC` (public domain dedication)
+* Permissive licenses such as `BSD-2-Clause`, `BSD-3-Clause`, `MIT`,
+  `ISC`, and `Apache-2.0`
+
+**Do not use GPL (or other copyleft / ShareAlike licenses such as
+`GPL-*`, `LGPL-*`, or `CC-BY-SA-*`) for documentation:**
+
+* GPL is designed for software rather than prose, so its source and
+  distribution terms are awkward for documentation.
+* Copyleft and ShareAlike licenses are not compatible with `CC-BY-4.0`,
+  so text under those licenses cannot be copied or merged into
+  `Documentation/`.
+
 ## SPDX license headers
 
 SPDX headers are not needed in Markdown files under `Documentation/`,
@@ -180,4 +208,5 @@ HTML comments are preferred over alternatives because:
 [Sphinx]: https://www.sphinx-doc.org/en/master/
 [Markdown Guide]: https://www.markdownguide.org/
 [Gerrit Guidelines]: ../contributing/gerrit_guidelines.md
+[Documentation License]: ../documentation_license.md
 [review.coreboot.org]: https://review.coreboot.org

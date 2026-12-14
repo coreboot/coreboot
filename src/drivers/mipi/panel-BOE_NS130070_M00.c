@@ -154,7 +154,7 @@ struct panel_serializable_data BOE_NS130070_M00 = {
 		PANEL_DCS(0x11),              /* Sleep Out */
 		PANEL_DELAY(120),             /* DTSI wait_lo 0x78 = 120ms */
 		PANEL_DCS(0x29),              /* Display On */
-		PANEL_DELAY(50),              /* DTSI wait_lo 0x32 = 50ms */
+		PANEL_DELAY(10),
 
 		PANEL_END,
 	},

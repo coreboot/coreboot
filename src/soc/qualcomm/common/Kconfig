@@ -19,6 +19,13 @@ config QC_COMMON_QUPV3_HW_V4_2
 	help
 	  Selected by chipsets with QUPv3 HW Version MAJOR=4, MINOR=2
 
+config QC_COMMON_QUPV3_CUSTOM_DFSR_CLK
+	bool
+	help
+	  Selected by chipsets whose QUPv3 SE clock registers do not follow
+	  the uniform gcc->qup_wrap*_s[] array layout and therefore provide
+	  their own clock_get_qup_dfsr() implementation.
+
 config QMP_PHY_2X2_1X4
 	bool
 	default n

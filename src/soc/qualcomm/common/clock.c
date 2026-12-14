@@ -209,13 +209,11 @@ enum cb_err clock_configure(struct clock_rcg *clk,
 	return CB_SUCCESS;
 }
 
-/* Clock Root clock Generator with DFS Operations */
-void clock_configure_dfsr_table(int qup, struct clock_freq_config *clk_cfg,
-		uint32_t num_perfs)
+#if !CONFIG(QC_COMMON_QUPV3_CUSTOM_DFSR_CLK)
+__weak struct clock_rcg_dfsr *clock_get_qup_dfsr(int qup)
 {
 	struct qupv3_clock *qup_clk;
-	unsigned int idx, s = qup % QUP_WRAP1_S0;
-	uint32_t reg_val;
+	unsigned int s = qup % QUP_WRAP1_S0;
 
 #if QUP_WRAP3_BASE
 	if (qup >= QUP_WRAP3_S0)
@@ -232,31 +230,51 @@ void clock_configure_dfsr_table(int qup, struct clock_freq_config *clk_cfg,
 	else
 		qup_clk = &gcc->qup_wrap0_s[s];
 
-	clrsetbits32(&qup_clk->dfsr_clk.cmd_dfsr,
-			BIT(CLK_CTL_CMD_RCG_SW_CTL_SHFT),
-			BIT(CLK_CTL_CMD_DFSR_SHFT));
+	return &qup_clk->dfsr_clk;
+}
+#else
+__weak struct clock_rcg_dfsr *clock_get_qup_dfsr(int qup)
+{
+	return NULL;
+}
+#endif
+
+/* Program the DFSR performance level table of a Root Clock Generator */
+void clock_configure_dfsr_table(int qup, struct clock_freq_config *clk_cfg,
+				uint32_t num_perfs)
+{
+	struct clock_rcg_dfsr *dfsr = clock_get_qup_dfsr(qup);
+	uint32_t idx, reg_val;
+
+	if (!dfsr)
+		return;
+
+	assert(num_perfs <= ARRAY_SIZE(dfsr->perf_dfsr));
+
+	clrsetbits32(&dfsr->cmd_dfsr,
+		     BIT(CLK_CTL_CMD_RCG_SW_CTL_SHFT),
+		     BIT(CLK_CTL_CMD_DFSR_SHFT));
 
 	for (idx = 0; idx < num_perfs; idx++) {
 		reg_val = (clk_cfg[idx].src << CLK_CTL_CFG_SRC_SEL_SHFT) |
-			(clk_cfg[idx].div << CLK_CTL_CFG_SRC_DIV_SHFT);
+			  (clk_cfg[idx].div << CLK_CTL_CFG_SRC_DIV_SHFT);
 
-		write32(&qup_clk->dfsr_clk.perf_dfsr[idx], reg_val);
+		write32(&dfsr->perf_dfsr[idx], reg_val);
 
 		if (clk_cfg[idx].m == 0)
 			continue;
 
-		setbits32(&qup_clk->dfsr_clk.perf_dfsr[idx],
-				RCG_MODE_DUAL_EDGE << CLK_CTL_CFG_MODE_SHFT);
+		setbits32(&dfsr->perf_dfsr[idx],
+			  RCG_MODE_DUAL_EDGE << CLK_CTL_CFG_MODE_SHFT);
 
 		reg_val = clk_cfg[idx].m & CLK_CTL_RCG_MND_BMSK;
-		write32(&qup_clk->dfsr_clk.perf_m_dfsr[idx], reg_val);
+		write32(&dfsr->perf_m_dfsr[idx], reg_val);
 
-		reg_val = ~(clk_cfg[idx].n - clk_cfg[idx].m)
-				& CLK_CTL_RCG_MND_BMSK;
-		write32(&qup_clk->dfsr_clk.perf_n_dfsr[idx], reg_val);
+		reg_val = ~(clk_cfg[idx].n - clk_cfg[idx].m) & CLK_CTL_RCG_MND_BMSK;
+		write32(&dfsr->perf_n_dfsr[idx], reg_val);
 
 		reg_val = ~(clk_cfg[idx].d_2) & CLK_CTL_RCG_MND_BMSK;
-		write32(&qup_clk->dfsr_clk.perf_d_dfsr[idx], reg_val);
+		write32(&dfsr->perf_d_dfsr[idx], reg_val);
 	}
 }
 

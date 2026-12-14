@@ -1110,9 +1110,6 @@ enum cb_err disp_pll_init_and_set(struct x1p42100_disp_pll_clock *disp_pll,
 enum cb_err lpass_init(void);
 enum cb_err pll_init_and_set(struct x1p42100_ncc0_clock *ncc0, u32 l_val);
 
-void clock_configure_dfsr_table_x1p42100(int qup, struct clock_freq_config *clk_cfg,
-		uint32_t num_perfs);
-
 void usb_clock_reset(enum clk_usb clk_type, bool assert);
 void usb_prim_clock_reset(enum clk_usb_prim clk_type, bool assert);
 void usb_sec_clock_reset(enum clk_usb_sec clk_type, bool assert);

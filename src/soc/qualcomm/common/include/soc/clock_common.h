@@ -201,8 +201,11 @@ void clock_reset(void *cbcr_addr, bool assert);
 enum cb_err clock_configure(struct clock_rcg *clk, struct clock_freq_config *clk_cfg,
 			    uint32_t hz, uint32_t num_perfs);
 
+/* Return the DFSR register block for a QUPv3 serial engine. */
+struct clock_rcg_dfsr *clock_get_qup_dfsr(int qup);
+
 void clock_configure_dfsr_table(int qup, struct clock_freq_config *clk_cfg,
-		uint32_t num_perfs);
+				uint32_t num_perfs);
 
 /* Configure the UART SE clock and return its rate in Hz. */
 uint32_t clock_configure_qup_uart(int qup);

@@ -11,6 +11,8 @@ _Scripts and programs found in the coreboot `./util` directory_
 available targets. `bash`
 * __acpi__ - Walk through all ACPI tables with their addresses. `bash`
 * __amdfwtool__ - Create AMD Firmware combination `C`
+* __amdtool__ - Provides information about the AMD CPU/chipset hardware
+configuration (register contents, MSRs, etc). `C`
 * __amdtools__ Various tools for AMD processors
 	* _update_efs_spi_speed_ - Change SPI speed in binary. `Bash`
 	* Tools to compare extended K8 memory settings.
@@ -24,6 +26,13 @@ the k8-interpret-extended-memory-settings script. `Bash`
 	* _parse-bkdg.pl_ - Make bkdg.data file used by above scripts.
 `Perl`
 	* _example_input_ - Sample input for the above scripts. `Text`
+* __ec_usb_pd_fw__ - Offline AMD Board specific USB Type-C PD FW
+modification tool `C` Generates pointers at flash offset 16 for the EC
+firmware to consume by reading the FMAP and the provided FMAP region
+name. The EC will load the USB PD firmware into the corresponding chip
+where necessary. This will overwrite parts of the flash without
+warning. The user must be aware of potential conflicts such as with the
+Intel IFD.
 * __ampere__ - Generate the board settings (NVPARAM) image of Ampere
 Altra platforms `Python3`
 * __apcb__ - AMD PSP Control Block tools
@@ -32,6 +41,10 @@ binary with specific SPDs and GPIO selection pins. `Python3`
 	* _apcb_v3_edit.py_ - This tool allows patching an existing
 APCB v3 binary with up to 16 specific SPDs. `Python3`
 * __archive__ - Concatenate files and create an archive `C`
+* __attribution__ - Generates a human-readable third-party
+attribution/notices file, listing the projects and licenses of the
+software in a build - compiled in, borrowed from, or stitched in as a
+binary - and adds it to CBFS as `attribution`. `Shell`
 * __autoport__ - Automated porting coreboot to Sandy Bridge/Ivy
 Bridge/Haswell platforms `Go`
 * __bincfg__ - Compiler/Decompiler for data blobs with specs `Lex`
@@ -64,6 +77,9 @@ Controller (EC). `C`
 * __futility__ - Firmware utility for signing ChromeOS images `Make`
 * __fuzz-tests__ - Create test cases that crash the jpeg code. `C`
 * __genbuild_h__ - Generate build system definitions `Shell`
+* __gigabyte__ - Tools for Gigabyte platforms
+	* _rbutool_ - Generates RBU files from coreboot ROMs for BMC
+BIOS updates `C`
 * __gitconfig__ - Initialize git repository submodules install git
 hooks `Bash`
 * __hda-decoder__ - Dumps decoded HDA default configuration registers
@@ -87,6 +103,12 @@ image for testing purposes and for working on firmware. `Bash`
 * __mainboard__ - mainboard specific scripts
 	* _google_ - Directory for google mainboard specific scripts
 * __marvell__ - Add U-Boot boot loader for Marvell ARMADA38X `C`
+* __mec152x__ - Offline Microchip EC FW modification tool `C` Generates
+the EC firmware pointer at flash offset 0 based on the FMAP and the
+specified FMAP region name. The EC will read this pointer to find the
+EC firmware in the host SPI flash. This will overwrite the first 4
+bytes of flash. The user must be aware of potential conflicts such as
+with the Intel IFD.
 * __[me_cleaner](https://github.com/corna/me_cleaner)__ - Tool for
 partial deblobbing of Intel ME/TXE firmware images `Python`
 * __mediatek__

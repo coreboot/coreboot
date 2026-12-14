@@ -115,5 +115,8 @@ const struct mdss_panel_ops *dsi_panel_nt36536_get_ops(void)
 	nt36536_ops.phy_timings             = nt36536_phy_timings;
 	nt36536_ops.traffic_mode            = 2; /* burst mode - HLOS golden VIDEO_MODE_CTRL=0x02009230 */
 	nt36536_ops.eotp_disabled           = 0; /* EOT packet enabled - TX_EOT_APPEND=1 */
+	nt36536_ops.reset_pre_ms            = 2;
+	nt36536_ops.reset_low_ms            = 5;
+	nt36536_ops.reset_post_ms           = 10;
 	return &nt36536_ops;
 }

@@ -30,7 +30,25 @@ echo -n "" > "$UTIL_DIR/README.md"
 
 for DESC_FILE in $DESCRIPTION_FILES; do
   UTIL_NAME=$(echo "$DESC_FILE" | rev | cut -d '/' -f2 | rev)
-  DESC=$(cat "$DESC_FILE")
+  # Strip leading HTML comments (single- or multi-line), Markdown SPDX
+  # comments ([//]: # (...) or % ...), and any resulting blank lines.
+  DESC=$(awk '
+    !started {
+      if (in_comment) {
+        if (/-->/) { sub(/^.*-->[[:space:]]*/, ""); in_comment = 0 }
+        else next
+      }
+      if (/^[[:space:]]*$/) next
+      if (/^[[:space:]]*<!--/) {
+        if (/-->/) { sub(/^[[:space:]]*<!--.*-->[[:space:]]*/, "") }
+        else { in_comment = 1; next }
+        if (/^[[:space:]]*$/) next
+      }
+      if (/^[[:space:]]*(%|\[[^]]+\]:[[:space:]]*(#|<>)).*SPDX-License-Identifier:/) next
+      started = 1
+    }
+    { print }
+  ' "$DESC_FILE")
 
   if [[ $DESC == "__"${UTIL_NAME}* || $DESC == "__["${UTIL_NAME}* ]]; then
     DESC="* $DESC"

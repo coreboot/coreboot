@@ -224,12 +224,11 @@ static void mdss_dsi_set_intr(void)
 }
 
 /*
- * DSI DMA polling parameters - from UEFI dsiShared_WaitforInterrupt().
- * DSI_POLLING_CYCLE = 100us per poll, DSI_MAX_POLLING_TIME = 15000us total.
- * 15000 / 100 = 150 polls maximum before timeout.
+ * DSI DMA polling parameters - keep 15 ms total timeout with 10 us poll
+ * granularity to avoid wasting ~100 us per short command packet.
  */
-#define DSI_DMA_POLLING_CYCLE_US  100
-#define DSI_DMA_MAX_POLLS         150   /* 150 * 100us = 15ms total */
+#define DSI_DMA_POLLING_CYCLE_US  10
+#define DSI_DMA_MAX_POLLS         1500  /* 1500 * 10us = 15ms total */
 
 static int mdss_dsi_cmd_dma_trigger(void)
 {
@@ -331,7 +330,7 @@ static enum cb_err mdss_dsi_send_init_cmd(enum mipi_dsi_transaction type,
 		ret = CB_ERR;
 	}
 
-	udelay(80);
+	udelay(10);
 	return ret;
 }
 

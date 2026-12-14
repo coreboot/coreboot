@@ -146,6 +146,35 @@ readable tables, using the following reStructuredText snipped:
 Of course this can only be done from a markdown file that is included in the
 TOC tree.
 
+## SPDX license headers
+
+SPDX headers are not needed in Markdown files under `Documentation/`,
+because Sphinx automatically adds the `CC-BY-4.0` copyright notice from
+`Documentation/conf.py` to every page when generating the HTML
+documentation.
+
+However, Markdown files outside `Documentation/` (such as in `util/`,
+`src/`, or other directories) are not built with that copyright footer,
+so adding an SPDX header there is appropriate (though still optional,
+as `.md` files are excluded from `util/lint/lint-000-license-headers`).
+
+When adding an SPDX header to a Markdown file, place it in an HTML
+comment at the top of the file, followed by a blank line:
+
+    <!-- SPDX-License-Identifier: CC-BY-4.0 -->
+
+(Use the license identifier appropriate for the file.)
+
+HTML comments are preferred over alternatives because:
+
+* They are standard CommonMark and are hidden by Sphinx/MyST, web
+  viewers (GitHub, Gitiles, Gerrit), and local Markdown previewers.
+  MyST `%` comments render as literal text outside Sphinx, and
+  link-reference tricks like `[//]: # (...)` are non-standard.
+* They are the standard format expected by REUSE and automated license
+  scanners, as well as coreboot helper scripts like
+  `util/util_readme/util_readme.sh`.
+
 [sphinx-autobuild]: https://github.com/sphinx-doc/sphinx-autobuild
 [guide]: https://www.sphinx-doc.org/en/master/usage/installation.html
 [Sphinx]: https://www.sphinx-doc.org/en/master/

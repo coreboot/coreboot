@@ -399,28 +399,48 @@ enum cb_err mdss_dsi_send_pps(const struct mdss_dsc_config *cfg,
 	return ret;
 }
 
+static enum cb_err mdss_dsi_send_panel_cmd(enum mipi_dsi_transaction type,
+					   const u8 *body, u8 len,
+					   void *user_data)
+{
+	const struct mdss_panel_config *cfg = mdss_get_panel_ops()->config;
+	struct dsi_regs *primary = cfg->dsi_controller ? dsi1 : dsi0;
+	enum cb_err ret;
+
+	active_dsi = primary;
+	ret = mdss_dsi_send_init_cmd(type, body, len, user_data);
+	if (ret == CB_SUCCESS && cfg->dsi_count > 1) {
+		active_dsi = cfg->dsi_controller ? dsi0 : dsi1;
+		ret = mdss_dsi_send_init_cmd(type, body, len, user_data);
+		active_dsi = primary;
+	}
+
+	return ret;
+}
+
 enum cb_err mdss_dsi_panel_initialize(const u8 *init_cmds)
 {
 	const struct mdss_panel_config *cfg = mdss_get_panel_ops()->config;
-	u32 ctrl_mode;
 	struct dsi_regs *panel_dsi = cfg->dsi_controller ? dsi1 : dsi0;
+	struct dsi_regs *secondary_dsi = cfg->dsi_controller ? dsi0 : dsi1;
+	u32 ctrl_mode, secondary_ctrl = 0;
 
 	assert(init_cmds != NULL);
 	ctrl_mode = read32(&panel_dsi->ctrl);
 	DSI_WR32(&panel_dsi->ctrl, ctrl_mode | BIT(2));
+	if (cfg->dsi_count > 1) {
+		secondary_ctrl = read32(&secondary_dsi->ctrl);
+		DSI_WR32(&secondary_dsi->ctrl, secondary_ctrl | BIT(2));
+	}
+
 	active_dsi = panel_dsi;
 	enum cb_err ret = mipi_panel_parse_commands(init_cmds,
-						    mdss_dsi_send_init_cmd,
+						    mdss_dsi_send_panel_cmd,
 						    NULL);
 
-	if (ret == CB_SUCCESS && cfg->dsi_count > 1) {
-		active_dsi = cfg->dsi_controller ? dsi0 : dsi1;
-		u32 secondary_ctrl = read32(&active_dsi->ctrl);
-		DSI_WR32(&active_dsi->ctrl, secondary_ctrl | BIT(2));
-		ret = mipi_panel_parse_commands(init_cmds,
-						mdss_dsi_send_init_cmd,
-						NULL);
-		DSI_WR32(&active_dsi->ctrl, secondary_ctrl);
+	if (cfg->dsi_count > 1) {
+		DSI_WR32(&secondary_dsi->ctrl, secondary_ctrl);
+		active_dsi = secondary_dsi;
 		mdss_dsi_clear_intr();
 	}
 

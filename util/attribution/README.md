@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: CC-BY-4.0 -->
+
 # attribution
 
 `util/attribution` generates a human-readable **third-party attribution /

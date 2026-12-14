@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 
+#include <acpi/acpi.h>
 #include <acpi/acpigen.h>
 #include <cbmem.h>
 #include <console/console.h>
@@ -431,6 +432,31 @@ uint64_t sa_get_dpr_size(void)
 					 >> DPR_LENGTH_MASK_LSB;
 	return (uint64_t)size_field * MiB;
 }
+
+#if CONFIG(HAVE_ACPI_TABLES)
+unsigned long sa_write_dmar_igd_rmrr(unsigned long current, u8 igd_slot)
+{
+	const uintptr_t top_of_ram = cbmem_top();
+	const uintptr_t gsm_base = sa_get_gsm_base();
+	const uintptr_t tolud_base = sa_get_tolud_base();
+
+	if (!top_of_ram || gsm_base < top_of_ram || gsm_base >= tolud_base) {
+		printk(BIOS_ERR,
+		       "DMAR: Skip invalid IGD RMRR [0x%lx, 0x%lx), cbmem_top 0x%lx\n",
+		       (unsigned long)gsm_base, (unsigned long)tolud_base,
+		       (unsigned long)top_of_ram);
+		return current;
+	}
+
+	const unsigned long tmp = current;
+
+	current += acpi_create_dmar_rmrr(current, 0, gsm_base, tolud_base - 1);
+	current += acpi_create_dmar_ds_pci(current, 0, igd_slot, 0);
+	acpi_dmar_rmrr_fixup(tmp, current);
+
+	return current;
+}
+#endif
 
 struct device_operations systemagent_ops = {
 	.read_resources   = systemagent_read_resources,

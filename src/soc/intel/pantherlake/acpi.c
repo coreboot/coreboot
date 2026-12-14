@@ -296,14 +296,8 @@ static unsigned long soc_fill_dmar(unsigned long current)
 	}
 
 	/* Add RMRR entry */
-	if (vtd_engine_enabled & GFXVT_ENABLED) {
-		const unsigned long tmp = current;
-		current += acpi_create_dmar_rmrr(current, 0,
-				sa_get_gsm_base(), sa_get_tolud_base() - 1);
-		current += acpi_create_dmar_ds_pci(current, 0, PCI_DEV_SLOT_IGD, 0);
-
-		acpi_dmar_rmrr_fixup(tmp, current);
-	}
+	if (vtd_engine_enabled & GFXVT_ENABLED)
+		current = sa_write_dmar_igd_rmrr(current, PCI_DEV_SLOT_IGD);
 
 	if (is_ipu_enabled || is_npu_enabled || is_iaa_enabled) {
 		const unsigned long tmp = current;

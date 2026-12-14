@@ -257,13 +257,8 @@ static unsigned long soc_fill_dmar(unsigned long current)
 	acpi_dmar_drhd_fixup(tmp, current);
 
 	/* Add RMRR entry */
-	if (is_devfn_enabled(PCI_DEVFN_IGD) && gfxvtbar && gfxvten) {
-		tmp = current;
-		current += acpi_create_dmar_rmrr(current, 0,
-				sa_get_gsm_base(), sa_get_tolud_base() - 1);
-		current += acpi_create_dmar_ds_pci(current, 0, PCI_DEV_SLOT_IGD, 0);
-		acpi_dmar_rmrr_fixup(tmp, current);
-	}
+	if (is_devfn_enabled(PCI_DEVFN_IGD) && gfxvtbar && gfxvten)
+		current = sa_write_dmar_igd_rmrr(current, PCI_DEV_SLOT_IGD);
 
 	tmp = current;
 	current += acpi_create_dmar_satc(current, ATC_REQUIRED, 0);

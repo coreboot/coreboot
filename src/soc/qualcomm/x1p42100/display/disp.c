@@ -18,7 +18,6 @@
 #include <soc/rpmh_config.h>
 #include <soc/rpmh_regulator.h>
 #include <soc/symbols_common.h>
-#include <string.h>
 #include <timer.h>
 
 static struct clock_freq_config disp_cc_mdss_ahb_cfg[] = {
@@ -362,13 +361,6 @@ enum cb_err mdss_dsi_display_init(struct edid *edid_out, enum cb_err (*power_on)
 	/* Step 3: MDP SSPP, Layer Mixer, VBIF */
 	configure_vbif_qos();
 	uintptr_t fb_addr = (REGION_SIZE(framebuffer)) ? (uintptr_t)_framebuffer : 0;
-	/*
-	 * Pre-fill framebuffer with black to avoid corruption during boot.
-	 * Without this, zeroed framebuffer shows garbage until OS fills it.
-	 */
-	if (fb_addr)
-		memset((void *)fb_addr, 0,
-			(size_t)edid.mode.ha * edid.mode.va * 4);
 	mdss_source_pipe_config(&edid, fb_addr, cfg);
 	mdss_layer_mixer_setup(&edid, cfg);
 

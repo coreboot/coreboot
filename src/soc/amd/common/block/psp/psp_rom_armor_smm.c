@@ -226,15 +226,15 @@ uint32_t rom_armor_exec(uint8_t command, void *param)
 	if (!param && command != ROM_ARMOR_APM_CMD_SHUTDOWN)
 		return ROM_ARMOR_RET_FAILURE;
 
-	/* Ensure param does not point to SMM space */
-	if (param && smm_points_to_smram(param, sizeof(uintptr_t)))
-		return ROM_ARMOR_RET_FAILURE;
-
 	switch (command) {
 	case ROM_ARMOR_APM_CMD_INIT: {
 		struct rom_armor_params_init *params = param;
 
 		if (initialized)
+			return ROM_ARMOR_RET_FAILURE;
+
+		/* Ensure params does not point to SMM space */
+		if (smm_points_to_smram(params, sizeof(*params)))
 			return ROM_ARMOR_RET_FAILURE;
 
 		printk(BIOS_DEBUG, "%s: Init command received (capsule_update=%d)\n",
@@ -265,6 +265,10 @@ uint32_t rom_armor_exec(uint8_t command, void *param)
 		if (!initialized)
 			return ROM_ARMOR_RET_NOT_INITIALIZED;
 
+		/* Ensure params does not point to SMM space */
+		if (smm_points_to_smram(params, sizeof(*params)))
+			return ROM_ARMOR_RET_FAILURE;
+
 		/* Validate parameters */
 		if (smm_points_to_smram(params->buf, params->size))
 			return ROM_ARMOR_RET_FAILURE;
@@ -284,6 +288,10 @@ uint32_t rom_armor_exec(uint8_t command, void *param)
 		if (!initialized)
 			return ROM_ARMOR_RET_NOT_INITIALIZED;
 
+		/* Ensure params does not point to SMM space */
+		if (smm_points_to_smram(params, sizeof(*params)))
+			return ROM_ARMOR_RET_FAILURE;
+
 		/* Validate parameters */
 		if (smm_points_to_smram(params->buf, params->size))
 			return ROM_ARMOR_RET_FAILURE;
@@ -302,6 +310,10 @@ uint32_t rom_armor_exec(uint8_t command, void *param)
 
 		if (!initialized)
 			return ROM_ARMOR_RET_NOT_INITIALIZED;
+
+		/* Ensure params does not point to SMM space */
+		if (smm_points_to_smram(params, sizeof(*params)))
+			return ROM_ARMOR_RET_FAILURE;
 
 		printk(BIOS_DEBUG, "%s: Erase offset=0x%zx size=0x%zx\n",
 		       __func__, params->offset, params->size);

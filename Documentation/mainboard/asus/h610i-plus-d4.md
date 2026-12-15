@@ -25,7 +25,7 @@ boards over the SPI TPM header will not work on ASUS boards).
 - Console over onboard serial port
 - PS/2 keyboard
 - Port 80 POST codes over ASUS debug header
-- All USB ports, including USB3 working, except front USB2
+- All USB ports, including USB3 working (front USB2 untested)
 - All outputs (DP, HDMI, VGA) for iGPU
 - M.2 slot
 - PCIe WiFi card in WiFi slot
@@ -38,12 +38,10 @@ boards over the SPI TPM header will not work on ASUS boards).
 - Fan control
 - ME disable with HAP bit in IFD
 - HSPHY-in-FMAP when ME is disabled
+- S3 sleep
 
 ### Untested:
 - CNVi WiFi card in WiFi slot
 - SPI TPM
 - Front USB2 ports (did not have an adapter on hand to test)
 - Status LEDs in actual error states (they do show a normal status normally)
-
-### Not working:
-- S3 sleep

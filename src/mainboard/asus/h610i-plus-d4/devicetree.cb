@@ -151,27 +151,37 @@ chip soc/intel/alderlake
 			register "gen1_dec" = "LPC_IO(0x280, 0x80)"
 
 			chip superio/nuvoton/nct6791d
-				device pnp 2e.1   off end # Parallel port (this line needed for super i/o init to work)
-				device pnp 2e.2   on      # UART A
+				device pnp 2e.1 off end 	# Parallel port (this line needed for super i/o init to work)
+				device pnp 2e.2 on      	# UART A
 					io  0x60 = 0x03f8
 					irq 0x70 = 4
 
 					# Pin 121 is PECI
 					irq 0x2c = 0
 				end
-				device pnp 2e.5   on      # PS/2 KBC
+				device pnp 2e.3 off end	  	# UART B
+				device pnp 2e.5 on      	# PS/2 KBC
 					io  0x60 = 0x0060
 					io  0x62 = 0x0064
 					irq 0x70 = 1
 					irq 0x72 = 12
 					irq 0xf0 = 0x82
 				end
-				device pnp 2e.b   on      # HWM
+				device pnp 2e.6 off end   	# CIR
+				device pnp 2e.b on      	# HWM
 					io  0x60 = 0x0290
 					io  0x62 = 0x0b00
 					io  0x64 = 0x0a00
 					irq 0xf0 = 0xfe
 				end
+				device pnp 2e.e off end		# CIR wake-up
+				device pnp 2e.16 off end	# DS5
+				device pnp 2e.116 off end	# DS3
+				device pnp 2e.316 off end	# PCHDSW
+				device pnp 2e.416 off end	# DSWWOPT
+				device pnp 2e.516 on end	# DS3OPT
+				device pnp 2e.616 off end	# DSDSS
+				device pnp 2e.716 on end	# DSPU
 			end
 		end
 

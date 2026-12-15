@@ -141,16 +141,15 @@ static void dsi_phy_power_up(u32 desired_bitclk_hz, u32 num_of_lanes, bool cphy_
 	write32(&active_phy->phy_cmn_ctrl4, 0x04);
 
 	if (cphy_mode) {
-		/* UEFI HAL_DSI_Phy_PowerUp() C-PHY initialization sequence. */
-		write32(&active_phy->phy_cmn_vreg_ctrl_0, 0x45);
+		/* C-PHY initialization with the HLOS LDO and rescode tuning. */
+		write32(&active_phy->phy_cmn_vreg_ctrl_0, 0x47);
 		write32(&active_phy->phy_cmn_vreg_ctrl_1, 0x41);
 		write32(&active_phy->phy_cmn_ctrl3, 0x00);
 		write32(&active_phy->phy_cmn_glbl_str_swi_cal_sel_ctrl, 0x00);
 		write32(&active_phy->phy_cmn_glbl_hstx_str_ctrl_0, 0x88);
-		write32(&active_phy->phy_cmn_ctrl2, 0x40);
 		write32(&active_phy->phy_cmn_glbl_pemph_ctrl_0, 0x11);
 		write32(&active_phy->phy_cmn_glbl_pemph_ctrl_1, 0x01);
-		write32(&active_phy->phy_cmn_glbl_rescode_offset_top_ctrl, 0x00);
+		write32(&active_phy->phy_cmn_glbl_rescode_offset_top_ctrl, 0x1f);
 		write32(&active_phy->phy_cmn_glbl_rescode_offset_mid_ctrl, 0x00);
 		write32(&active_phy->phy_cmn_glbl_rescode_offset_bot_ctrl, 0x00);
 		write32(&active_phy->phy_cmn_glbl_lptx_str_ctrl, 0x55);
@@ -160,6 +159,7 @@ static void dsi_phy_power_up(u32 desired_bitclk_hz, u32 num_of_lanes, bool cphy_
 			(num_of_lanes >= 2 ? BIT(1) : 0) |
 			(num_of_lanes >= 3 ? BIT(2) : 0) |
 			(num_of_lanes >= 4 ? BIT(3) : 0) | BIT(4));
+		write32(&active_phy->phy_cmn_ctrl2, 0x00);
 		return;
 	}
 
@@ -635,7 +635,7 @@ static void dsi_phy_calc_and_commit_cphy_timings(u32 bitclk_hz)
 		return;
 
 	write32(&active_phy->phy_cmn_glbl_ctrl, BIT(6));
-	write32(&active_phy->phy_cmn_vreg_ctrl_0, 0x45);
+	write32(&active_phy->phy_cmn_vreg_ctrl_0, 0x47);
 	write32(&active_phy->phy_cmn_vreg_ctrl_1, 0x41);
 	write32(&active_phy->phy_cmn_timing_ctrl[11], 0x00);
 	if (panel->phy_timings) {

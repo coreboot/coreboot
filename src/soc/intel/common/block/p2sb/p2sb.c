@@ -74,14 +74,14 @@ void p2sb_set_ioapic_bdf(union p2sb_bdf bdf)
 	pci_write_config16(PCH_DEV_P2SB, PCH_P2SB_IBDF, bdf.raw);
 }
 
-void p2sb_unhide(void)
+enum cb_err p2sb_unhide(void)
 {
-	p2sb_dev_unhide(PCH_DEV_P2SB);
+	return p2sb_dev_unhide(PCH_DEV_P2SB);
 }
 
-void p2sb_hide(void)
+enum cb_err p2sb_hide(void)
 {
-	p2sb_dev_hide(PCH_DEV_P2SB);
+	return p2sb_dev_hide(PCH_DEV_P2SB);
 }
 
 static void p2sb_configure_endpoints(int epmask_id, uint32_t mask)

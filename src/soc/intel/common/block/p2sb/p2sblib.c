@@ -32,7 +32,7 @@ bool p2sb_dev_is_hidden(pci_devfn_t dev)
 	return true;
 }
 
-static void p2sb_dev_set_hide_bit(pci_devfn_t dev, int hide)
+static uint16_t p2sb_dev_set_hide_bit(pci_devfn_t dev, bool hide)
 {
 	const uint16_t reg = P2SBC + 1;
 	const uint8_t mask = P2SBC_HIDE_BIT;
@@ -43,24 +43,34 @@ static void p2sb_dev_set_hide_bit(pci_devfn_t dev, int hide)
 	if (hide)
 		val |= mask;
 	pci_write_config8(dev, reg, val);
+
+	return pci_read_config16(dev, PCI_VENDOR_ID);
 }
 
-void p2sb_dev_unhide(pci_devfn_t dev)
+enum cb_err p2sb_dev_unhide(pci_devfn_t dev)
 {
-	p2sb_dev_set_hide_bit(dev, 0);
+	if (p2sb_dev_set_hide_bit(dev, false) == PCI_VID_INTEL)
+		return CB_SUCCESS;
 
-	if (p2sb_dev_is_hidden(dev))
+	printk(BIOS_ERR, "Unable to unhide the P2SB device!\n");
+	if (CONFIG(SECURITY_FAIL_CLOSED) && !ENV_SMM)
 		die_with_post_code(POSTCODE_HW_INIT_FAILURE,
-				"Unable to unhide the P2SB device!\n");
+				   "Unable to unhide the P2SB device!\n");
+	return CB_ERR;
 }
 
-void p2sb_dev_hide(pci_devfn_t dev)
+enum cb_err p2sb_dev_hide(pci_devfn_t dev)
 {
-	p2sb_dev_set_hide_bit(dev, 1);
+	const uint16_t vid = p2sb_dev_set_hide_bit(dev, true);
 
-	if (!p2sb_dev_is_hidden(dev))
+	if (vid == 0xffff)
+		return CB_SUCCESS;
+
+	printk(BIOS_ERR, "Unable to hide the P2SB device (vendor ID %#x)!\n", vid);
+	if (CONFIG(SECURITY_FAIL_CLOSED) && !ENV_SMM)
 		die_with_post_code(POSTCODE_HW_INIT_FAILURE,
-				"Unable to hide the P2SB device!\n");
+				   "Unable to hide the P2SB device!\n");
+	return CB_ERR;
 }
 
 static void p2sb_send_sideband_msg(pci_devfn_t dev, uint8_t cmd, uint8_t pid,
@@ -87,7 +97,8 @@ static void p2sb_execute_sbi_in_smm(pci_devfn_t dev, uint8_t cmd, uint8_t pid,
 						uint16_t reg, uint32_t *data)
 {
 	/* Unhide the P2SB device */
-	p2sb_dev_unhide(dev);
+	if (p2sb_dev_unhide(dev) != CB_SUCCESS)
+		return;
 
 	p2sb_send_sideband_msg(dev, cmd, pid, reg, data);
 

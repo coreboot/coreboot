@@ -3,7 +3,7 @@
 ramstage-y += smm_module_loader.c
 ramstage-$(CONFIG_SMM_PCI_RESOURCE_STORE) += pci_resource_store.c
 
-smm-$(CONFIG_SMM_PCI_RESOURCE_STORE) += pci_resource_store.c
+smm-$(CONFIG_SMM_PCI_RESOURCE_STORE) += smm_pci_resource_store.c
 
 ifeq ($(CONFIG_ARCH_SMM_X86_32),y)
 $(eval $(call create_class_compiler,smm,x86_32))

@@ -5,13 +5,6 @@
 #include <device/pci_def.h>
 #include <device/pci_ops.h>
 
-void smm_pci_get_stored_resources(const volatile struct smm_pci_resource_info **out_slots,
-				  size_t *out_size)
-{
-	*out_slots = smm_get_pci_resource_store();
-	*out_size = CONFIG_SMM_PCI_RESOURCE_STORE_NUM_SLOTS;
-}
-
 bool smm_pci_resource_store_fill_resources(struct smm_pci_resource_info *slots, size_t num_slots,
 					   const struct device **devices, size_t num_devices)
 {

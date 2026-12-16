@@ -43,6 +43,7 @@ static int32_t battery_dfet_status = 1; /* Active D-FET */
 static bool battery_needs_recovery = false;
 static bool battery_is_cutoff = false;
 static bool battery_is_full_charged;
+static bool battery_uvp_cutoff = false;
 static bool chipset_dload_mode_active = false; /* Mode for crashlog */
 static bool below_trickle_battery_voltage = false;
 
@@ -112,7 +113,7 @@ static bool is_pd_sync_required(void)
 		return false;
 
 	if (!(ec_events & manual_pwron_event_mask) || battery_below_threshold ||
-			!battery_present || !battery_cfet_status)
+			!battery_present || !battery_cfet_status || !battery_dfet_status)
 		return true;
 
 	return false;
@@ -218,6 +219,20 @@ static bool is_battery_below_trickle_threshold(void)
 	return (battery_voltage <= CONFIG_BATTERY_TRICKLE_VOLTAGE_MV);
 }
 
+/*
+ * Check if the battery is in BMS under-voltage protection (UVP) cutoff.
+ *
+ * When a deeply discharged pack enters UVP, D-FET latches open (0) while
+ * C-FET stays closed (1) to accept charge, and unloaded cell voltage may
+ * rebound above the trickle threshold. Gate on STATUS_FULLY_DISCHARGED so
+ * non-UVP D-FET faults on charged packs do not trigger trickle recovery.
+ */
+static bool is_battery_in_uvp_cutoff(uint32_t battery_status)
+{
+	return (battery_cfet_status == 1) && (battery_dfet_status == 0) &&
+	       !!(battery_status & STATUS_FULLY_DISCHARGED);
+}
+
 /**
  * Update and cache battery status from the EC.
  * This should be called once, early in the boot process,
@@ -237,7 +252,7 @@ static void update_battery_status(void)
 		do_board_reset();
 	}
 
-	struct ec_response_battery_get_misc_info misc_info;
+	struct ec_response_battery_get_misc_info misc_info = {0};
 	bool misc_info_valid = false;
 
 	battery_present = google_chromeec_is_battery_present();
@@ -268,6 +283,14 @@ static void update_battery_status(void)
 	 * the EC FET status read failed (returning -1).
 	 */
 	battery_is_cutoff = (battery_cfet_status == -1) && (battery_dfet_status == -1);
+
+	/*
+	 * UVP CUTOFF DETECTION:
+	 * Determine if the battery is latched in BMS under-voltage protection
+	 * requiring trickle recovery.
+	 */
+	battery_uvp_cutoff = misc_info_valid &&
+			     is_battery_in_uvp_cutoff(misc_info.battery_status);
 
 	/*
 	 * TRICKLE BATTERY MODE DETECTION:
@@ -509,9 +532,10 @@ void platform_romstage_main(void)
 			save_pd_sync_sdam_data();
 	}
 
-	/* Recovery from battery shipping mode */
-	if (battery_needs_recovery || battery_is_cutoff || below_trickle_battery_voltage)
-		handle_battery_shipping_recovery(battery_needs_recovery, below_trickle_battery_voltage);
+	/* Recovery from battery shipping mode or UVP/trickle state */
+	bool need_trickle_charge = below_trickle_battery_voltage || battery_uvp_cutoff;
+	if (battery_needs_recovery || battery_is_cutoff || need_trickle_charge)
+		handle_battery_shipping_recovery(battery_needs_recovery, need_trickle_charge);
 
 	init_sdam_config();
 

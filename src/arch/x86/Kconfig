@@ -270,8 +270,11 @@ config SKIP_MAX_REBOOT_CNT_CLEAR
 	bool "Do not clear reboot count after successful boot"
 	depends on BOOTBLOCK_NORMAL
 	help
-	  Do not clear the reboot count immediately after successful boot.
-	  Set to allow the payload to control normal/fallback image recovery.
+	  Do not clear the reboot count immediately after successful boot,
+	  but clear the "normal boot" bit.
+	  Set to allow the payload to control normal/fallback image recovery
+	  and cause a fallback boot immediately if the payload fails to boot
+	  after one attempt.
 	  Note that it is the responsibility of the payload to reset the
 	  normal boot bit to 1 after each successful boot.
 

@@ -26,6 +26,21 @@
 #include "me.h"
 #include "pch.h"
 
+static enum me_generation intel_me_generation(struct device *dev)
+{
+	if (!dev || dev->vendor != PCI_VID_INTEL)
+		return ME_GEN_UNKNOWN;
+
+	switch (dev->device) {
+	case PCI_DEVID_ME_7:
+		return ME_GEN_7;
+	case PCI_DEVID_ME_8:
+		return ME_GEN_8;
+	default:
+		return ME_GEN_UNKNOWN;
+	}
+}
+
 static inline void print_cap(const char *name, int state)
 {
 	printk(BIOS_DEBUG, "ME Capability: %-41s : %sabled\n",

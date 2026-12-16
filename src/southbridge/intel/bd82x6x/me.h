@@ -308,21 +308,6 @@ enum me_generation {
 	ME_GEN_8,
 };
 
-static inline enum me_generation intel_me_generation(struct device *dev)
-{
-	if (!dev || dev->vendor != PCI_VID_INTEL)
-		return ME_GEN_UNKNOWN;
-
-	switch (dev->device) {
-	case PCI_DEVID_ME_7:
-		return ME_GEN_7;
-	case PCI_DEVID_ME_8:
-		return ME_GEN_8;
-	default:
-		return ME_GEN_UNKNOWN;
-	}
-}
-
 typedef struct {
 	u32       major_version  : 16;
 	u32       minor_version  : 16;

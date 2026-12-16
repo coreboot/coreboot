@@ -136,7 +136,7 @@ static const char *xhci_acpi_name(const struct device *dev)
 
 		return name;
 	} else if (dev->ops == &xhci_pci_ops) {
-		return dev->name;
+		return dev->acpi_name;
 	}
 
 	printk(BIOS_ERR, "%s: Unknown device %s\n", __func__, dev_path(dev));
@@ -225,7 +225,6 @@ static void xhci_fill_ssdt(const struct device *dev)
 
 static void xhci_enable(struct device *dev)
 {
-	char *name;
 	uint32_t class = pci_read_config32(dev, PCI_CLASS_REVISION);
 	/* Class code, the upper 3 bytes of PCI_CLASS_REVISION. */
 	class >>= 8;
@@ -236,9 +235,7 @@ static void xhci_enable(struct device *dev)
 		return;
 	}
 
-	name = malloc(ACPI_NAME_BUFFER_SIZE);
-	snprintf(name, ACPI_NAME_BUFFER_SIZE, "XHC%d", controller_count++);
-	dev->name = name;
+	snprintf(dev->acpi_name, sizeof(dev->acpi_name), "XHC%d", controller_count++);
 }
 
 const struct device_operations xhci_pci_ops = {

@@ -149,6 +149,8 @@ struct device {
 	struct device_operations	*ops;		/* driver callbacks (resources, init, ACPI, ...) */
 	struct chip_operations		*chip_ops;	/* ops of the devicetree chip this device belongs to */
 	const char			*name;		/* optional name, only set for the mainboard device */
+
+	char				acpi_name[5];	/* NUL terminated ACPI name of the device */
 	/*
 	 * A pointer to the corresponding PCI Option ROM.
 	 *

@@ -221,7 +221,7 @@ bool is_pcie_domain(const struct device *dev)
 	if ((!dev) || (dev->path.type != DEVICE_PATH_DOMAIN))
 		return false;
 
-	return strstr(dev->name, DOMAIN_TYPE_PCIE);
+	return strstr(dev->acpi_name, DOMAIN_TYPE_PCIE);
 }
 
 bool is_ioat_domain(const struct device *dev)
@@ -229,11 +229,11 @@ bool is_ioat_domain(const struct device *dev)
 	if ((!dev) || (dev->path.type != DEVICE_PATH_DOMAIN))
 		return false;
 
-	return (strstr(dev->name, DOMAIN_TYPE_CPM0) ||
-		strstr(dev->name, DOMAIN_TYPE_CPM1) ||
-		strstr(dev->name, DOMAIN_TYPE_DINO) ||
-		strstr(dev->name, DOMAIN_TYPE_HQM0) ||
-		strstr(dev->name, DOMAIN_TYPE_HQM1));
+	return (strstr(dev->acpi_name, DOMAIN_TYPE_CPM0) ||
+		strstr(dev->acpi_name, DOMAIN_TYPE_CPM1) ||
+		strstr(dev->acpi_name, DOMAIN_TYPE_DINO) ||
+		strstr(dev->acpi_name, DOMAIN_TYPE_HQM0) ||
+		strstr(dev->acpi_name, DOMAIN_TYPE_HQM1));
 }
 
 bool is_ubox_domain(const struct device *dev)
@@ -241,8 +241,8 @@ bool is_ubox_domain(const struct device *dev)
 	if ((!dev) || (dev->path.type != DEVICE_PATH_DOMAIN))
 		return false;
 
-	return (strstr(dev->name, DOMAIN_TYPE_UBX0) ||
-		strstr(dev->name, DOMAIN_TYPE_UBX1));
+	return (strstr(dev->acpi_name, DOMAIN_TYPE_UBX0) ||
+		strstr(dev->acpi_name, DOMAIN_TYPE_UBX1));
 }
 
 bool is_cxl_domain(const struct device *dev)
@@ -250,5 +250,5 @@ bool is_cxl_domain(const struct device *dev)
 	if ((!dev) || (dev->path.type != DEVICE_PATH_DOMAIN))
 		return false;
 
-	return strstr(dev->name, DOMAIN_TYPE_CXL);
+	return strstr(dev->acpi_name, DOMAIN_TYPE_CXL);
 }

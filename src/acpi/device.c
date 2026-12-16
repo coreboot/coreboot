@@ -99,6 +99,10 @@ const char *acpi_device_name(const struct device *dev)
 			return name;
 	}
 
+	/* Return pre-assigned name if any */
+	if (dev->acpi_name[0])
+		return dev->acpi_name;
+
 	/* Walk up the tree to find if any parent can identify this device */
 	while (pdev->upstream) {
 		pdev = pdev->upstream->dev;

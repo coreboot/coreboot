@@ -10,11 +10,11 @@
 static const char *pcie_device_get_acpi_name(const struct device *dev)
 {
 	/*
-	 * dev->name cannot be assigned in this routine with const struct device *,
+	 * dev->acpi_name cannot be assigned in this routine with const struct device *,
 	 * instead, it is set up in pcie_device_set_acpi_name ahead of time.
 	 */
-	assert(dev->name);
-	return dev->name;
+	assert(dev->acpi_name[0]);
+	return dev->acpi_name;
 }
 
 static void soc_pciexp_scan_bridge(struct device *dev)
@@ -31,11 +31,10 @@ static void pcie_device_set_acpi_name(struct device *dev, const char *prefix)
 	if (!prefix || strlen(prefix) != 2)
 		return;
 
-	char *name = xmalloc(ACPI_NAME_BUFFER_SIZE);
 	uint8_t slot = PCI_SLOT(dev->path.pci.devfn);
 	uint8_t func = PCI_FUNC(dev->path.pci.devfn);
-	snprintf(name, ACPI_NAME_BUFFER_SIZE, "%s%02X", prefix, PCI_DEVFN(slot, func));
-	dev->name = name;
+	snprintf(dev->acpi_name, sizeof(dev->acpi_name), "%s%02X", prefix,
+		 PCI_DEVFN(slot, func));
 }
 
 static void pcie_root_port_init(struct device *rp)

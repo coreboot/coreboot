@@ -76,7 +76,6 @@ static struct device_operations iio_pcie_domain_ops = {
 	.set_resources = pci_domain_set_resources,
 	.scan_bus = pci_host_bridge_scan_bus,
 #if CONFIG(HAVE_ACPI_TABLES)
-	.acpi_name        = soc_acpi_name,
 	.write_acpi_tables = northbridge_write_acpi_tables,
 	.acpi_fill_ssdt	   = pci_domain_fill_ssdt,
 #endif
@@ -91,7 +90,6 @@ static struct device_operations ubox_pcie_domain_ops = {
 	.set_resources = noop_set_resources,
 	.scan_bus = pci_host_bridge_scan_bus,
 #if CONFIG(HAVE_ACPI_TABLES)
-	.acpi_name        = soc_acpi_name,
 	.write_acpi_tables = northbridge_write_acpi_tables,
 	.acpi_fill_ssdt	   = pci_domain_fill_ssdt,
 #endif
@@ -152,7 +150,6 @@ static struct device_operations iio_cxl_domain_ops = {
 	.set_resources = pci_domain_set_resources,
 	.scan_bus = pci_host_bridge_scan_bus,
 #if CONFIG(HAVE_ACPI_TABLES)
-	.acpi_name        = soc_acpi_name,
 	.write_acpi_tables = northbridge_write_acpi_tables,
 	.acpi_fill_ssdt	   = pci_domain_fill_ssdt,
 #endif

@@ -110,16 +110,13 @@ void iio_domain_set_acpi_name(struct device *dev, const char *prefix)
 	    !prefix || strlen(prefix) != 2)
 		return;
 
-	char *name = xmalloc(ACPI_NAME_BUFFER_SIZE);
-	snprintf(name, ACPI_NAME_BUFFER_SIZE, "%s%02X", prefix, ((dn.socket << 5) + dn.stack));
-	dev->name = name;
+	snprintf(dev->acpi_name, sizeof(dev->acpi_name), "%s%02X", prefix,
+		 ((dn.socket << 5) + dn.stack));
 }
 
+/* Required by the common Intel blocks. Domain names are stored in dev->acpi_name. */
 const char *soc_acpi_name(const struct device *dev)
 {
-	if (dev->path.type == DEVICE_PATH_DOMAIN)
-		return dev->name;
-
 	/* FIXME: Add SoC specific device names here */
 
 	return NULL;

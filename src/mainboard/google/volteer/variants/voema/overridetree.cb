@@ -10,6 +10,8 @@ chip soc/intel/tigerlake
 
 	device domain 0 on
 		device ref igpu on
+			# Baseboard GMA_DEFAULT_PANEL would emit a second _DOD/LCD0.
+			register "gfx" = "{ .ndid = 0 }"
 			chip drivers/gfx/generic
 				register "device_count" = "2"
 				# DDIA for eDP

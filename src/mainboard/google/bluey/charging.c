@@ -355,7 +355,7 @@ static void indicate_charging_status(void)
  * Input: bool skip_heartbeat - if true then wake immediately after shutdown
  *                              depending upon charger attached state.
  */
-static void chromeec_finalize_and_poweroff(bool skip_heartbeat)
+void chromeec_finalize_and_poweroff(bool skip_heartbeat)
 {
 	/* Turn on the lightbar, as the charging applet may have turned it off */
 	if (CONFIG(EC_GOOGLE_CHROMEEC_LED_CONTROL))

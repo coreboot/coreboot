@@ -93,6 +93,7 @@ void configure_debug_access_port(void);
 void enable_slow_battery_charging(void);
 void disable_slow_battery_charging(void);
 void launch_charger_applet(enum boot_mode_t boot_mode);
+void chromeec_finalize_and_poweroff(bool skip_heartbeat);
 bool platform_get_battery_soc_information(uint32_t *batt_pct);
 void enable_fast_battery_charging(void);
 void init_sdam_config(void);

@@ -183,6 +183,12 @@ static void handle_low_power_charging_boot(enum boot_mode_t boot_mode)
 	if (CONFIG(EC_GOOGLE_CHROMEEC_LED_CONTROL))
 		google_chromeec_lightbar_off();
 
+	if (boot_mode == LB_BOOT_MODE_OFFMODE_CHARGING && platform_get_charging_status()) {
+		printk(BIOS_INFO,
+		       "Battery fully charged in off-mode; skipping ADSP load and powering off.\n");
+		chromeec_finalize_and_poweroff(false);
+	}
+
 	enable_fast_battery_charging();
 
 	/* Boot to charging applet; if this fails, the applet should trigger a reset */

@@ -2,6 +2,7 @@
 
 #include "board.h"
 
+#include <arch/cache.h>
 #include <bootmode.h>
 #include <bootsplash.h>
 #include <cbmem.h>
@@ -22,8 +23,12 @@
 #include <soc/qupv3_i2c_common.h>
 #include <soc/qup_se_handlers_common.h>
 #include <soc/rpmh_config.h>
+#include <soc/symbols_common.h>
 #include <soc/usb/usb.h>
 #include <soc/variant.h>
+
+#define IMEM_STORAGE_SELECT_OFFSET 28
+#define DLOAD_STORAGE 0x02
 
 bool mainboard_needs_pcie_init(void)
 {
@@ -70,9 +75,22 @@ static void handle_low_power_charging_boot(enum boot_mode_t boot_mode)
 	launch_charger_applet(boot_mode);
 }
 
+static void qcom_set_dload_mode(void)
+{
+	if (!CONFIG(QC_RAMDUMP_ENABLE))
+		return;
+
+	printk(BIOS_DEBUG, "Setting ramdump mode to minidump\n");
+	clrsetbits32((void *)TCSR_BOOT_MISC_DETECT, DLOAD_BOTH, DLOAD_MINI_DUMP);
+	write32(_shared_imem + IMEM_STORAGE_SELECT_OFFSET, DLOAD_STORAGE);
+	dcache_clean_by_mva(_shared_imem + IMEM_STORAGE_SELECT_OFFSET, sizeof(uint32_t));
+}
+
 static void mainboard_init(void *chip_info)
 {
 	configure_debug_access_port();
+
+	qcom_set_dload_mode();
 
 	enum boot_mode_t boot_mode = get_boot_mode();
 

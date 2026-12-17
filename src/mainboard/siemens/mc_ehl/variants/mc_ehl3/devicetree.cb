@@ -129,6 +129,9 @@ chip soc/intel/elkhartlake
 	register "pse_tsn_phy_irq_edge[0]" = "RISING_EDGE"
 	register "pse_tsn_phy_irq_edge[1]" = "RISING_EDGE"
 
+	# Adjust the TSN Gbe TX delay to match the board's needs
+	register "pse_tsn_tx_delay[0]" = "4"
+
 	register "common_soc_config" = "{
 		.i2c[1] = {
 			.speed = I2C_SPEED_STANDARD,

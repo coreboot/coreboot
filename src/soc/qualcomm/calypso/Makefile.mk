@@ -120,15 +120,9 @@ DELTA_DCB_FILE := $(CALYPSO_BLOB)/boot/$(DTB_DCB_BLOB_PATH)/delta_dcb.bin
 SHRM_FILE := $(CALYPSO_BLOB)/$(BLOB_VARIANT)/shrm/shrm.elf
 endif # CONFIG_QC_QDUTT_ENABLE
 
-ifeq ($(CONFIG_QC_RAMDUMP_ENABLE),y)
-AOP_FILE := $(CALYPSO_BLOB)/RAMDUMP/$(BLOB_VARIANT)/aop/aop.mbn
-AOP_CFG_FILE := $(CALYPSO_BLOB)/RAMDUMP/$(BLOB_VARIANT)/aop/aop_devcfg.mbn
-APDP_FILE := $(CALYPSO_BLOB)/RAMDUMP/$(BLOB_VARIANT)/apdp/apdp.mbn
-else
 AOP_FILE := $(CALYPSO_BLOB)/$(BLOB_VARIANT)/aop/aop.mbn
 AOP_CFG_FILE := $(CALYPSO_BLOB)/$(BLOB_VARIANT)/aop/aop_devcfg.mbn
 APDP_FILE := $(CALYPSO_BLOB)/$(BLOB_VARIANT)/apdp/apdp.mbn
-endif # CONFIG_QC_QDUTT_ENABLE
 
 ################################################################################
 ifeq ($(CONFIG_QC_SDI_ENABLE),y)
@@ -542,7 +536,7 @@ endif # ifeq ($(CONFIG_QC_APDP_ENABLE),y)
 ################################################################################
 ifeq ($(CONFIG_QC_RAMDUMP_ENABLE),y)
 
-RAMDUMP_FILE := $(CALYPSO_BLOB)/RAMDUMP/boot/XblRamdump.elf
+RAMDUMP_FILE := $(CALYPSO_BLOB)/boot/XblRamdump.elf
 RAMDUMP_CBFS := $(CONFIG_CBFS_PREFIX)/ramdump
 $(RAMDUMP_CBFS)-file := $(RAMDUMP_FILE)
 $(RAMDUMP_CBFS)-type := stage

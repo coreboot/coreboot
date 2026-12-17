@@ -81,7 +81,11 @@ endif
 
 CSE_LITE_ME_RW = $(call strip_quotes,$(CONFIG_SOC_INTEL_CSE_RW_CBFS_NAME))
 
+ifeq ($(CONFIG_SOC_INTEL_CSE_RW_IN_ECBFS),y)
+regions-for-file-$(CSE_LITE_ME_RW) = ECBFS_FW_MAIN_A,ECBFS_FW_MAIN_B
+else
 regions-for-file-$(CSE_LITE_ME_RW) = FW_MAIN_A,FW_MAIN_B
+endif
 
 cbfs-files-y += $(CSE_LITE_ME_RW)
 $(CSE_LITE_ME_RW)-file := $(CSE_RW_FILE)

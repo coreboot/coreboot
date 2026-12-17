@@ -198,6 +198,17 @@ config SOC_INTEL_CSE_RW_UPDATE
 	 This config will enable CSE RW firmware update feature and also will be used ensure
 	 all the required configs are provided by mainboard.
 
+config SOC_INTEL_CSE_RW_IN_ECBFS
+	bool "Store Intel CSE RW blob in extended CBFS"
+	default n
+	depends on SOC_INTEL_CSE_RW_UPDATE && SOC_INTEL_CSE_LITE_SYNC_BY_PAYLOAD
+	help
+	  Store the Intel CSE RW firmware blob (CONFIG_SOC_INTEL_CSE_RW_CBFS_NAME)
+	  in the extended CBFS regions (ECBFS_FW_MAIN_A, ECBFS_FW_MAIN_B) instead
+	  of the primary RW CBFS regions, while keeping the version file
+	  (CONFIG_SOC_INTEL_CSE_RW_VERSION_CBFS_NAME) in FW_MAIN_A and FW_MAIN_B.
+	  Only supported when CSE firmware sync is performed by the payload.
+
 config SOC_INTEL_CSE_FMAP_NAME
 	string "Name of CSE Region in FMAP" if SOC_INTEL_CSE_RW_UPDATE
 	default "SI_ME"

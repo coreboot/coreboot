@@ -115,6 +115,9 @@ config CMOS_DEFAULT_FILE
 config CMOS_LAYOUT_FILE
 	default "src/mainboard/\$(MAINBOARDDIR)/variants/\$(CONFIG_VARIANT_DIR)/cmos.layout"
 
+config CBFS_SIZE
+	default 0x680000
+
 config SUPERIO_NUVOTON_PNP_BASE
 	default 0x2e
 

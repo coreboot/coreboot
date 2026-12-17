@@ -452,6 +452,8 @@ struct soc_intel_elkhartlake_config {
 	enum tsn_phy_type PseTsnGbePhyType[MAX_PSE_TSN_PORTS];
 	enum tsn_phy_irq_polarity pch_tsn_phy_irq_edge;
 	enum tsn_phy_irq_polarity pse_tsn_phy_irq_edge[MAX_PSE_TSN_PORTS];
+	/* TSN GBE clock to data transmit delay adjustment */
+	uint8_t pse_tsn_tx_delay[MAX_PSE_TSN_PORTS];
 
 	/* PSE related */
 	/*

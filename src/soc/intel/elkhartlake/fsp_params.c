@@ -141,6 +141,10 @@ static void fill_fsps_tsn_params(FSP_S_CONFIG *params,
 			params->PseTsnGbeLinkSpeed[i] =
 				(params->PseTsnGbePhyInterfaceType[i] < SGMII_plus) ?
 				xtal_freq_enum + 1 : xtal_freq_enum;
+			if (config->pse_tsn_tx_delay[i]) {
+				params->PseGbeDllOverride[i] = true;
+				params->PseGbeTxDelay[i] = config->pse_tsn_tx_delay[i];
+			}
 		}
 	}
 }

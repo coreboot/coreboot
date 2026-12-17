@@ -8,7 +8,7 @@
 #include <console/console.h>
 #include <device/device.h>
 #include <ec/acpi/ec.h>
-#include <soc/amd/glinda/chip.h>
+#include <soc/amd/strix/chip.h>
 #include <static.h>
 #include <types.h>
 
@@ -90,7 +90,7 @@ static void mainboard_configure_i2c(void)
 
 static void mainboard_configure_i3c(void)
 {
-	struct soc_amd_glinda_config *cfg = config_of_soc();
+	struct soc_amd_strix_config *cfg = config_of_soc();
 
 	if (mb_cfg_i2c_enabled()) {
 		/* I2C mode - disable I3C devices, use devicetree defaults (I2C_PAD_RX_1_8V) */

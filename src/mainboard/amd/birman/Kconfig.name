@@ -8,5 +8,5 @@ config BOARD_AMD_BIRMAN_PHOENIX_FSP
 config BOARD_AMD_BIRMAN_PHOENIX_OPENSIL
 	bool "->  Birman for Phoenix SoC using openSIL"
 
-config BOARD_AMD_BIRMAN_GLINDA
-	bool "->  Birman for Glinda SoC"
+config BOARD_AMD_BIRMAN_STRIX
+	bool "->  Birman for Strix SoC"

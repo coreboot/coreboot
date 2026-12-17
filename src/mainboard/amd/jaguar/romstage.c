@@ -164,7 +164,7 @@ void mb_pre_fspm(FSP_M_CONFIG *mcfg)
 		mcfg->fch_rt_device_enable_map &= ~BIT(FCH_AOAC_DEV_I2C3);
 	}
 
-	if (get_soc_type() == SOC_FAEGAN) {
+	if (get_soc_type() == SOC_KRACKAN2E) {
 		xgbe_init(mcfg);
 	} else {
 		mcfg->XgbeDisable = 1;

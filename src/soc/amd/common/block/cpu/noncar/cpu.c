@@ -120,7 +120,7 @@ unsigned int smbios_cpu_get_max_speed_mhz(void)
 }
 
 /*
- * On some SoCs like AMD Glinda, multiple unique L3 cache blocks exist,
+ * On some SoCs like AMD Strix, multiple unique L3 cache blocks exist,
  * each with a distinct UID and possibly different sizes. The default
  * method assumes a single shared L3 cache across all cores, which is
  * inaccurate. This function aggregates sizes of all uniquely identified

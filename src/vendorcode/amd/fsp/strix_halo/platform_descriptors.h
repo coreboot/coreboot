@@ -174,11 +174,11 @@ typedef struct __packed {
 } ddi_descriptor;
 
 /*
- * Glinda DXIO Descriptor: Used for assigning lanes to PCIe engines, configure
+ * Strix Halo DXIO Descriptor: Used for assigning lanes to PCIe engines, configure
  * bifurcation and other settings. Beware that the lane numbers in here are the
  * logical and not the physical lane numbers!
  *
- * Glinda DXIO logical lane to physical PCIe lane mapping:
+ * Strix Halo DXIO logical lane to physical PCIe lane mapping:
  *
  * logical | physical
  * --------|------------

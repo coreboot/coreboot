@@ -3,7 +3,7 @@
 ## AMD
 - Birman for Phoenix SoC using FSP
 - Birman for Phoenix SoC using openSIL
-- Birman for Glinda SoC
+- Birman for Strix SoC
 - Chausie
 - Crater for V2000A SoC
 - Majolica

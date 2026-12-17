@@ -6,14 +6,14 @@ bootblock-y += ec.c
 
 romstage-y += display_card_type.c
 romstage-$(CONFIG_BOARD_AMD_BIRMAN_PHOENIX_FSP) += port_descriptors_phoenix.c
-romstage-$(CONFIG_BOARD_AMD_BIRMAN_GLINDA) += port_descriptors_glinda.c
+romstage-$(CONFIG_BOARD_AMD_BIRMAN_STRIX) += port_descriptors_strix.c
 
 ramstage-y += chromeos.c
 ramstage-y += display_card_type.c
 ramstage-y += gpio.c
 ramstage-$(CONFIG_BOARD_AMD_BIRMAN_PHOENIX_OPENSIL) += update_devicetree_phoenix_opensil.c
 ramstage-$(CONFIG_BOARD_AMD_BIRMAN_PHOENIX_FSP) += port_descriptors_phoenix.c
-ramstage-$(CONFIG_BOARD_AMD_BIRMAN_GLINDA) += port_descriptors_glinda.c
+ramstage-$(CONFIG_BOARD_AMD_BIRMAN_STRIX) += port_descriptors_strix.c
 
 ifneq ($(wildcard $(MAINBOARD_BLOBS_DIR)/APCB_FP8_LPDDR5.bin),)
 APCB_SOURCES = $(MAINBOARD_BLOBS_DIR)/APCB_FP8_LPDDR5.bin

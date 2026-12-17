@@ -5,15 +5,15 @@ bootblock-y += early_gpio.c
 bootblock-y += ec.c
 
 romstage-$(CONFIG_BOARD_AMD_BIRMANPLUS_PHOENIX) += port_descriptors_phoenix.c
-romstage-$(CONFIG_BOARD_AMD_BIRMANPLUS_GLINDA) += port_descriptors_glinda.c
+romstage-$(CONFIG_BOARD_AMD_BIRMANPLUS_STRIX) += port_descriptors_strix.c
 romstage-y += romstage.c
 
 ramstage-y += gpio.c
 ramstage-$(CONFIG_BOARD_AMD_BIRMANPLUS_PHOENIX) += port_descriptors_phoenix.c
-ramstage-$(CONFIG_BOARD_AMD_BIRMANPLUS_GLINDA) += port_descriptors_glinda.c
+ramstage-$(CONFIG_BOARD_AMD_BIRMANPLUS_STRIX) += port_descriptors_strix.c
 
-ifeq ($(CONFIG_BOARD_AMD_BIRMANPLUS_GLINDA),y)
-APCB_SOURCES_RECOVERY = $(src)/mainboard/$(MAINBOARDDIR)/APCB_FP8_LPDDR5_DefaultRecovery_glinda.apcb
+ifeq ($(CONFIG_BOARD_AMD_BIRMANPLUS_STRIX),y)
+APCB_SOURCES_RECOVERY = $(src)/mainboard/$(MAINBOARDDIR)/APCB_FP8_LPDDR5_DefaultRecovery_strix.apcb
 else
 ifneq ($(wildcard $(MAINBOARD_BLOBS_DIR)/APCB_FP8_LPDDR5.bin),)
 APCB_SOURCES = $(MAINBOARD_BLOBS_DIR)/APCB_FP8_LPDDR5.bin

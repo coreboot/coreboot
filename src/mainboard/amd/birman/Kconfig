@@ -23,28 +23,28 @@ config BOARD_AMD_BIRMAN_PHOENIX_OPENSIL
 	select BOARD_AMD_BIRMAN_COMMON
 	select SOC_AMD_PHOENIX_OPENSIL
 
-config BOARD_AMD_BIRMAN_GLINDA
+config BOARD_AMD_BIRMAN_STRIX
 	select BOARD_AMD_BIRMAN_COMMON
-	select SOC_AMD_GLINDA
+	select SOC_AMD_STRIX
 
 if BOARD_AMD_BIRMAN_COMMON
 
 config FMDFILE
-	default "src/mainboard/amd/birman/chromeos_glinda.fmd" if CHROMEOS && BOARD_AMD_BIRMAN_GLINDA
+	default "src/mainboard/amd/birman/chromeos_strix.fmd" if CHROMEOS && BOARD_AMD_BIRMAN_STRIX
 	default "src/mainboard/amd/birman/chromeos_phoenix.fmd" if CHROMEOS
-	default "src/mainboard/amd/birman/board_glinda.fmd" if BOARD_AMD_BIRMAN_GLINDA
+	default "src/mainboard/amd/birman/board_strix.fmd" if BOARD_AMD_BIRMAN_STRIX
 	default "src/mainboard/amd/birman/board_phoenix.fmd"
 
 config MAINBOARD_DIR
 	default "amd/birman"
 
 config MAINBOARD_PART_NUMBER
-	default "Birman_Glinda" if BOARD_AMD_BIRMAN_GLINDA
+	default "Birman_Strix" if BOARD_AMD_BIRMAN_STRIX
 	default "Birman_Phoenix_FSP" if BOARD_AMD_BIRMAN_PHOENIX_FSP
 	default "Birman_Phoenix_openSIL" if BOARD_AMD_BIRMAN_PHOENIX_OPENSIL
 
 config DEVICETREE
-	default "devicetree_glinda.cb" if BOARD_AMD_BIRMAN_GLINDA
+	default "devicetree_strix.cb" if BOARD_AMD_BIRMAN_STRIX
 	default "devicetree_phoenix_fsp.cb" if BOARD_AMD_BIRMAN_PHOENIX_FSP
 	default "devicetree_phoenix_opensil.cb" if BOARD_AMD_BIRMAN_PHOENIX_OPENSIL
 
@@ -75,7 +75,7 @@ config RO_REGION_ONLY
 	string
 	depends on VBOOT_SLOTS_RW_AB || VBOOT_SLOTS_RW_A
 	# Add the EFS and EC to the RO region only
-	# This is a birman-specific override of soc/amd/(phoenix | glinda)/Kconfig
+	# This is a birman-specific override of soc/amd/(phoenix | strix)/Kconfig
 	default "apu/amdfw apu/ecfw"
 
 config CHROMEOS

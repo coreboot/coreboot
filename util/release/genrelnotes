@@ -328,7 +328,7 @@ get_log_dedupe "Google Guybrush / AMD Majolica" "src/mainboard/google/guybrush s
 get_log_dedupe "AMD cezanne" "src/soc/amd/cezanne" "cezanne"
 
 get_log_dedupe "AMD Birman / AMD Birman_plus / AMD Mayan / Framework Azalea" "src/mainboard/amd/birman src/mainboard/amd/birman_plus src/mainboard/amd/mayan src/mainboard/framework/azalea" "birman\|birman_plus\|mayan\|azalea"
-get_log_dedupe "AMD Phoenix / Glinda" "src/soc/amd/phoenix src/soc/amd/glinda" "phoenix\|glinda\|faegan"
+get_log_dedupe "AMD Phoenix / Strix" "src/soc/amd/phoenix src/soc/amd/glinda src/soc/amd/strix" "phoenix\|glinda\|faegan\|krackan2e"
 
 get_log_dedupe "AMD Maple / AMD Jaguar" "src/mainboard/amd/maple src/mainboard/amd/jaguar" "strix.halo"
 get_log_dedupe "AMD Strix Halo" "src/soc/amd/strix_halo" "strix.halo\|strix_halo"

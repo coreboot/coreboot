@@ -4,8 +4,8 @@ if BOARD_AMD_JAGUAR
 
 config BOARD_SPECIFIC_OPTIONS
 	def_bool y
-	select SOC_AMD_FAEGAN
-	select SOC_AMD_GLINDA
+	select SOC_AMD_KRACKAN2E
+	select SOC_AMD_STRIX
 	select AMD_CRB_FTPM
 	select BOARD_ROMSIZE_KB_32768
 	select DRIVERS_OPTION_CFR_ENABLED if PAYLOAD_EDK2 && SMMSTORE
@@ -23,8 +23,8 @@ config BOARD_SPECIFIC_OPTIONS
 	select SPI_FLASH_EXIT_4_BYTE_ADDR_MODE
 
 config FMDFILE
-	default "src/mainboard/amd/jaguar/board_faegan_ab.fmd" if PSP_AB_RECOVERY
-	default "src/mainboard/amd/jaguar/board_faegan.fmd"
+	default "src/mainboard/amd/jaguar/board_krackan2e_ab.fmd" if PSP_AB_RECOVERY
+	default "src/mainboard/amd/jaguar/board_krackan2e.fmd"
 
 config BACKUP_BOOT_DEVICE_SPI_CHIP_SELECT
 	default 2
@@ -37,10 +37,10 @@ config MAINBOARD_DIR
 	default "amd/jaguar"
 
 config MAINBOARD_PART_NUMBER
-	default "Jaguar_Faegan"
+	default "Jaguar_Krackan2e"
 
 config DEVICETREE
-	default "devicetree_faegan.cb"
+	default "devicetree_krackan2e.cb"
 
 config JAGUAR_HAVE_MCHP_FW
 	bool "Have Microchip EC firmware?"

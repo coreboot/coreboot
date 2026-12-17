@@ -6,7 +6,7 @@
 #include <device/device.h>
 #include <ec/acpi/ec.h>
 #include <types.h>
-#include <soc/amd/glinda/chip.h>
+#include <soc/amd/strix/chip.h>
 #include <static.h>
 #include <stdio.h>
 #include "gpio.h"
@@ -88,7 +88,7 @@ const struct fch_irq_routing *mb_get_fch_irq_mapping(size_t *length)
 
 static void mainboard_configure_ec(void)
 {
-	struct soc_amd_glinda_config *cfg = config_of_soc();
+	struct soc_amd_strix_config *cfg = config_of_soc();
 
 	ec_set_ports(BIRMAN_EC_CMD, BIRMAN_EC_DATA);
 

@@ -18,27 +18,27 @@ config BOARD_AMD_BIRMANPLUS_PHOENIX
 	select BOARD_AMD_BIRMANPLUS_COMMON
 	select SOC_AMD_PHOENIX_FSP
 
-config BOARD_AMD_BIRMANPLUS_GLINDA
+config BOARD_AMD_BIRMANPLUS_STRIX
 	select BOARD_AMD_BIRMANPLUS_COMMON
-	select SOC_AMD_GLINDA
-	select SOC_AMD_FAEGAN
+	select SOC_AMD_STRIX
+	select SOC_AMD_KRACKAN2E
 
 if BOARD_AMD_BIRMANPLUS_COMMON
 
 config FMDFILE
 	default "src/mainboard/amd/birman_plus/board_phoenix.fmd" if BOARD_AMD_BIRMANPLUS_PHOENIX
-	default "src/mainboard/amd/birman_plus/board_glinda.fmd" if BOARD_AMD_BIRMANPLUS_GLINDA
+	default "src/mainboard/amd/birman_plus/board_strix.fmd" if BOARD_AMD_BIRMANPLUS_STRIX
 
 config MAINBOARD_DIR
-	default "amd/birman_plus" if BOARD_AMD_BIRMANPLUS_PHOENIX || BOARD_AMD_BIRMANPLUS_GLINDA
+	default "amd/birman_plus" if BOARD_AMD_BIRMANPLUS_PHOENIX || BOARD_AMD_BIRMANPLUS_STRIX
 
 config MAINBOARD_PART_NUMBER
 	default "Birmanplus_Phoenix" if BOARD_AMD_BIRMANPLUS_PHOENIX
-	default "Birmanplus_Glinda"  if BOARD_AMD_BIRMANPLUS_GLINDA
+	default "Birmanplus_Strix"  if BOARD_AMD_BIRMANPLUS_STRIX
 
 config DEVICETREE
 	default "devicetree_phoenix.cb" if BOARD_AMD_BIRMANPLUS_PHOENIX
-	default "devicetree_glinda.cb"  if BOARD_AMD_BIRMANPLUS_GLINDA
+	default "devicetree_strix.cb"  if BOARD_AMD_BIRMANPLUS_STRIX
 
 config BIRMANPLUS_HAVE_MCHP_FW
 	bool "Have Microchip EC firmware?"
@@ -68,7 +68,7 @@ config ENABLE_EVAL_19V
 config ENABLE_SSD1_BIRMANPLUS
 	bool "Enable M.2 SSD1 Slot"
 	help
-	  Enable M.2 SSD1 Slot. For Glinda SoC this will downgrade
+	  Enable M.2 SSD1 Slot. For Strix SoC this will downgrade
 	  PCIe x8 slot to x4.
 
 choice

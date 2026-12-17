@@ -21,14 +21,21 @@ def main():
     c_args = ast.literal_eval(machine['built-in options']['c_args'])
     if not isinstance(c_args, list) or not all(isinstance(flag, str) for flag in c_args):
         raise ValueError('Expected a list of compiler arguments in the generated machine file')
-    command = ['meson', 'setup']
+    options = ['-Db_staticpic=false', '-DPlatKcfgDir='+args.config_dir,
+               '-DPlatKcfg='+args.config_name, '-Dc_args='+repr(c_args)]
     if (args.build_dir/'meson-private/coredata.dat').exists():
-        command.append('--reconfigure')
+        # Meson 1.5.x ignores updated -Dc_args on `meson setup --reconfigure`,
+        # retaining the initial compiler flags in build.ninja. Update the
+        # stored options with `meson configure` before reconfiguring.
+        subprocess.run(['meson', 'configure', str(args.build_dir), *options],
+                       check=True)
+        command = ['meson', 'setup', '--reconfigure']
+    else:
+        command = ['meson', 'setup']
     # Machine-file built-in defaults are otherwise retained from initial setup,
     # even after --reconfigure. Set the complete current list explicitly.
     command += ['--cross-file', str(args.cross_file), str(args.build_dir),
-                '-Db_staticpic=false', '-DPlatKcfgDir='+args.config_dir,
-                '-DPlatKcfg='+args.config_name, '-Dc_args='+repr(c_args)]
+                *options]
     subprocess.run(command, check=True)
 
 

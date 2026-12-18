@@ -10,7 +10,7 @@
 #define USECS_PER_MSEC (USECS_PER_SEC / MSECS_PER_SEC)
 
 /* The time structures are defined to be a representation of the time since
- * coreboot started executing one of its stages. The reason for using structures
+ * an arbitrary starting point. The reason for using structures
  * is to allow for changes in the future. The structures' details are exposed
  * so that the compiler can allocate space on the stack and use in other
  * structures. In other words, accessing any field within this structure
@@ -31,10 +31,10 @@ struct timeout_callback {
 	struct mono_time expiration;
 };
 
-/* Obtain the current monotonic time. The assumption is that the time counts
- * up from the value 0 with value 0 being the point when the timer was
- * initialized.  Additionally, the timer is assumed to only be valid for the
- * duration of the boot.
+/* Obtain the current monotonic time. Only the difference between two times is
+ * meaningful, as the value 0 may be before the timer was first read.
+ * Additionally, the timer is assumed to only be valid for the duration of the
+ * boot.
  *
  * Note that any implementations of timer_monotonic_get()
  * need to ensure its timesource does not roll over within 10 secs. The reason

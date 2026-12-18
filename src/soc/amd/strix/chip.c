@@ -55,7 +55,13 @@ static void soc_final(void *chip_info)
 }
 
 struct chip_operations soc_amd_strix_ops = {
+#if CONFIG(SOC_AMD_STRIX) && CONFIG(SOC_AMD_KRACKAN2E)
+	.name = "AMD Strix/Krackan2e SoC",
+#elif CONFIG(SOC_AMD_STRIX)
 	.name = "AMD Strix SoC",
+#elif CONFIG(SOC_AMD_KRACKAN2E)
+	.name = "AMD Krackan2e SoC",
+#endif
 	.init = soc_init,
 	.final = soc_final
 };

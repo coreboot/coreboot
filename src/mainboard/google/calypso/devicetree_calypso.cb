@@ -12,6 +12,10 @@ fw_config
 		option STORAGE_TYPE_NVME	1
 		option STORAGE_TYPE_UFS		2
 	end
+	field RAMDUMP_MODE 63 63
+		option RAMDUMP_MODE_MINIDUMP 0
+		option RAMDUMP_MODE_FULLDUMP 1
+	end
 end
 
 chip soc/qualcomm/calypso

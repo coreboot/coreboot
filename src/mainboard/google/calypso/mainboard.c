@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 
 #include "board.h"
+#include "display.h"
 
 #include <arch/cache.h>
 #include <bootmode.h>
@@ -11,10 +12,12 @@
 #include <console/uart.h>
 #include <delay.h>
 #include <device/device.h>
-#include "display.h"
+#include <device/mmio.h>
 #include <ec/google/chromeec/ec.h>
 #include <fw_config.h>
 #include <halt.h>
+#include <security/vboot/vboot_common.h>
+#include <soc/addressmap.h>
 #include <soc/cdt.h>
 #include <soc/clock.h>
 #include <soc/pcie.h>
@@ -29,6 +32,7 @@
 
 #define IMEM_STORAGE_SELECT_OFFSET 28
 #define DLOAD_STORAGE 0x02
+#define DLOAD_USB 0x00
 
 bool mainboard_needs_pcie_init(void)
 {
@@ -75,15 +79,49 @@ static void handle_low_power_charging_boot(enum boot_mode_t boot_mode)
 	launch_charger_applet(boot_mode);
 }
 
+/*
+ * Return true if fulldump mode is requested and allowed (Developer Mode,
+ * non-recovery, and CBI RAMDUMP_MODE set to fulldump); otherwise false
+ * (default POR minidump).
+ */
+static bool is_fulldump_mode(void)
+{
+	if (!vboot_developer_mode_enabled() || vboot_recovery_mode_enabled())
+		return false;
+
+	if (!CONFIG(FW_CONFIG) || !fw_config_is_provisioned()) {
+		printk(BIOS_WARNING,
+		       "FW_CONFIG is not provisioned, defaulting to minidump\n");
+		return false;
+	}
+
+	return fw_config_probe(FW_CONFIG(RAMDUMP_MODE, RAMDUMP_MODE_FULLDUMP));
+}
+
 static void qcom_set_dload_mode(void)
 {
 	if (!CONFIG(QC_RAMDUMP_ENABLE))
 		return;
 
-	printk(BIOS_DEBUG, "Setting ramdump mode to minidump\n");
-	clrsetbits32((void *)TCSR_BOOT_MISC_DETECT, DLOAD_BOTH, DLOAD_MINI_DUMP);
-	write32(_shared_imem + IMEM_STORAGE_SELECT_OFFSET, DLOAD_STORAGE);
-	dcache_clean_by_mva(_shared_imem + IMEM_STORAGE_SELECT_OFFSET, sizeof(uint32_t));
+	if (read32((void *)TCSR_BOOT_MISC_DETECT) & DLOAD_BOTH)
+		return;
+
+	uint32_t ramdump_mode;
+	uint32_t storage_type;
+
+	if (is_fulldump_mode()) {
+		printk(BIOS_DEBUG, "Setting ramdump mode to fulldump\n");
+		ramdump_mode = DLOAD_FULL_DUMP;
+		storage_type = DLOAD_USB;
+	} else {
+		printk(BIOS_DEBUG, "Setting ramdump mode to minidump\n");
+		ramdump_mode = DLOAD_MINI_DUMP;
+		storage_type = DLOAD_STORAGE;
+	}
+
+	clrsetbits32((void *)TCSR_BOOT_MISC_DETECT, DLOAD_BOTH, ramdump_mode);
+	write32(_shared_imem + IMEM_STORAGE_SELECT_OFFSET, storage_type);
+	dcache_clean_by_mva(_shared_imem + IMEM_STORAGE_SELECT_OFFSET, sizeof(storage_type));
 }
 
 static void mainboard_init(void *chip_info)

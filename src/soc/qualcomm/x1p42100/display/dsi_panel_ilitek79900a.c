@@ -125,7 +125,7 @@ const struct mdss_panel_ops *dsi_panel_ilitek79900a_get_ops(void)
 	ilitek79900a_ops.clk_cfg1_override      = 0x33; /* CLK_EN, CLK_EN_SEL, DSICLK_SEL=3 */
 	ilitek79900a_ops.traffic_mode           = 2;
 	ilitek79900a_ops.reset_pre_ms           = 2;
-	ilitek79900a_ops.reset_low_ms           = 10;
-	ilitek79900a_ops.reset_post_ms          = 24;
+	ilitek79900a_ops.reset_low_ms           = 5;
+	ilitek79900a_ops.reset_post_ms          = 10;
 	return &ilitek79900a_ops;
 }

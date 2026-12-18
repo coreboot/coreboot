@@ -4,4 +4,4 @@ config BOARD_AMD_BIRMANPLUS_PHOENIX
 	bool "->  BirmanPlus for Phoenix SoC"
 
 config BOARD_AMD_BIRMANPLUS_STRIX
-	bool "->  BirmanPlus for Strix SoC"
+	bool "->  BirmanPlus for Strix/Krackan2e SoC"

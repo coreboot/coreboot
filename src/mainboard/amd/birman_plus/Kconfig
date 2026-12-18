@@ -34,7 +34,7 @@ config MAINBOARD_DIR
 
 config MAINBOARD_PART_NUMBER
 	default "Birmanplus_Phoenix" if BOARD_AMD_BIRMANPLUS_PHOENIX
-	default "Birmanplus_Strix"  if BOARD_AMD_BIRMANPLUS_STRIX
+	default "Birmanplus_Strix_Krackan2e"  if BOARD_AMD_BIRMANPLUS_STRIX
 
 config DEVICETREE
 	default "devicetree_phoenix.cb" if BOARD_AMD_BIRMANPLUS_PHOENIX

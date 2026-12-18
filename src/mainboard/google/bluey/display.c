@@ -32,6 +32,9 @@
 
 #define BATTERY_CHARGING_SPLASH_TIMEOUT_MS (CONFIG_PLATFORM_POST_RENDER_DELAY_SEC * 1000)
 static struct stopwatch splash_sw;
+static struct stopwatch panel_bias_sw;
+static bool panel_bias_prepared;
+static enum cb_err panel_bias_status;
 
 /* Threshold for selecting lower-resolution assets */
 #define FHD_WIDTH_THRESHOLD		1920
@@ -212,18 +215,52 @@ static void handle_dsi_reset(bool power_on)
 	}
 }
 
+static enum cb_err panel_bias_enable(bool init_bus)
+{
+	if (init_bus)
+		i2c_init(PMIC_AW37503_BUS, I2C_SPEED_FAST);
+
+	if (aw37503_init(PMIC_AW37503_BUS) != CB_SUCCESS) {
+		printk(BIOS_ERR, "Display: AW37503 setup failed\n");
+		return CB_ERR;
+	}
+
+	if (CONFIG_MAINBOARD_GPIO_PIN_FOR_PANEL_BIAS) {
+		gpio_output(GPIO_PANEL_BIAS_EN, 1);
+		stopwatch_init_msecs_expire(&panel_bias_sw, PANEL_BIAS_POST_ON_MS);
+	}
+
+	return CB_SUCCESS;
+}
+
+void display_prepare_bias(void)
+{
+	if (!CONFIG(MAINBOARD_HAS_LCD_VOLTAGE_VIA_I2C))
+		return;
+
+	enum boot_mode_t boot_mode = get_boot_mode();
+
+	if (boot_mode != LB_BOOT_MODE_NORMAL && boot_mode != LB_BOOT_MODE_NO_BATTERY)
+		return;
+
+	if (!display_init_required() || (CONFIG(VBOOT_LID_SWITCH) && !get_lid_switch()))
+		return;
+
+	panel_bias_status = panel_bias_enable(false);
+	panel_bias_prepared = true;
+}
+
 static enum cb_err panel_power_on(void)
 {
 	if (CONFIG(MAINBOARD_HAS_LCD_VOLTAGE_VIA_I2C)) {
-		i2c_init(PMIC_AW37503_BUS, I2C_SPEED_FAST);
-		if (aw37503_init(PMIC_AW37503_BUS) != CB_SUCCESS) {
-			printk(BIOS_ERR, "Display: AW37503 setup failed\n");
+		if (!panel_bias_prepared) {
+			panel_bias_status = panel_bias_enable(true);
+			panel_bias_prepared = true;
+		}
+		if (panel_bias_status != CB_SUCCESS)
 			return CB_ERR;
-		}
-		if (CONFIG_MAINBOARD_GPIO_PIN_FOR_PANEL_BIAS) {
-			gpio_output(GPIO_PANEL_BIAS_EN, 1);
-			mdelay(PANEL_BIAS_POST_ON_MS);
-		}
+		if (CONFIG_MAINBOARD_GPIO_PIN_FOR_PANEL_BIAS)
+			stopwatch_wait_until_expired(&panel_bias_sw);
 	}
 
 	panel_backlight_control(true);
@@ -250,6 +287,7 @@ static void panel_power_off(void)
 			gpio_output(GPIO_PANEL_BIAS_EN, 0);
 			mdelay(PANEL_BIAS_POST_OFF_MS);
 		}
+		panel_bias_prepared = false;
 	}
 
 	if (CONFIG_MAINBOARD_GPIO_PIN_FOR_PANEL_AUX_POWER)

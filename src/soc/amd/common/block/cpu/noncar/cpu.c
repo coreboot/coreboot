@@ -120,11 +120,11 @@ unsigned int smbios_cpu_get_max_speed_mhz(void)
 }
 
 /*
- * On some SoCs like AMD Strix, multiple unique L3 cache blocks exist,
- * each with a distinct UID and possibly different sizes. The default
- * method assumes a single shared L3 cache across all cores, which is
- * inaccurate. This function aggregates sizes of all uniquely identified
- * L3 cache blocks to compute the correct total L3 size.
+ * On some SoCs, multiple unique L3 cache blocks exist, each with a
+ * distinct UID and possibly different sizes. The default method assumes
+ * a single shared L3 cache across all cores, which is inaccurate.
+ * This function aggregates sizes of all uniquely identified L3 cache
+ * blocks to compute the correct total L3 size.
  */
 bool soc_fill_cpu_cache_info(uint8_t level, struct cpu_cache_info *info)
 {

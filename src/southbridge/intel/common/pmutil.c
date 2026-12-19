@@ -95,22 +95,34 @@ void dump_smi_status(u32 smi_sts)
 }
 
 /**
- * @brief read and clear GPE0_STS
+ * @brief read GPE0_STS
  * @return GPE0_STS register
  */
-u64 reset_gpe0_status(void)
+static u64 read_gpe0_status(void)
 {
 	u32 reg_h = 0, reg_l;
 
 	reg_l = read_pmbase32(GPE0_STS);
 	if (GPE0_HAS_64_EVENTS)
 		reg_h = read_pmbase32(GPE0_STS + 4);
-	/* set status bits are cleared by writing 1 to them */
-	write_pmbase32(GPE0_STS, reg_l);
-	if (GPE0_HAS_64_EVENTS)
-		write_pmbase32(GPE0_STS + 4, reg_h);
 
 	return (((u64)reg_h) << 32) | reg_l;
+}
+
+/**
+ * @brief read and clear GPE0_STS
+ * @return GPE0_STS register
+ */
+u64 reset_gpe0_status(void)
+{
+	u64 reg = read_gpe0_status();
+
+	/* set status bits are cleared by writing 1 to them */
+	write_pmbase32(GPE0_STS, (u32)reg);
+	if (GPE0_HAS_64_EVENTS)
+		write_pmbase32(GPE0_STS + 4, (u32)(reg >> 32));
+
+	return reg;
 }
 
 void dump_gpe0_status(u64 gpe0_sts)
@@ -203,11 +215,16 @@ u16 reset_alt_gp_smi_status(void)
 	return reg16;
 }
 
-void dump_all_status(void)
+void dump_all_status(bool clear_wake_status)
 {
 	dump_smi_status(reset_smi_status());
-	dump_pm1_status(reset_pm1_status());
-	dump_gpe0_status(reset_gpe0_status());
+	if (clear_wake_status) {
+		dump_pm1_status(reset_pm1_status());
+		dump_gpe0_status(reset_gpe0_status());
+	} else {
+		dump_pm1_status(read_pmbase16(PM1_STS));
+		dump_gpe0_status(read_gpe0_status());
+	}
 	dump_alt_gp_smi_status(reset_alt_gp_smi_status());
 	dump_tco_status(reset_tco_status());
 }

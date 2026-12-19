@@ -326,6 +326,15 @@ static void southbridge_smi_pm1(void)
 {
 	u16 pm1_sts;
 
+	/*
+	 * The power button source can be pending while OSPM takes ownership,
+	 * e.g. on S3 resume. Leave PM1_STS untouched, it belongs to OSPM.
+	 */
+	if (read_pmbase32(PM1_CNT) & SCI_EN) {
+		printk(BIOS_DEBUG, "SMI#: PM1 event with OSPM active, ignoring\n");
+		return;
+	}
+
 	pm1_sts = reset_pm1_status();
 	dump_pm1_status(pm1_sts);
 

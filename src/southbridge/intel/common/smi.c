@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 
+#include <acpi/acpi.h>
 #include <device/device.h>
 #include <device/pci.h>
 #include <console/console.h>
@@ -70,7 +71,21 @@ void global_smi_enable(void)
 	if (smi_enabled())
 		return;
 
-	dump_all_status();
+	/*
+	 * Don't clear PM1_STS and GPE0_STS on S3 resume. OSPM needs them to
+	 * determine the wake source and to run the wake GPE's _Lxx method.
+	 */
+	dump_all_status(!acpi_is_wakeup_s3());
+
+	/*
+	 * SCI_EN is cleared in S3, but OSPM had it set before entering S3.
+	 * Restore it before enabling SMIs, so that the preserved wake events
+	 * (e.g. PWRBTN_STS) are routed to OSPM as SCI instead of triggering
+	 * the SMI handler, which would power off the system.
+	 */
+	if (acpi_is_wakeup_s3())
+		write_pmbase32(PM1_CNT, read_pmbase32(PM1_CNT) | SCI_EN);
+
 	smm_southbridge_enable(PWRBTN_EN | GBL_EN);
 }
 
@@ -79,9 +94,13 @@ void smm_southbridge_clear_state(void)
 	if (smi_enabled())
 		return;
 
-	/* Dump and clear status registers */
+	/* Clear status registers */
 	reset_smi_status();
-	reset_pm1_status();
 	reset_tco_status();
-	reset_gpe0_status();
+
+	/* PM1_STS and GPE0_STS hold the wake source on S3 resume */
+	if (!acpi_is_wakeup_s3()) {
+		reset_pm1_status();
+		reset_gpe0_status();
+	}
 }

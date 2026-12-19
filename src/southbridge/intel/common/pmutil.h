@@ -4,6 +4,7 @@
 #define INTEL_COMMON_PMUTIL_H
 
 #include <cpu/x86/smm.h>
+#include <types.h>
 
 #define GPE0_HAS_64_EVENTS \
 	(!(CONFIG(SOUTHBRIDGE_INTEL_I82801DX) || CONFIG(SOUTHBRIDGE_INTEL_I82801GX)))
@@ -128,7 +129,11 @@ void gpe0_mask(u32 clr, u32 set);
 void alt_gpi_mask(u16 clr, u16 set);
 void dump_alt_gp_smi_status(u16 alt_gp_smi_sts);
 u16 reset_alt_gp_smi_status(void);
-void dump_all_status(void);
+/*
+ * Dump and clear the SMI, PM1, GPE0, ALT_GP_SMI and TCO status registers.
+ * PM1_STS and GPE0_STS are only cleared when clear_wake_status is set.
+ */
+void dump_all_status(bool clear_wake_status);
 
 void southbridge_smm_xhci_sleep(u8 slp_type);
 void gpi_route_interrupt(u8 gpi, u8 mode);

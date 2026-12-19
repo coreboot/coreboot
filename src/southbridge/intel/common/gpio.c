@@ -183,7 +183,7 @@ static void gpio_set_gpio(gpio_t gpio_num)
 		return;
 
 	config |= GPIO_MODE_GPIO << bit;
-	outl(gpio_base + gpio_use_reg_offsets[index], config);
+	outl(config, gpio_base + gpio_use_reg_offsets[index]);
 }
 
 void gpio_input(gpio_t gpio_num)
@@ -208,7 +208,7 @@ void gpio_input(gpio_t gpio_num)
 		return;
 
 	config |= 1 << bit;
-	outl(gpio_base + gpio_io_reg_offsets[index], config);
+	outl(config, gpio_base + gpio_io_reg_offsets[index]);
 }
 
 void gpio_output(gpio_t gpio_num, int value)
@@ -234,7 +234,7 @@ void gpio_output(gpio_t gpio_num, int value)
 		return;
 
 	config &= ~(1 << bit);
-	outl(gpio_base + gpio_io_reg_offsets[index], config);
+	outl(config, gpio_base + gpio_io_reg_offsets[index]);
 
 	/* Set value again in case output register was gated */
 	gpio_set(gpio_num, value);
@@ -253,5 +253,5 @@ void gpio_invert(gpio_t gpio_num, bool invert)
 		config |= BIT(gpio_num);
 	else
 		config &= ~BIT(gpio_num);
-	outl(gpio_blink_reg, config);
+	outl(config, gpio_blink_reg);
 }

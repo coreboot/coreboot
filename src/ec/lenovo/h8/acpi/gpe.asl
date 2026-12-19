@@ -42,6 +42,7 @@ Scope (\_GPE)
 	Method (THINKPAD_EC_WAKE_GPE_METHOD, 0, NotSerialized)
 	{
 		Local0 = \_SB.PCI0.LPCB.EC.WAKE
+		Sleep (10)
 
 		/* Could have been waken up due to low battery */
 		Notify (\_SB.PCI0.LPCB.EC.BAT0, 0x80)

@@ -2,6 +2,7 @@
 
 #include "board.h"
 
+#include <arch/cache.h>
 #include <arch/stages.h>
 #include <bootmode.h>
 #include <cbmem.h>
@@ -23,6 +24,7 @@
 #include <soc/qupv3_spi_common.h>
 #include <soc/qup_se_handlers_common.h>
 #include <soc/shrm.h>
+#include <soc/symbols_common.h>
 #include <soc/watchdog.h>
 #include <timer.h>
 
@@ -31,6 +33,10 @@
 #define DELAY_FOR_BATT_RECOVERY_MODE (300 * 1000)
 #define DELAY_FOR_BATT_AT_FULL_ON_MODE (60 * 1000)
 #define BATT_RECOVERY_MODE_POLL_INTERVAL_MS 500 /* Poll every 500 ms */
+
+#define IMEM_BOOT_DEV_OFFSET 0x50
+#define IMEM_BOOT_DEV_NVME_HFAT_ONLY 0x18
+#define IMEM_BOOT_DEV_NVME_RAW 0x1c
 
 static enum boot_mode_t boot_mode = LB_BOOT_MODE_NORMAL;
 static bool battery_present = true;
@@ -44,6 +50,7 @@ static bool battery_is_full_charged = false;
 static bool chipset_dload_mode_active = false; /* Mode for crashlog */
 static bool below_trickle_battery_voltage = false;
 static bool do_load_soccp_fw = true;
+static bool nvme_present;
 
 /*
  * is_off_mode - Check if the system is booting due to an off-mode power event.
@@ -227,7 +234,7 @@ static void mainboard_setup_peripherals_early(void)
 /* Perform romstage late hardware initialization */
 static void mainboard_setup_peripherals_late(int mode)
 {
-	bool nvme_present = mainboard_nvme_present();
+	nvme_present = mainboard_nvme_present();
 	/*
 	 * Power on NVMe early so that the DDR init and other operations
 	 * that follow provide an organic >50ms delay before PCIe PERST
@@ -444,6 +451,35 @@ bool qclib_do_load_soccp_fw(void)
 	return false;
 }
 
+static bool is_minidump_dload_active(void)
+{
+	if (!CONFIG(QC_RAMDUMP_ENABLE) || !chipset_dload_mode_active)
+		return false;
+
+	return (read32((void *)TCSR_BOOT_MISC_DETECT) & DLOAD_BOTH) == DLOAD_MINI_DUMP;
+}
+
+/*
+ * XblRamdump.elf (QcLib) maps boot_device 0x18 to NVMe
+ * HFAT only and omits the RAW row, while 0x1c includes NVMe RAW before HFAT.
+ * Override 0x18 -> 0x1c in shared IMEM before qclib_rerun() until a fixed
+ * XblRamdump.elf lands.
+ */
+static void qcom_override_dload_boot_dev(void)
+{
+	if (!is_minidump_dload_active())
+		return;
+
+	uint32_t boot_dev = read32(_shared_imem + IMEM_BOOT_DEV_OFFSET);
+	if (boot_dev == IMEM_BOOT_DEV_NVME_HFAT_ONLY) {
+		write32(_shared_imem + IMEM_BOOT_DEV_OFFSET, IMEM_BOOT_DEV_NVME_RAW);
+		dcache_clean_by_mva(_shared_imem + IMEM_BOOT_DEV_OFFSET,
+				    sizeof(boot_dev));
+		printk(BIOS_INFO, "Overrode imem_boot_dev: 0x%x -> 0x%x\n",
+		       boot_dev, read32(_shared_imem + IMEM_BOOT_DEV_OFFSET));
+	}
+}
+
 void platform_romstage_postram(void)
 {
 	set_boot_mode(boot_mode);
@@ -460,6 +496,8 @@ void platform_romstage_postram(void)
 	/* Load SoCCP FW if absolutely necessary */
 	if (do_load_soccp_fw)
 		enable_fast_battery_charging();
+
+	qcom_override_dload_boot_dev();
 
 	qclib_rerun();
 

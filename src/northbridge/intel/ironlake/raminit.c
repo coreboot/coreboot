@@ -24,6 +24,7 @@
 #include <southbridge/intel/ibexpeak/me.h>
 #include <southbridge/intel/common/pmbase.h>
 #include <delay.h>
+#include <gpio.h>
 #include <types.h>
 
 #include "chip.h"
@@ -2851,9 +2852,9 @@ static void dmi_setup(void)
 
 	dmibar_setbits32(0xd68, 1 << 27);
 
-	outl((gav(inl(DEFAULT_GPIOBASE | 0x38)) & ~0x140000) | 0x400000,
-	     DEFAULT_GPIOBASE | 0x38);
-	gav(inb(DEFAULT_GPIOBASE | 0xe));	// = 0xfdcaff6e
+	gpio_set(50, 0);
+	gpio_set(52, 0);
+	gpio_set(54, 1);
 }
 
 void chipset_init(const bool s3resume)

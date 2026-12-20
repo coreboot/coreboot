@@ -8,6 +8,7 @@
 #include <device/pci.h>
 #include <device/pci_ids.h>
 #include <option.h>
+#include <southbridge/intel/common/gpio.h>
 #include <types.h>
 
 #include "chip.h"
@@ -180,7 +181,7 @@ static void sata_init(struct device *const dev)
 	/* SATA clock settings */
 	u32 sclkcg = 0;
 	if (config->sata_clock_request &&
-			!(inb(DEFAULT_GPIOBASE + 0x30) & (1 << (35 - 32))))
+			gpio_is_native(35))
 		sclkcg |= 1 << 30; /* Enable SATA clock request. */
 	/* Disable unused ports. */
 	sclkcg |= ((~config->sata_port_map) & 0x3f) << 24;

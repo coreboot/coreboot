@@ -4,6 +4,7 @@
 #include <device/device.h>
 #include <arch/io.h>
 #include <delay.h>
+#include <gpio.h>
 #include "dock.h"
 #include <southbridge/intel/i82801gx/i82801gx.h>
 #include <superio/nsc/pc87392/pc87392.h>
@@ -240,7 +241,7 @@ void dock_disconnect(void)
 
 int dock_present(void)
 {
-	return !((inw(DEFAULT_GPIOBASE + 0x0c) >> 13) & 1);
+	return !gpio_get(13);
 }
 
 int dock_ultrabay_device_present(void)

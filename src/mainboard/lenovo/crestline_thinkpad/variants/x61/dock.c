@@ -4,6 +4,7 @@
 #include <console/console.h>
 #include <arch/io.h>
 #include <delay.h>
+#include <gpio.h>
 #include <device/pnp_ops.h>
 #include <ec/acpi/ec.h>
 #include <ec/lenovo/h8/h8.h>
@@ -244,7 +245,7 @@ void dock_disconnect(void)
 
 int dock_present(void)
 {
-	return !((inw(DEFAULT_GPIOBASE + 0x0c) >> 13) & 1);
+	return !gpio_get(13);
 }
 
 /* The X61 only has an Ultrabay on the dock */

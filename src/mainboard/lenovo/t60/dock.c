@@ -3,6 +3,7 @@
 #include <device/device.h>
 #include <arch/io.h>
 #include <delay.h>
+#include <gpio.h>
 #include "dock.h"
 #include <superio/nsc/pc87384/pc87384.h>
 #include "ec/acpi/ec.h"
@@ -205,7 +206,7 @@ int dock_present(void)
 
 int legacy_io_present(void)
 {
-	return !(inb(DEFAULT_GPIOBASE + 0x0c) & 0x40);
+	return !gpio_get(6);
 }
 
 void legacy_io_init(void)

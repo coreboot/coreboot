@@ -5,6 +5,7 @@
 #include <ec/lenovo/pmh7/pmh7.h>
 #include <ec/lenovo/h8/h8.h>
 #include <ec/acpi/ec.h>
+#include <gpio.h>
 #include <northbridge/intel/i945/i945.h>
 #include <southbridge/intel/i82801gx/chip.h>
 #include <drivers/intel/gma/int15.h>
@@ -27,7 +28,7 @@ static void mainboard_init(struct device *dev)
 
 	idedev = pcidev_on_root(0x1f, 1);
 
-	if (!(inb(DEFAULT_GPIOBASE + 0x0c) & 0x40)) {
+	if (!gpio_get(6)) {
 		/* legacy I/O connected */
 		pmh7_ultrabay_power_enable(1);
 		ec_write(0x0c, 0x84);

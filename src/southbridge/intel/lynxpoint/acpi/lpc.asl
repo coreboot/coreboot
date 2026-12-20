@@ -149,13 +149,17 @@ Device (LPCB)
 			IO (Decode16, 0x80, 0x80, 0x1, 0x01) // Port 80 Post
 			IO (Decode16, 0x92, 0x92, 0x1, 0x01) // CPU Reserved
 			IO (Decode16, 0xb2, 0xb2, 0x1, 0x02) // SWSMI
+#if CONFIG(INTEL_LYNXPOINT_LP)
 			IO (Decode16, DEFAULT_PMBASE, DEFAULT_PMBASE, 0x1, 0xff)
+#else
+			IO (Decode16, DEFAULT_PMBASE, DEFAULT_PMBASE, 0x1, DEFAULT_PMSIZE)
+#endif
 
 #if !CONFIG(INTEL_LYNXPOINT_LP)
 			// LynxPoint-LP GPIO resources are defined in the
 			// SerialIO GPIO device and LynxPoint-H GPIO resources
 			// are defined here.
-			IO (Decode16, DEFAULT_GPIOBASE, DEFAULT_GPIOBASE, 0x1, 0x40)
+			IO (Decode16, DEFAULT_GPIOBASE, DEFAULT_GPIOBASE, 0x1, DEFAULT_GPIOSIZE)
 #endif
 		})
 

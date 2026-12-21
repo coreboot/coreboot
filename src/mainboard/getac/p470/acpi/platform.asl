@@ -34,7 +34,7 @@ Method(_PTS,1)
 Method(_WAK,1)
 {
 	// Enable GPS
-	GP11 = 1 // GPSE
+	\_SB.PCI0.STXS (11) // GPSE
 
 	// Wake from S3 or S4?
 	If ((Arg0 == 0x03) || (Arg0 == 0x04)) {

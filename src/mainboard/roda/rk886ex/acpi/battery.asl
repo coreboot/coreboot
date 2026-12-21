@@ -82,9 +82,9 @@ Device (BAT1)
 	{
 		Local0 = \_SB.PCI0.LPCB.EC0.QEVT
 		If (~Local0) {
-			GP38 = 0
+			\_SB.PCI0.CTXS (38)
 			Sleep(0x64)
-			Local0 = GP38
+			Local0 = \_SB.PCI0.GRXS (38)
 			If (~Local0) {
 				Local0 = RDW (0x0d)
 				If (Local0 != 0xeeee) {
@@ -222,9 +222,9 @@ Device (BAT2)
 	{
 		Local0 = \_SB.PCI0.LPCB.EC0.QEVT
 		If (~Local0) {
-			GP38 = 0
+			\_SB.PCI0.CTXS (38)
 			Sleep(0x64)
-			Local0 = GP38
+			Local0 = \_SB.PCI0.GRXS (38)
 			If (~Local0) {
 				Local0 = RDW (0x0d)
 				If (Local0 != 0xeeee) {

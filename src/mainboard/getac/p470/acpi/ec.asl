@@ -475,16 +475,16 @@ Scope(\_SB)
 			If (RFDV & 0x08) {
 				Local0 |= 0x08
 			}
-			If (GP15 & 0x01) {		// GDIS
+			If (\_SB.PCI0.GRXS (15)) {		// GDIS
 				Local0 |= 0x10
 			}
-			If (GP12 & 0x01) {		// WIFI Led (WLED)
+			If (\_SB.PCI0.GRXS (12)) {		// WIFI Led (WLED)
 				Local0 |= 0x20
 			}
 			If (BTEN & 0x01) {		// BlueTooth Enable
 				Local0 |= 0x40
 			}
-			If (GP10 & 0x01) {		// GPS Enable
+			If (\_SB.PCI0.GRXS (10)) {		// GPS Enable
 				Local0 |= 0x80
 			}
 
@@ -495,28 +495,28 @@ Scope(\_SB)
 		Method(SRFD, 1, Serialized)
 		{
 			If (Arg0 & 0x01) {
-				GP14 = 1		// GLED
-				GP15 = 1		// GDIS
+				\_SB.PCI0.STXS (14)		// GLED
+				\_SB.PCI0.STXS (15)		// GDIS
 			} Else {
-				GP14 = 0
-				GP15 = 0
+				\_SB.PCI0.CTXS (14)
+				\_SB.PCI0.CTXS (15)
 			}
 
 			/* WIFI */
 			If (Arg0 & 0x02) {
-				GP12 = 1		// WLED
-				GP25 = 1		// WLAN
+				\_SB.PCI0.STXS (12)		// WLED
+				\_SB.PCI0.STXS (25)		// WLAN
 			} Else {
-				GP12 = 0
-				GP25 = 0
+				\_SB.PCI0.CTXS (12)
+				\_SB.PCI0.CTXS (25)
 			}
 
 			/* Bluetooth */
 			If (Arg0 & 0x04) {
-				GP13 = 1		// BLED
+				\_SB.PCI0.STXS (13)		// BLED
 				BTEN = 1
 			} Else {
-				GP13 = 0		// BLED
+				\_SB.PCI0.CTXS (13)		// BLED
 				BTEN = 0
 			}
 			Return (0)
@@ -561,7 +561,7 @@ Scope(\_SB)
 		/* ??? */
 		Method(GTSD, 0, Serialized)
 		{
-			Return (GP19)	// TSDT
+			Return (\_SB.PCI0.GRXS (19))	// TSDT
 		}
 
 		/* Not even decent function names anymore? */
@@ -588,10 +588,10 @@ Scope(\_SB)
 			If (Arg0 & 0x01) {
 				TRAP(0xfc)
 
-				GP33 = 1		// CREN
+				\_SB.PCI0.STXS (33)		// CREN
 				Sleep(1500)
 
-				GP34 = 1		// CRRS
+				\_SB.PCI0.STXS (34)		// CRRS
 				Sleep(500)
 
 				Notify(^^PCI0.PATA, 0)
@@ -599,7 +599,7 @@ Scope(\_SB)
 			} Else {
 				TRAP(0xfb)
 				Sleep(1500)
-				GP33 = 0		// CREN
+				\_SB.PCI0.CTXS (33)		// CREN
 				Sleep(1500)
 				Notify(^^PCI0.PATA, 0)
 				Notify(^^PCI0.PATA.PRID, 0)
@@ -622,7 +622,7 @@ Scope(\_SB)
 					Notify(^^PCI0.PATA.PRID.DSK1, 1)
 					Notify(^^PCI0.PATA.PRID.DSK0, 1)
 					Sleep (1500)
-					GP33 = 0		// CREN
+					\_SB.PCI0.CTXS (33)		// CREN
 					Sleep (1500)
 					Notify(^^PCI0.PATA, 0)
 					Notify(^^PCI0.PATA.PRID.DSK1, 1)

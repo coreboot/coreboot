@@ -22,6 +22,7 @@ entries
 
 # coreboot config options: southbridge
 409	2	e	7	power_on_after_fail
+411	1	e	1	wake_on_lan
 
 # coreboot config options: bootloader
 #Used by ChromeOS:

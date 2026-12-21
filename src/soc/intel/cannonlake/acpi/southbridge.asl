@@ -45,3 +45,8 @@
 
 /* GbE 0:1f.6 */
 #include <soc/intel/common/block/acpi/acpi/pch_glan.asl>
+
+/* CPU PCIe root ports 0:1.0-0:1.2 */
+#if CONFIG(SOC_INTEL_CANNONLAKE_PCH_H)
+#include "peg.asl"
+#endif

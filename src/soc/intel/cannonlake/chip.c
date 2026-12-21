@@ -66,8 +66,17 @@ const char *soc_acpi_name(const struct device *dev)
 	if (dev->path.type != DEVICE_PATH_PCI)
 		return NULL;
 
+	/* Function 0 behind a PEG root port; devfn alone would match MCHC */
+	const struct device *port = dev->upstream->dev;
+	if (is_pci_dev_on_bus(port, 0) && PCI_SLOT(port->path.pci.devfn) == SA_DEV_SLOT_PEG &&
+	    PCI_FUNC(port->path.pci.devfn) <= 2)
+		return dev->path.pci.devfn == PCI_DEVFN(0, 0) ? "PEGP" : NULL;
+
 	switch (dev->path.pci.devfn) {
 	case SA_DEVFN_ROOT:	return "MCHC";
+	case SA_DEVFN_PEG0:	return "PEG0";
+	case SA_DEVFN_PEG1:	return "PEG1";
+	case SA_DEVFN_PEG2:	return "PEG2";
 	case SA_DEVFN_IGD:	return "GFX0";
 	case SA_DEVFN_TS:	return "TCPU";
 	case PCH_DEVFN_ISH:	return "ISHB";

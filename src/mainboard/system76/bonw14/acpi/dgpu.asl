@@ -1,13 +1,9 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 
-Device (\_SB.PCI0.PEG0)
+Scope (\_SB.PCI0.PEG0)
 {
-	Name (_ADR, 0x00010000)
-
-	Device (PEGP)
+	Scope (PEGP)
 	{
-		Name (_ADR, 0)
-
 		// Convert a byte to a hex string, trimming extra parts
 		Method (BHEX, 1)
 		{

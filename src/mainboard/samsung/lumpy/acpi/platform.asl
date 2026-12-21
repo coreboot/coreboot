@@ -6,43 +6,43 @@
 
 Method(_PTS,1)
 {
-	GP35 = 0  // Disable WLAN
-	GP38 = 0  // Disable WWAN
+	\_SB.PCI0.CTXS (35) // Disable WLAN
+	\_SB.PCI0.CTXS (38) // Disable WWAN
 
 	If (S33G) {
-		GP43 = 0  // Enable HSPA
+		\_SB.PCI0.CTXS (43) // Enable HSPA
 	} Else {
-		GP43 = 1   // Disable HSPA
+		\_SB.PCI0.STXS (43) // Disable HSPA
 	}
 
 	If (Arg0 == 3) {
 		// NVS has a flag to determine USB policy in S3
 		If (S3U0) {
-			GP47 = 1   // Enable USB0
+			\_SB.PCI0.STXS (47) // Enable USB0
 		} Else {
-			GP47 = 0  // Disable USB0
+			\_SB.PCI0.CTXS (47) // Disable USB0
 		}
 
 		// NVS has a flag to determine USB policy in S3
 		If (S3U1) {
-			GP56 = 1   // Enable USB1
+			\_SB.PCI0.STXS (56) // Enable USB1
 		} Else {
-			GP56 = 0  // Disable USB1
+			\_SB.PCI0.CTXS (56) // Disable USB1
 		}
 	}
 	If (Arg0 == 5) {
 		// NVS has a flag to determine USB policy in S5
 		If (S5U0) {
-			GP47 = 1   // Enable USB0
+			\_SB.PCI0.STXS (47) // Enable USB0
 		} Else {
-			GP47 = 0  // Disable USB0
+			\_SB.PCI0.CTXS (47) // Disable USB0
 		}
 
 		// NVS has a flag to determine USB policy in S5
 		If (S5U1) {
-			GP56 = 1   // Enable USB1
+			\_SB.PCI0.STXS (56) // Enable USB1
 		} Else {
-			GP56 = 0  // Disable USB1
+			\_SB.PCI0.CTXS (56) // Disable USB1
 		}
 	}
 }

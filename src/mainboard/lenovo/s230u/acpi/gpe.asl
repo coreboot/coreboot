@@ -16,29 +16,23 @@ Scope (_GPE)
 		}
 	}
 
-	Method (TINV, 2, Serialized) {
-		Local0 = 1 << Arg1
-		If (Arg0 == 0) {
-			Local0 = ~Local0
-			GIV0 &= Local0
-		} Else {
-			GIV0 |= Local0
-		}
-	}
-
 	/* Palm detect sensor 1 */
 	Method (_L12, 0, NotSerialized) {
-		// Invert trigger
-		TINV (GP02, 2)
+		Local0 = \_SB.PCI0.GRXS (2)
 
-		PNOT (GP02, 0)
+		// Invert trigger
+		\_SB.PCI0.SGIV (2, Local0)
+
+		PNOT (Local0, 0)
 	}
 
 	/* Palm detect sensor 2 */
 	Method (_L14, 0, NotSerialized) {
-		// Invert trigger
-		TINV (GP04, 4)
+		Local0 = \_SB.PCI0.GRXS (4)
 
-		PNOT (GP04, 1)
+		// Invert trigger
+		\_SB.PCI0.SGIV (4, Local0)
+
+		PNOT (Local0, 1)
 	}
 }

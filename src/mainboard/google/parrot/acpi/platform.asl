@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 
+#include <mainboard/google/parrot/onboard.h>
+
 /* The _PTS method (Prepare To Sleep) is called before the OS is
  * entering a sleep state. The sleep state number is passed in Arg0
  */
@@ -22,7 +24,7 @@ Method(_WAK,1)
 	}
 
 	/* Update LID status */
-	Local0 = GP15
+	Local0 = \_SB.PCI0.GRXS (GPIO_LID)
 	if (Local0 != \LIDS) {
 		\LIDS = Local0
 		Notify (\_SB.LID0, 0x80)

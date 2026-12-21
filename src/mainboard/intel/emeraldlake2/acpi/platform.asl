@@ -8,16 +8,16 @@ Method(_PTS,1)
 {
 	// NVS has a flag to determine USB policy in S3
 	if (S3U0) {
-		GP47 = 1   // Enable USB0
+		\_SB.PCI0.STXS (47) // Enable USB0
 	} Else {
-		GP47 = 0  // Disable USB0
+		\_SB.PCI0.CTXS (47) // Disable USB0
 	}
 
 	// NVS has a flag to determine USB policy in S3
 	if (S3U1) {
-		GP56 = 1   // Enable USB1
+		\_SB.PCI0.STXS (56) // Enable USB1
 	} Else {
-		GP56 = 0  // Disable USB1
+		\_SB.PCI0.CTXS (56) // Disable USB1
 	}
 }
 

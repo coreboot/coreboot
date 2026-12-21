@@ -8,10 +8,10 @@ Scope (\_GPE) {
 		/*
 		 * Invert the interrupt level bit for the lid GPIO
 		 * so we don't get another _SB.LID0 until the state
-		 * changes again. GIV1 is the interrupt level control
-		 * register for GPIO bits 15:8
+		 * changes again.
 		 */
-		GIV1 ^= 0x80
+		Local0 = \_SB.PCI0.GGIV (GPIO_LID)
+		\_SB.PCI0.SGIV (GPIO_LID, Local0 ^ 1)
 		Notify(\_SB.LID0,0x80)
 	}
 }
@@ -22,7 +22,7 @@ Scope (\_SB) {
 		Name(_HID, EisaId("PNP0C0D"))
 		Method(_LID, 0)
 		{
-			\LIDS = GP15
+			\LIDS = \_SB.PCI0.GRXS (GPIO_LID)
 			Return (\LIDS)
 		}
 	}
@@ -87,7 +87,7 @@ Scope (\_SB) {
 		/* Return lid state */
 		Method (LIDS)
 		{
-			Return (GP15)
+			Return (\_SB.PCI0.GRXS (GPIO_LID))
 		}
 	}
 

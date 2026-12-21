@@ -7,7 +7,7 @@
 Method(_PTS,1)
 {
 	/* Disable WWAN */
-	GP36 = 0
+	\_SB.PCI0.CTXS (36)
 }
 
 /* The _WAK method is called on system wakeup */

@@ -3,8 +3,8 @@
 Method(_WAK,1)
 {
 	/* Turn on radios */
-	GP33 = 1 /* WLBT_OFF_5# (To pin 5 of WiFi mPCIe) */
-	GP36 = 1 /* WLBT_OFF_51# (To pin 51 of WiFi mPCIe) */
+	\_SB.PCI0.STXS (33) /* WLBT_OFF_5# (To pin 5 of WiFi mPCIe) */
+	\_SB.PCI0.STXS (36) /* WLBT_OFF_51# (To pin 51 of WiFi mPCIe) */
 	/* There also is RF_OFF# on pin 20, controlled by the EC */
 
 	Return(Package(){0,0})
@@ -13,8 +13,8 @@ Method(_WAK,1)
 Method(_PTS,1)
 {
 	/* Turn off radios */
-	GP33 = 0 /* WLBT_OFF_5# (To pin 5 of WiFi mPCIe) */
-	GP36 = 0 /* WLBT_OFF_51# (To pin 51 of WiFi mPCIe) */
+	\_SB.PCI0.CTXS (33) /* WLBT_OFF_5# (To pin 5 of WiFi mPCIe) */
+	\_SB.PCI0.CTXS (36) /* WLBT_OFF_51# (To pin 51 of WiFi mPCIe) */
 	/* There also is RF_OFF# on pin 20, controlled by the EC */
 }
 

@@ -2875,7 +2875,9 @@ int main(int argc, char **argv)
 			struct partitioned_file *ecbfs;
 			const char *name;
 			bool created_new;
-		} image_regions[num_regions] = {};
+		} image_regions[num_regions];
+
+		memset(image_regions, 0, sizeof(image_regions));
 
 		bool seen_primary_cbfs = false;
 		char region_name_scratch[strlen(param.region_name) + 1];

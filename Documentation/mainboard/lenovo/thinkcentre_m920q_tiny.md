@@ -89,10 +89,6 @@ They can be flashed with following commands:
     flashrom -p ch341a_spi -w build/coreboot_flash_1.rom
     flashrom -p ch341a_spi -w build/coreboot_flash_2.rom -c "W25Q64JV-.Q"
 
-## Known issues
-
-- front audio jacks do not work
-
 ## Working
 
 Tested with edk2 payload (mrchromebox) and Ubuntu 22.04 (Linux 6.2.0):
@@ -103,6 +99,7 @@ Tested with edk2 payload (mrchromebox) and Ubuntu 22.04 (Linux 6.2.0):
 - Gigabit Ethernet
 - SATA
 - internal speaker
+- front headset and microphone jacks
 - TPM2.0
 - WiFi slot
 - HDMI

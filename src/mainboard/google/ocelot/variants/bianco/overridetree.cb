@@ -308,6 +308,9 @@ chip soc/intel/pantherlake
 					chip drivers/usb/acpi
 						register "desc" = ""User Facing Camera""
 						register "type" = "UPC_TYPE_INTERNAL"
+						register "has_power_resource" = "true"
+						register "enable_gpio" = "ACPI_GPIO_OUTPUT_ACTIVE_HIGH(GPP_E10)"
+						register "enable_delay_ms" = "20"
 						device ref usb2_port5 on end
 					end
 					chip drivers/usb/acpi

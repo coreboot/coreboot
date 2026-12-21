@@ -184,8 +184,8 @@ static const struct pad_config gpio_table[] = {
 	PAD_CFG_GPI_APIC_LOCK(GPP_E08, NONE, LEVEL, INVERT, LOCK_CONFIG),
 	/* GPP_E09:     USB_A_OC_ODL (NC) */
 	PAD_NC(GPP_E09, NONE),
-	/* GPP_E10:     SD_PE_PRSNT_L (NC) */
-	PAD_NC(GPP_E10, NONE),
+	/* GPP_E10:     CAM_EN */
+	PAD_CFG_GPO(GPP_E10, 1, DEEP),
 	/* GPP_E11:     GSPI_0_CLK_CPU_FPS (NC) */
 	PAD_NC(GPP_E11, NONE),
 	/* GPP_E12:     SOC_I2C_TCHPAD_SCL */

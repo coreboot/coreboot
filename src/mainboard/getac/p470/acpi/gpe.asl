@@ -12,12 +12,6 @@ Scope (_GPE)
 		// TODO
 	}
 
-	// Software GPE
-	Method (_L02, 0)
-	{
-		GPEC = 0
-	}
-
 	// USB1
 	Method (_L03, 0)
 	{

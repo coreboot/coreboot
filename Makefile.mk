@@ -1327,7 +1327,9 @@ endif
 
 # coreboot.pre doesn't follow the standard Make conventions. It gets modified
 # by multiple rules, and thus we can't compute the dependencies correctly.
-$(shell rm -f $(obj)/coreboot.pre)
+# Also remove coreboot.pre.ecbfs and coreboot.pre.tmp.ecbfs so stale ECBFS
+# files from prior or interrupted builds aren't carried over or nested by mv.
+$(shell rm -rf $(obj)/coreboot.pre $(obj)/coreboot.pre.ecbfs $(obj)/coreboot.pre.tmp.ecbfs)
 
 ifneq ($(CONFIG_UPDATE_IMAGE),y)
 $(obj)/coreboot.pre: $$(prebuilt-files) $(CBFSTOOL) $(obj)/fmap.fmap $(obj)/fmap.desc $(objcbfs)/bootblock.bin
@@ -1345,6 +1347,7 @@ else
 endif # ifneq ($(CONFIG_INTEL_TOP_SWAP_SEPARATE_REGIONS),y)
 	$(prebuild-files) true
 	mv $@.tmp $@
+	[ ! -d $@.tmp.ecbfs ] || mv $@.tmp.ecbfs $@.ecbfs
 else # ifneq ($(CONFIG_UPDATE_IMAGE),y)
 .PHONY: $(obj)/coreboot.pre
 $(obj)/coreboot.pre: $$(prebuilt-files) $(CBFSTOOL)
@@ -1352,8 +1355,10 @@ $(obj)/coreboot.pre: $$(prebuilt-files) $(CBFSTOOL)
 	(echo "Error: You have UPDATE_IMAGE set in Kconfig, but have no existing image to update." && \
 	echo "Exiting." && \
 	false)
+	[ ! -d $(obj)/coreboot.rom.ecbfs ] || mv $(obj)/coreboot.rom.ecbfs $@.tmp.ecbfs
 	$(prebuild-files) true
 	mv $@.tmp $@
+	[ ! -d $@.tmp.ecbfs ] || mv $@.tmp.ecbfs $@.ecbfs
 endif # ifneq ($(CONFIG_UPDATE_IMAGE),y)
 
 ifeq ($(CONFIG_HAVE_REFCODE_BLOB),y)
@@ -1388,6 +1393,8 @@ ifeq ($(CONFIG_INTEL_ADD_TOP_SWAP_BOOTBLOCK),y)
 endif # CONFIG_INTEL_ADD_TOP_SWAP_BOOTBLOCK
 endif # CONFIG_CPU_INTEL_FIRMWARE_INTERFACE_TABLE
 	mv $@.tmp $@
+	rm -rf $@.ecbfs
+	[ ! -d $(obj)/coreboot.pre.ecbfs ] || mv $(obj)/coreboot.pre.ecbfs $@.ecbfs
 	@printf "    CBFSLAYOUT  $(subst $(obj)/,,$(@))\n\n"
 	$(CBFSTOOL) $@ layout
 	@printf "    CBFSPRINT  $(subst $(obj)/,,$(@))\n\n"

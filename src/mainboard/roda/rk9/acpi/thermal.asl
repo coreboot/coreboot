@@ -1,9 +1,28 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 
+#include <southbridge/intel/i82801ix/i82801ix.h>
+
 // Thermal Zone
 
 Scope (\_TZ)
 {
+	/*
+	 * Force CPU throttling
+	 * Arg0 - 1 to force throttling, 0 to stop it
+	 */
+	Method (FTHR, 1, Serialized)
+	{
+		/* PROC_CNT, FORCE_THTL is bit 8 */
+		Local0 = DEFAULT_PMBASE + 0x11
+		OperationRegion (PCNT, SystemIO, Local0, 1)
+		Field (PCNT, ByteAcc, NoLock, Preserve)
+		{
+			THRO, 1,
+		}
+
+		THRO = Arg0
+	}
+
 	/* degree Celsius to deci-Kelvin (ACPI temperature unit) */
 	Method(C2dK, 1) {
 		Local0 = 2732 + Arg0 * 10
@@ -48,12 +67,12 @@ Scope (\_TZ)
 			}
 
 			If (\_SB.PCI0.LPCB.EC0.ALRL) {
-				THRO = 0
+				FTHR (0)
 				\_SB.PCI0.LPCB.EC0.ALRL = 0
 			}
 
 			If (\_SB.PCI0.LPCB.EC0.ALRH) {
-				THRO = 1
+				FTHR (1)
 				\_SB.PCI0.LPCB.EC0.ALRH = 0
 			}
 

@@ -4,20 +4,6 @@
 
 Scope(\)
 {
-	// ICH9 Power Management Registers, located at PMBASE (0x1f.0 0x40.l)
-	OperationRegion(PMIO, SystemIO, DEFAULT_PMBASE, 0x80)
-	Field(PMIO, ByteAcc, NoLock, Preserve)
-	{
-		Offset(0x11),
-		THRO, 1,	// force thermal throttling
-		Offset(0x42),	// General Purpose Control
-		, 1,		// skip 1 bit
-		GPEC, 1,	// TCO status
-		Offset(0x64),
-		, 9,		// skip 9 more bits
-		SCIS, 1		// TCO DMI status
-	}
-
 	// FIXME: purposes of the GPIOs (comments) are probably wrong
 	// ICH9 GPIO IO mapped registers (0x1f.0 reg 0x48.l)
 	OperationRegion(GPIO, SystemIO, DEFAULT_GPIOBASE, 0x3c)

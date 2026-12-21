@@ -12,11 +12,11 @@ Scope (\_SB)
 		{
 			if (Arg0) {
 			   /* connect dock */
-			   \GP28 = 1
+			   \_SB.PCI0.STXS (28)
 			   \_SB.PCI0.LPCB.EC.DKR1 = 1
 			} else {
 			   /* disconnect dock */
-			   \GP28 = 0
+			   \_SB.PCI0.CTXS (28)
 			   \_SB.PCI0.LPCB.EC.DKR1 = 0
 			}
 			Local0 = Arg0 ^ \_SB.PCI0.LPCB.EC.DKR1
@@ -35,7 +35,8 @@ Scope (\_SB)
 			Local0 = G_ID
 			if (Local0 == 0xFFFFFFFF)
 			{
-				Local0 = GP02 | (GP03 << 1) | (GP04 << 2)
+				Local0 = \_SB.PCI0.GRXS (2) | (\_SB.PCI0.GRXS (3) << 1) |
+					 (\_SB.PCI0.GRXS (4) << 2)
 				If (Local0 == 0x00)
 				{
 					Local0 = 0x03

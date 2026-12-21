@@ -12,11 +12,11 @@ Scope (\_SB)
 		{
 			if (Arg0) {
 			   /* connect dock */
-			   \GP28 = 1
+			   \_SB.PCI0.STXS (28)
 			   \_SB.PCI0.LPCB.EC.DKR1 = 1
 			} else {
 			   /* disconnect dock */
-			   \GP28 = 0
+			   \_SB.PCI0.CTXS (28)
 			   \_SB.PCI0.LPCB.EC.DKR1 = 0
 			}
 			Local0 = Arg0 ^ \_SB.PCI0.LPCB.EC.DKR1

@@ -57,12 +57,12 @@ chip soc/intel/pantherlake
 
 	register "usb2_ports[0]" = "USB2_PORT_TYPE_C(OC_SKIP)" # USB2_1: USB2_C0
 	register "usb2_ports[1]" = "USB2_PORT_TYPE_C(OC_SKIP)" # USB2_2: USB2_C1
-	register "usb2_ports[2]" = "USB2_PORT_MID(OC_SKIP)" # USB2_3: USB2_A1
+	register "usb2_ports[2]" = "USB2_PORT_MID(OC0)" # USB2_3: USB2_A1
 	register "usb2_ports[4]" = "USB2_PORT_MID(OC_SKIP)" # USB2_5: UFC (USB2 Camera)
 	register "usb2_ports[5]" = "USB2_PORT_MID(OC_SKIP)" # USB2_6: Fingerprint
 	register "usb2_ports[7]" = "USB2_PORT_MID(OC_SKIP)" # USB2_8: BT
 
-	register "usb3_ports[0]" = "USB3_PORT_TX_CFG(OC_SKIP, 0x4)" # USB3.2 x1 Type-A/
+	register "usb3_ports[0]" = "USB3_PORT_TX_CFG(OC0, 0x4)" # USB3.2 x1 Type-A/
 
 	register "tcss_ports[0]" = "TCSS_PORT_DEFAULT(OC_SKIP)" # Type-C Port 1 (Virtual OC)
 	register "tcss_ports[1]" = "TCSS_PORT_DEFAULT(OC_SKIP)" # Type-C Port 2 (Virtual OC)

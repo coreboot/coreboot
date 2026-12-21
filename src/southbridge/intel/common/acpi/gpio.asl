@@ -2,129 +2,92 @@
 
 #define ICH10_COMPATIBLE (CONFIG_SOUTHBRIDGE_INTEL_COMMON_NUM_GPIOS >= 64)
 
+/*
+ * Get the I/O address of the GPIO level register of a bank
+ * Arg0 - GPIO Number
+ * Returns: I/O address, or 0 for an invalid GPIO
+ *
+ * The level registers are accessed through method local operation regions,
+ * which only exist while the method runs. That keeps the OS from reporting
+ * a resource conflict with its own GPIO driver.
+ */
+Method (GLVA, 1)
+{
+	/* Ignore invalid GPIO offsets */
+	If (Arg0 > CONFIG_SOUTHBRIDGE_INTEL_COMMON_NUM_GPIOS)
+	{
+		Debug = "Invalid GPIO offset"
+		Return (0)
+	}
+
+	Local0 = Arg0 >> 5
+	If (Local0 == 0)
+	{
+		Return (DEFAULT_GPIOBASE + 0x0c)	// GPIO Level
+	}
+	ElseIf (Local0 == 1)
+	{
+		Return (DEFAULT_GPIOBASE + 0x38)	// GPIO Level2
+	}
 #if ICH10_COMPATIBLE
-
-/* 3 GPIO banks */
-OperationRegion (GPLV, SystemIO, DEFAULT_GPIOBASE, 0x6c)
-Field (GPLV, AnyAcc, NoLock, Preserve)
-{
-	Offset(0x0c),	// GPIO Level
-	LVL0, 32,
-	Offset(0x38),	// GPIO Level2
-	LVL1, 32,
-	Offset(0x48),	// GPIO Level3
-	LVL2, 12,
-}
-
-#else
-
-/* 2 GPIO banks */
-OperationRegion (GPLV, SystemIO, DEFAULT_GPIOBASE, 0x40)
-Field (GPLV, AnyAcc, NoLock, Preserve)
-{
-	Offset(0x0c),	// GPIO Level
-	LVL0, 32,
-	Offset(0x38),	// GPIO Level2
-	LVL1, 32,
-}
-
+	ElseIf (Local0 == 2)
+	{
+		Return (DEFAULT_GPIOBASE + 0x48)	// GPIO Level3
+	}
 #endif
+	Return (0)
+}
 
 /*
  * Get GPIO level
  * Arg0 - GPIO Number
  * Returns: Level
  */
-Method (GLVL, 0x1)
+Method (GLVL, 1, Serialized)
 {
-	/* Ignore invalid GPIO offsets */
-	If (Arg0 > CONFIG_SOUTHBRIDGE_INTEL_COMMON_NUM_GPIOS)
-	{
-		Debug = "Invalid GPIO offset"
-		Return (0)
-	}
-
-	Local0 = Arg0 >> 5
+	Local0 = GLVA (Arg0)
 	If (Local0 == 0)
 	{
-		Local1 = LVL0
-	}
-	ElseIf (Local0 == 1)
-	{
-		Local1 = LVL1
-	}
-#if ICH10_COMPATIBLE
-	ElseIf (Local0 == 2)
-	{
-		Local1 = LVL2
-	}
-#endif
-	Else
-	{
 		Return (0)
 	}
 
-	Local0 = Local1 >> (Arg0 & 0x1f)
-	Return (Local0 & 1)
+	OperationRegion (GPLV, SystemIO, Local0, 4)
+	Field (GPLV, DWordAcc, NoLock, Preserve)
+	{
+		LVL, 32,
+	}
+
+	Local1 = LVL >> (Arg0 & 0x1f)
+	Return (Local1 & 1)
 }
 
 /*
  * Set GPIO level
  * Arg0 - GPIO Number
- * Arg0 - Level
+ * Arg1 - Level
  */
-Method (SLVL, 0x2)
+Method (SLVL, 2, Serialized)
 {
-	/* Ignore invalid GPIO offsets */
-	If (Arg0 > CONFIG_SOUTHBRIDGE_INTEL_COMMON_NUM_GPIOS)
+	Local0 = GLVA (Arg0)
+	If (Local0 == 0)
 	{
-		Debug = "Invalid GPIO offset"
 		Return ()
 	}
 
-	Local0 = Arg0 >> 5
-	If (Local0 == 0)
+	OperationRegion (GPLV, SystemIO, Local0, 4)
+	Field (GPLV, DWordAcc, NoLock, Preserve)
 	{
-		Local1 = LVL0
-	}
-	ElseIf (Local0 == 1)
-	{
-		Local1 = LVL1
-	}
-#if ICH10_COMPATIBLE
-	ElseIf (Local0 == 2)
-	{
-		Local1 = LVL2
-	}
-#endif
-	Else
-	{
-		Return ()
+		LVL, 32,
 	}
 
 	If (Arg1 == 0)
 	{
-		Local1 &= ~(1 << (Arg0 & 0x1f))
+		LVL &= ~(1 << (Arg0 & 0x1f))
 	}
 	Else
 	{
-		Local1 |= 1 << (Arg0 & 0x1f)
+		LVL |= 1 << (Arg0 & 0x1f)
 	}
-
-	If (Local0 == 0)
-	{
-		LVL0 = Local1
-	}
-	ElseIf (Local0 == 1)
-	{
-		LVL1 = Local1
-	}
-#if ICH10_COMPATIBLE
-	ElseIf (Local0 == 2)
-	{
-		LVL2 = Local1
-	}
-#endif
 }
 
 /*

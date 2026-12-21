@@ -133,7 +133,7 @@ const char *soc_acpi_name(const struct device *dev)
 	case PCH_DEVFN_HDA:	return "HDAS";
 	case PCH_DEVFN_SMBUS:	return "SBUS";
 	case PCH_DEVFN_SPI:	return "FSPI";
-	case PCH_DEVFN_GBE:	return "IGBE";
+	case PCH_DEVFN_GBE:	return "GLAN";
 	case PCH_DEVFN_TRACEHUB:return "THUB";
 	}
 

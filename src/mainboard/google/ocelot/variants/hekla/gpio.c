@@ -157,8 +157,8 @@ static const struct pad_config gpio_table[] = {
 	PAD_CFG_GPO(GPP_D16, 1, DEEP),
 	/* GPP_D17:     Not used  */
 	PAD_NC(GPP_D17, NONE),
-	/* GPP_D19:     EN_TCHSCR_PWR ==> TOUCH_ENABLE */
-	PAD_CFG_GPO(GPP_D19, 1, PLTRST),
+	/* GPP_D19:     SOC_TCHSCR_REPORT_EN */
+	PAD_CFG_GPO(GPP_D19, 0, PLTRST),
 	/* GPP_D21:     Not used */
 	PAD_NC(GPP_D21, NONE),
 
@@ -221,8 +221,8 @@ static const struct pad_config gpio_table[] = {
 	PAD_NC(GPP_F06, NONE),
 	/* GPP_F07:     Not used */
 	PAD_NC(GPP_F07, NONE),
-	/* GPP_F08:     EN_TCHSCR_PWR */
-	PAD_CFG_GPO(GPP_F08, 1, PLTRST),
+	/* GPP_F08:     EN_TCHSCR_PWR on board_id < 2 (set in fw_config.c) */
+	PAD_NC(GPP_F08, NONE),
 	/* GPP_F09:     NC */
 	PAD_NC(GPP_F09, NONE),
 	/* GPP_F10:     NC */
@@ -238,7 +238,7 @@ static const struct pad_config gpio_table[] = {
 	/* GPP_F15:     NC */
 	PAD_NC(GPP_F15, NONE),
 	/* GPP_F16:     TCHSCR_RST_ODL */
-	PAD_CFG_GPO(GPP_F16, 1, DEEP),
+	PAD_CFG_GPO(GPP_F16, 0, DEEP),
 	/* GPP_F17:     NC */
 	PAD_NC(GPP_F17, NONE),
 	/* GPP_F18:     TCHSCR_INT_ODL */
@@ -247,7 +247,7 @@ static const struct pad_config gpio_table[] = {
 	PAD_NC(GPP_F19, NONE),
 	/* GPP_F20:     EC_SOC_REC_SWITCH_ODL */
 	PAD_CFG_GPI(GPP_F20, NONE, DEEP),
-	/* GPP_F22:     NC */
+	/* GPP_F22:     EN_TCHSCR_PWR on board_id >= 2 (set in fw_config.c) */
 	PAD_NC(GPP_F22, NONE),
 
 	/* GPP_H00:     Not used */
@@ -340,7 +340,7 @@ static const struct pad_config gpio_table[] = {
 	/* GPP_VGPIO3_THC0: THC0_WOT */
 	PAD_CFG_GPI_APIC_DRIVER(GPP_VGPIO3_THC0, NONE, PLTRST, LEVEL, NONE),
 	/* GPP_VGPIO3_THC1: THC1_WOT */
-	PAD_CFG_GPI_APIC_DRIVER(GPP_VGPIO3_THC1, NONE, PLTRST, LEVEL, NONE),
+	PAD_NC(GPP_VGPIO3_THC1, NONE),
 };
 
 /* Early pad configuration in bootblock */
@@ -361,8 +361,6 @@ static const struct pad_config early_gpio_table[] = {
 	/* GPP_E14:     GSC_SOC_INT_ODL */
 	PAD_CFG_GPI_APIC(GPP_E14, NONE, PLTRST, LEVEL, INVERT),
 
-	/* GPP_F08:     EN_TCHSCR_PWR */
-	PAD_CFG_GPO(GPP_F08, 1, DEEP),
 	/* GPP_F16:     TCHSCR_RST_ODL */
 	PAD_CFG_GPO(GPP_F16, 0, DEEP),
 

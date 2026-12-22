@@ -426,27 +426,29 @@ chip soc/intel/pantherlake
 			end
 		end #Trackpad
 		device ref thc1 on
-			register "thc_wake_on_touch[1]" = "true"
+			register "thc_wake_on_touch[1]" = "false"
 			register "thc_mode[1]" = "THC_HID_I2C_MODE"
 			chip drivers/intel/touch
 				register "name" = "INTEL_THC1_NAME"
 				register "mode" = "THC_HID_I2C_MODE"
-				register "dev_hidi2c.hid" = ""ILIT2901""
-				register "dev_hidi2c.cid" = ""PNP0C50""
-				register "dev_hidi2c.intf.hidi2c.addr" = "0x41"
-				register "dev_hidi2c.intf.hidi2c.descriptor_address" = "0x0001"
-				register "dev_hidi2c.intf.hidi2c.interrupt_delay_value" = "100"
-				register "dev_hidi2c.intf.hidi2c.max_frame_size_value" = "128"
 				register "soc_hidi2c.fm_scl_low_period" = "138"
 				register "soc_hidi2c.fm_scl_high_period" = "130"
-				register "enable_gpio" = "ACPI_GPIO_OUTPUT_ACTIVE_HIGH(GPP_F08)"
+				register "reset_gpio" = "ACPI_GPIO_OUTPUT_ACTIVE_LOW(GPP_F16)"
+				# NOTE: Static default for DVT+ boards; variant.c overrides to
+				# GPP_F08 on pre-DVT boards based on board id.
+				register "enable_gpio" = "ACPI_GPIO_OUTPUT_ACTIVE_HIGH(GPP_F22)"
+				register "enable_delay_ms" = "5"
+				register "enable_off_delay_ms" = "50"
+				register "reset_delay_ms"  = "100"
+				register "reset_off_delay_ms" = "5"
 				register "report_gpio" = "ACPI_GPIO_OUTPUT_ACTIVE_HIGH(GPP_D19)"
-				register "wake_on_touch" = "true"
-				# NOTE: Use GpioInt() in _CRS and does not use GPE.
-				register "wake_gpio" = "ACPI_GPIO_IRQ_LEVEL_LOW_WAKE(GPP_VGPIO3_THC1)"
+				# Keep in sync with i2c5 stop_delay_ms/stop_off_delay_ms.
+				register "report_delay_ms" = "100"
+				register "report_off_delay_ms" = "5"
+				register "wake_on_touch" = "false"
 				register "active_ltr" = "1"
 				register "idle_ltr" = "0"
-				register "connected_device" = "TH_SENSOR_GENERIC"
+				register "connected_device" = "TH_SENSOR_ILITEK"
 				register "add_acpi_dma_property" = "true"
 				device generic 0 alias thc1_touchscreen on
 					probe TOUCHSCREEN_SOC_INTERFACE TOUCHSCREEN_SOC_INTERFACE_I2C_THC
@@ -507,17 +509,19 @@ chip soc/intel/pantherlake
 				register "generic.hid" = ""ILIT2901""
 				register "generic.desc" = ""ILI Touchscreen""
 				register "generic.irq" = "ACPI_IRQ_LEVEL_LOW(GPP_F18_IRQ)"
-				register "generic.wake" = "GPE0_DW1_18"
 				register "generic.probed" = "1"
 				register "generic.reset_gpio" = "ACPI_GPIO_OUTPUT_ACTIVE_LOW(GPP_F16)"
-				register "generic.reset_delay_ms" = "10"
-				register "generic.reset_off_delay_ms" = "4"
-				register "generic.enable_gpio" = "ACPI_GPIO_OUTPUT_ACTIVE_HIGH(GPP_F08)"
-				register "generic.enable_delay_ms" = "12"
+				register "generic.reset_delay_ms" = "100"
+				register "generic.reset_off_delay_ms" = "5"
+				register "generic.enable_gpio" = "ACPI_GPIO_OUTPUT_ACTIVE_HIGH(GPP_F22)"
+				register "generic.enable_delay_ms" = "5"
+				# Keep in sync with thc1 enable_off_delay_ms.
+				register "generic.enable_off_delay_ms" = "50"
 				register "generic.stop_gpio" = "ACPI_GPIO_OUTPUT_ACTIVE_LOW(GPP_D19)"
-				register "generic.stop_delay_ms" = "105"
+				register "generic.stop_delay_ms" = "100"
 				register "generic.stop_off_delay_ms" = "5"
 				register "generic.has_power_resource" = "1"
+				register "generic.use_gpio_for_status" = "true"
 				register "hid_desc_reg_offset" = "0x01"
 				device i2c 41 alias i2c5_touchscreen on
 					probe TOUCHSCREEN_SOC_INTERFACE TOUCHSCREEN_SOC_INTERFACE_I2C_LPSS

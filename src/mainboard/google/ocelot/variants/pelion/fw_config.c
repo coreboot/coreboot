@@ -11,17 +11,16 @@
 /* t: table */
 #define GPIO_CONFIGURE_PADS(t) gpio_configure_pads(t, ARRAY_SIZE(t))
 
-/* Gen4 NVME: at the top M.2 slot */
+/* Gen4 NVMe SSD */
 static const struct pad_config pre_mem_gen4_ssd_pwr_pads[] = {
-	/* GPP_H18:     GEN4_SSD_PWREN */
+	/* GPP_H18:     EN_PP3300_SSD */
 	PAD_CFG_GPO(GPP_H18, 1, PLTRST),
-	/* GPP_A08:     M2_GEN4_SSD_RESET_N */
-	PAD_CFG_GPO(GPP_A08, 1, PLTRST),
 };
 
-/* GPP_H18 and GPP_A08 are configured in pre_mem_gen4_ssd_pwr_pads */
 static const struct pad_config gen4_ssd_pads[] = {
-	/* GPP_C12:    CLKREQ3_X4_GEN4_M2_SSD_N */
+	/* GPP_A08:     SSD_PERST_L */
+	PAD_CFG_GPO(GPP_A08, 1, PLTRST),
+	/* GPP_C12:     SSD_PCIE_CLKREQ_ODL */
 	PAD_CFG_NF(GPP_C12, NONE, DEEP, NF1),
 };
 

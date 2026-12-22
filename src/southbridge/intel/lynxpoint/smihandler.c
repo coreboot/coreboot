@@ -15,7 +15,6 @@
 #include <drivers/intel/gma/i915_reg.h>
 #include <elog.h>
 #include <halt.h>
-#include <northbridge/intel/haswell/haswell.h>
 #include <option.h>
 #include <smmstore.h>
 #include <soc/nvs.h>

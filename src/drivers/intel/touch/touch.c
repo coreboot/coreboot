@@ -10,6 +10,7 @@
 #include "chip.h"
 #include "elan.h"
 #include "hynitron.h"
+#include "ilitek.h"
 #include "wacom.h"
 
 /* _DSM Method UUIDs */
@@ -48,6 +49,7 @@ static const struct drivers_intel_touch_config *get_driver_config(const struct d
 	case TH_SENSOR_HYNITRON: return &hynitron_touch_config;
 	case TH_SENSOR_GENERIC:  return config;
 	case TH_SENSOR_NONE:     return NULL;
+	case TH_SENSOR_ILITEK:   return &ilitek_touch_config;
 	/* no default so that we get an error in case someone forgets to add a case here */
 	}
 	return NULL;

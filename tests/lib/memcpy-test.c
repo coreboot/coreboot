@@ -175,6 +175,62 @@ static void test_memcpy_copy_part_of_itself_to_itself(void **state)
 	assert_memory_equal(s->buffer_to + sz, s->helper_buffer + sz, offset);
 }
 
+static void test_memcpy_checked_copy(void **state)
+{
+	const u8 src[] = { 1, 2, 3 };
+	const u8 expected[] = { 1, 2, 3, 0xff };
+	u8 dest[] = { 0xff, 0xff, 0xff, 0xff };
+
+	assert_true(memcpy_checked(dest, sizeof(dest), src, sizeof(src), sizeof(src)));
+	assert_memory_equal(dest, expected, sizeof(dest));
+}
+
+static void test_memcpy_checked_short_buffers(void **state)
+{
+	const u8 src[] = { 1, 2, 3 };
+	const u8 expected[] = { 0xff, 0xff, 0xff };
+	u8 dest[] = { 0xff, 0xff, 0xff };
+
+	assert_false(memcpy_checked(dest, sizeof(dest) - 1, src, sizeof(src), sizeof(src)));
+	assert_memory_equal(dest, expected, sizeof(dest));
+	assert_false(memcpy_checked(dest, sizeof(dest), src, sizeof(src) - 1, sizeof(src)));
+	assert_memory_equal(dest, expected, sizeof(dest));
+	assert_false(memcpy_checked(dest, sizeof(dest), src, sizeof(src), SIZE_MAX));
+	assert_memory_equal(dest, expected, sizeof(dest));
+}
+
+static void test_memcpy_checked_null_and_zero(void **state)
+{
+	const u8 src = 1;
+	u8 dest = 0xff;
+
+	assert_false(memcpy_checked(&dest, sizeof(dest), NULL, 1, 1));
+	assert_false(memcpy_checked(NULL, 1, &src, sizeof(src), 1));
+	assert_true(memcpy_checked(&dest, sizeof(dest), NULL, 0, 0));
+	assert_true(memcpy_checked(NULL, 0, NULL, 0, 0));
+	assert_int_equal(dest, 0xff);
+}
+
+static void test_memcpy_checked_overlap(void **state)
+{
+	const u8 expected[] = { 1, 2, 3, 4 };
+	u8 buf[] = { 1, 2, 3, 4 };
+
+	assert_false(memcpy_checked(buf + 1, sizeof(buf) - 1, buf, sizeof(buf), 3));
+	assert_false(memcpy_checked(buf, sizeof(buf), buf + 1, sizeof(buf) - 1, 3));
+	assert_false(memcpy_checked(buf, sizeof(buf), buf, sizeof(buf), sizeof(buf)));
+	assert_memory_equal(buf, expected, sizeof(buf));
+}
+
+static void test_memcpy_checked_adjacent(void **state)
+{
+	const u8 expected[] = { 1, 2, 1, 2 };
+	u8 buf[] = { 1, 2, 3, 4 };
+
+	assert_true(memcpy_checked(buf + 2, sizeof(buf) - 2, buf, sizeof(buf), 2));
+	assert_memory_equal(buf, expected, sizeof(buf));
+}
+
 int main(void)
 {
 	const struct CMUnitTest tests[] = {
@@ -190,6 +246,11 @@ int main(void)
 						teardown_test),
 		cmocka_unit_test_setup_teardown(test_memcpy_copy_part_of_itself_to_itself,
 						setup_test, teardown_test),
+		cmocka_unit_test(test_memcpy_checked_copy),
+		cmocka_unit_test(test_memcpy_checked_short_buffers),
+		cmocka_unit_test(test_memcpy_checked_null_and_zero),
+		cmocka_unit_test(test_memcpy_checked_overlap),
+		cmocka_unit_test(test_memcpy_checked_adjacent),
 	};
 
 	return cb_run_group_tests(tests, NULL, NULL);

@@ -252,10 +252,10 @@ all: UefiPayloadPkg
 $(WORKSPACE):
 	mkdir $(WORKSPACE)
 
-$(EDK2_PLATFORMS_PATH): $(WORKSPACE) $(obj)/config/EDK2_PLATFORMS_REPOSITORY $(obj)/config/EDK2_PLATFORMS_TAG_OR_REV
+$(EDK2_PLATFORMS_PATH): $(WORKSPACE)
 	./git_obtain.bash $(CONFIG_EDK2_PLATFORMS_REPOSITORY) $(EDK2_PLATFORMS_PATH) $(CONFIG_EDK2_PLATFORMS_TAG_OR_REV)
 
-$(EDK2_PATH): $(WORKSPACE) $(obj)/config/EDK2_REPOSITORY $(obj)/config/EDK2_TAG_OR_REV
+$(EDK2_PATH): $(WORKSPACE)
 	echo ./git_obtain.bash $(CONFIG_EDK2_REPOSITORY) $(EDK2_PATH) $(CONFIG_EDK2_TAG_OR_REV)
 	./git_obtain.bash $(CONFIG_EDK2_REPOSITORY) $(EDK2_PATH) $(CONFIG_EDK2_TAG_OR_REV)
 
@@ -405,7 +405,7 @@ clean:
 distclean:
 	rm -rf $(WORKSPACE)
 
-.PHONY: $(EDK2_PATH) checktools logo UefiPayloadPkg UniversalPayload clean distclean
+.PHONY: $(EDK2_PATH) $(EDK2_PLATFORMS_PATH) checktools logo UefiPayloadPkg UniversalPayload clean distclean
 
 .PHONY: coreboot_capsule capsule_keys
 

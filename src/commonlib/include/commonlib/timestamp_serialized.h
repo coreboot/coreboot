@@ -201,6 +201,16 @@ enum timestamp_id {
 	TS_CRHV_PSTORE_START = 1205,
 	TS_CRHV_PSTORE_END = 1206,
 	TS_CRHV_VMM_START = 1207,
+
+	/* 1300-1399: EDK2 payload */
+	TS_EDK2_START = 1300,
+	TS_EDK2_HOB_READY = 1301,
+	TS_EDK2_DXE_HANDOFF = 1302,
+	TS_EDK2_BDS_START = 1303,
+	TS_EDK2_TIMEOUT_START = 1304,
+	TS_EDK2_TIMEOUT_END = 1305,
+	TS_EDK2_READY_TO_BOOT = 1306,
+	TS_EDK2_EXIT_BOOT = 1307,
 };
 
 #define TS_NAME_DEF(id, id_end, desc) {(id), (id_end),  STRINGIFY(id), (desc)}
@@ -418,6 +428,17 @@ static const struct timestamp_id_to_name {
 	TS_NAME_DEF(TS_CRHV_PSTORE_START, TS_CRHV_PSTORE_END, "hypervisor pstore init start"),
 	TS_NAME_DEF(TS_CRHV_PSTORE_END, 0, "hypervisor pstore init complete"),
 	TS_NAME_DEF(TS_CRHV_VMM_START, 0, "hypervisor OS VMM start"),
+
+	/* EDK2 */
+	TS_NAME_DEF(TS_EDK2_START, 0, "EDK2 start"),
+	TS_NAME_DEF(TS_EDK2_HOB_READY, 0, "EDK2 finished building HOBs"),
+	TS_NAME_DEF(TS_EDK2_DXE_HANDOFF, 0, "EDK2 jumping to DXE core"),
+	TS_NAME_DEF(TS_EDK2_BDS_START, 0, "EDK2 start of BDS"),
+	TS_NAME_DEF(TS_EDK2_TIMEOUT_START, TS_EDK2_TIMEOUT_END,
+		    "EDK2 boot timeout start"),
+	TS_NAME_DEF(TS_EDK2_TIMEOUT_END, 0, "EDK2 boot timeout end"),
+	TS_NAME_DEF(TS_EDK2_READY_TO_BOOT, 0, "EDK2 ready to boot"),
+	TS_NAME_DEF(TS_EDK2_EXIT_BOOT, 0, "EDK2 finished boot services"),
 };
 
 #endif

@@ -255,6 +255,7 @@ operations. These are organized in ranges:
 - 1000+: Payload specific
   - Depthcharge: 1000-1199
   - ChromeOS Hypervisor: 1200-1299
+  - EDK2: 1300-1399
 
 Refer to `src/commonlib/include/commonlib/timestamp_serialized.h` for
 the complete list and descriptions.

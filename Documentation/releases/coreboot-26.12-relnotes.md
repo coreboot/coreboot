@@ -1,4 +1,4 @@
-Upcoming release - coreboot 26.12
+coreboot 26.12
 ========================================================================
 
 The coreboot project is pleased to announce the release of coreboot
@@ -71,7 +71,7 @@ Commits: bd256f3cce, 7b2288ef42, 7dc5610e1f, a7c28c92b7, d5e66e01f0,
 66fe0ef1d9, 8434a55840, 873bc09a70, d7a78ac6d3, 79b9f3141f, 9e5b582f3b,
 1b28500ce4, 53177b9ca7, 60d5372701, bcc534b063.
 
-### soc/qualcomm/dougie: A new Qualcomm SoC and Google Dougie Baseboard
+### soc/qualcomm/dougie: A new Qualcomm SoC and Google Dougie baseboard
 
 Initial support for the Qualcomm Dougie SoC ("Dougie" is a
 ChromeOS/coreboot codename for an unannounced Qualcomm SoC, not an
@@ -181,7 +181,9 @@ xHCI BAR against SMRAM, Google System Management Interrupt (GSMI)
 validates its input parameter pointers against SMRAM, AMD PSP SMI
 handlers check buffer bounds before checksumming or copying flash
 payloads, and the ChromeEC SMM handler bounds its pending-event loops.
-Thirteen Intel SoCs now halt boot if mp_init_with_smm() fails.
+AMD ROM Armor checks that each command's full parameter structure lies
+outside SMRAM. Thirteen Intel SoCs now halt boot if mp_init_with_smm()
+fails.
 
 ChromeEC's LPC v3 command path now rejects nonzero result codes from the
 response header and reports the actual response length. ChromeEC command
@@ -222,7 +224,7 @@ a7293c353d, 1edeb7948c, a5867c8afa, d9c4965fd5, f16dab55a2, 8f4b9b7430,
 8b2b39335a, 350d11d484, c5a8d29770, d59183dafd, 2519e39cfb, 763d7d1af6,
 07fd179f90, f7f284cf33, 8368dc3dce, 66bbf03e92, 8b80257694, 5a68ed62d0,
 2691b1a950, c89a951ed7, 1d75ee2cab, d96c16dfab, e1100f3711, f29839ac70,
-f00ce1b883.
+f00ce1b883, 8188b90de7.
 
 ### ec/google/chromeec: ACPI cleanup and better Windows support
 
@@ -234,14 +236,16 @@ template, BAT1 has a unique _UID, and _BIF data is derived from _BIX.
 The EC also reports the lid state to the Intel graphics driver, using
 new GMA ACPI methods that keep the OpRegion lid state current. coreboot
 also waits for the EC to publish its switch state before checking the
-lid, so that a sysjump to EC RW is not mistaken for a closed lid.
+lid, so that a sysjump to EC RW is not mistaken for a closed lid. The
+Google Brya baseboard now routes the EC interrupt for ACPI wake so
+opening the lid can resume the system from S3.
 
 New CFR options cover the battery charge limit and USB-C DisplayPort
 detection. The Wilco EC gained a CFR battery charge mode control.
 
 Commits: 1709b2f385, 17c42ddb1c, bcfbda5f63, 3eaf0033fd, 3b9ea7bcc9,
 a5e813a397, 2715729322, ea3900a865, cdffd01ff8, 89b16599de, 7f9ea5dd6c,
-66e704b166.
+66e704b166, a39353bdf8.
 
 ### ec/dell/mec5035: ACPI support for Dell Latitudes
 
@@ -332,6 +336,8 @@ Additional coreboot changes
   Sapphire Rave2 (2ddc801d22, b0ab9ff678).
 * superio/nuvoton: Add an ACPI device for the consumer infrared (IR)
   receiver (04b9be98f5).
+* superio/nuvoton/npcd378: Let boards supply vendor hardware-monitor
+  tables to restore automatic fan control (a4d7957f17).
 * lib/spd_cache: Check the RW_SPD_CACHE region at build time and check
   the region size before erasing it (80b63dce82, ef8bad3426).
 * soc/intel/common/block/cse: Don't reset while the CSE updates the ME
@@ -389,6 +395,10 @@ Additional coreboot changes
   7127e87c0c, 400ca712f9, 4f13ec11f0).
 * soc/amd/common/acpi: Fix the Windows 11 RTC driver complaining about
   resources (516f426e33).
+* vc/amd/opensil: Adapt the Phoenix proof of concept to the openSIL
+  Firmware Architecture Specification v1.0; USB4 PCIe tunneling is not
+  yet supported. Fix stale compiler flags on Meson incremental rebuilds
+  (8a535d237e, be92b97ca0).
 * security/intel/txt: Add an option to include the IBB entry in the FIT,
   needed for Boot Guard signing, and enable it on Elkhart Lake and Alder
   Lake (4efc2c54c3, dde5c8b43e, bf6a2c6056).
@@ -399,6 +409,11 @@ Additional coreboot changes
   and the MaxPorts bitfield (aa472c16f7, f70d3a9c55).
 * mb/framework: Add a Chipset CFR setup-menu form with PL1 and PL2
   power-limit overrides (13c9241fb3).
+* mb/asus/h610i-plus-d4: Fix S3 suspend by keeping RAM powered during
+  sleep (dd8ba9384a).
+* mb/msi/ms7d98: Enable PCIe Active State Power Management (ASPM) L1
+  and add a Wake-on-LAN setting to the CFR menu (02d7dd9f8d,
+  3e584f0255).
 * ec/starlabs/merlin: Only offer battery, charge LED and lid options on
   boards that have them, and publish the detachable state on HID enable
   (3f6ff7afcb, 228ce59989, 66efe50350, 61221b7af0).
@@ -460,7 +475,7 @@ Platform Updates
 * ADLINK Alva (Ampere Altra)
 * AMD Purico (AMD EPYC Turin)
 * AMD Titanite (AMD EPYC Turin, development)
-* ASRock TURIND8UD-2T/X550 (AMD EPYC Turin)
+* ASRock Rack TURIND8UD-2T/X550 (AMD EPYC Turin)
 * ASRock Z97 Extreme4 (Intel Haswell/Broadwell)
 * ASUS H81M-C (Intel Haswell)
 * Dell Precision M4800 (Intel Haswell)
@@ -504,15 +519,15 @@ Platform Updates
 Statistics from the 26.09 to the 26.12 release
 ----------------------------------------------
 
-* Total Commits: 1132
-* Average Commits per day: 13.35
-* Total lines added: 105005
-* Average lines added per commit: 92.76
-* Number of patches adding more than 100 lines: 135
-* Average lines added per small commit: 39.47
-* Total lines removed: 14149
-* Average lines removed per commit: 12.50
-* Total difference between added and removed: 90856
+* Total commits: 1137
+* Average commits per day: 13.35
+* Total lines added: 108352
+* Average lines added per commit: 95.30
+* Number of patches adding more than 100 lines net: 140
+* Average lines added per small commit: 41.59
+* Total lines removed: 14342
+* Average lines removed per commit: 12.61
+* Total difference between added and removed: 94010
 * Total authors: 116
 * New authors: 28
 

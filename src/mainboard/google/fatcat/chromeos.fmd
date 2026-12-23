@@ -4,7 +4,7 @@ FLASH 32M {
 		SI_ME
 	}
 	SI_BIOS 23M {
-		RW_MISC 1M {
+		RW_MISC 192K {
 			UNIFIED_MRC_CACHE(PRESERVE) 128K {
 				RECOVERY_MRC_CACHE 64K
 				RW_MRC_CACHE 64K
@@ -32,7 +32,7 @@ FLASH 32M {
 			FW_MAIN_B(CBFS)
 			RW_FWID_B 64
 		}
-		RW_LEGACY(CBFS) 1M
+		RW_LEGACY(CBFS) 1856K
 		# Make WP_RO region align with SPI vendor
 		# memory protected range specification.
 		WP_RO 4M {

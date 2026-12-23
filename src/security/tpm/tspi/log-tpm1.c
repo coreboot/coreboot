@@ -111,12 +111,14 @@ void tpm1_log_add_table_entry(const char *name, const uint32_t pcr,
 	}
 
 	tce = &tclt->entries[le16toh(tclt->vendor.num_entries)];
+	if (!memcpy_checked(tce->digest, sizeof(tce->digest), digest, digest_len, digest_len)) {
+		printk(BIOS_WARNING, "TPM LOG: invalid digest length %zu\n", digest_len);
+		return;
+	}
 	tclt->vendor.num_entries = htole16(le16toh(tclt->vendor.num_entries) + 1);
 
 	tce->pcr = htole32(pcr);
 	tce->event_type = htole32(EV_ACTION);
-
-	memcpy(tce->digest, digest, digest_len);
 
 	tce->data_length = htole32(TPM_1_LOG_DATA_MAX_LENGTH);
 	strncpy((char *)tce->data, name, sizeof(tce->data) - 1);

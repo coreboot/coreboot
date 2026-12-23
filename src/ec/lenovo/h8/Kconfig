@@ -102,4 +102,13 @@ config H8_HAS_2ND_THERMAL_ZONE
 	bool
 	default n
 
+config H8_HAS_THERMAL_STATUS_LEVELS
+	bool
+	default y if !SOUTHBRIDGE_INTEL_I82801GX && !SOUTHBRIDGE_INTEL_I82801HX \
+		&& !SOUTHBRIDGE_INTEL_I82801IX
+	help
+	  The EC reports the thermal status levels 0 to 3 at offset 0x88
+	  to 0x8b, one bit per sensor. ThinkPads before the Arrandale
+	  generation use this area for other data.
+
 endif # EC_LENOVO_H8

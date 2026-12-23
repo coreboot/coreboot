@@ -2,6 +2,27 @@
 
 #include <arch/x86/acpi/statdef.asl>
 
+#if CONFIG(H8_HAS_THERMAL_STATUS_LEVELS)
+Field (ERAM, ByteAcc, NoLock, Preserve)
+{
+	Offset (0x8a),
+		TSL2, 7,	/* Sensors above thermal status level 2 */
+}
+#endif
+
+/* Thermal alarm */
+Method (_Q40, 0, NotSerialized)
+{
+	Notify (\_TZ.THM0, NOTIFY_TZ_STATUSCHG)
+
+#if CONFIG(H8_HAS_THERMAL_STATUS_LEVELS)
+	/* Sensor critically hot */
+	If (TSL2) {
+		^HKEY.MHKQ (0x6022)
+	}
+#endif
+}
+
 Scope(\_TZ)
 {
 	Method(C2K, 1, NotSerialized)

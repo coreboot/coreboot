@@ -19,12 +19,15 @@ Alex Levin <levinale@google.com> <levinale@chromium.org>
 Alex Miao <alex.miao@mediatek.corp-partner.google.com>
 Alexandru Gagniuc <mr.nuke.me@gmail.com> <alexandrux.gagniuc@intel.com>
 Alexandru Gagniuc <mr.nuke.me@gmail.com> mrnuke <mrnuke@nukelap.gtech>
+Alok Agarwal <alok.agarwal@intel.com>
+Alok Agarwal <alok.agarwal@intel.corp-partner.google.com>
 Amanda Huang <amanda_hwang@compal.corp-partner.google.com>
 Amol N Sukerkar <amol.n.sukerkar@intel.com>
 Andrea Barberio <barberio@fb.com> <insomniac@slackware.it>
 Andrey Petrov <anpetrov@fb.com> <andrey.petrov@intel.com>
 Andrey Pronin <apronin@chromium.org> <apronin@google.com>
 Andriy Gapon <avg@FreeBSD.org> <avg@icyb.net.ua>
+Andy-LD Lu <andy-ld.lu@mediatek.corp-partner.google.com>
 Anil Kumar <anil.kumar.k@intel.com> <anil.kumar.k@intel.corp-partner.google.com>
 Anish K. Patel <anishp@win-ent.com>
 Anton Kochkov <anton.kochkov@gmail.com> <a.kochkov@securitycode.ru>
@@ -55,6 +58,7 @@ Caveh Jalali <caveh@chromium.org> caveh jalali <caveh@chromium.org>
 Charles Marslett <charles@scarlettechnologies.com> <charles.marslett@silverbackltd.com>
 Chee Soon Lew <chee.soon.lew@intel.com>
 Cheng-Yi Chiang <cychiang@chromium.org> <cychiang@google.com>
+Chia-Ling Hou <chia-ling.hou@intel.com>
 Chris Ching <chris@ching.codes> <chingcodes@chromium.org>
 Chris Ching <chris@ching.codes> <chingcodes@google.com>
 Chris Wang <chris.wang@amd-corp-partner.google.com> <chriswang@ami.corp-partner.google.com>
@@ -66,6 +70,7 @@ Christian Ruppert <idl0r@qasl.de> <idl0r@gentoo.org>
 Chun-Jie Chen <chun-jie.chen@mediatek.corp-partner.google.com>
 Clay Daniels Jr <clay.daniels.jr@gmail.com>
 Cole Nelson<colex.nelson@intel.com>
+Cong Yang <yangcong5@huaqin.corp-partner.google.com>
 Corey Osgood <corey.osgod@gmail.com> <corey_osgood@verizon.net>
 Corey Osgood <corey.osgod@gmail.com> <corey.osgood@gmail.com>
 Cristian Măgherușan-Stanciu <cristi.magherusan@gmail.com>
@@ -73,6 +78,7 @@ Cristian Măgherușan-Stanciu <cristi.magherusan@gmail.com> Cristi Magherusan <c
 Da Lao <dalao@tutanota.com> dalao <dalao@tutanota.com>
 Daisuke Nojiri <dnojiri@chromium.org> dnojiri <dnojiri@chromium.org>
 Dan Elkouby <streetwalkermc@gmail.com> <streetwalrus@codewalr.us>
+Daniel Peng <daniel_peng@pegatron.corp-partner.google.com>
 Daphne Jansen <dcjansen@chromium.org> Justin TerAvest <teravest@chromium.org>
 Daphne Jansen <dcjansen@chromium.org> Justin TerAvest <teravest@google.com>
 Dave Parker <dparker@chromium.org>
@@ -91,14 +97,21 @@ Dmitry Ponamorev <dponamorev@gmail.com>
 Douglas Anderson <dianders@chromium.org>
 Duncan Laurie <dlaurie@chromium.org> <dlaurie@google.com>
 Ed Swierk <eswierk@aristanetworks.com> <eswierk@arastra.com>
+Eddy Lu <eddylu@ami.corp-partner.google.com>
 Edward O'Callaghan <quasisec@google.com> <edward.ocallaghan@koparo.com>
 Edward O'Callaghan <quasisec@google.com> <eocallaghan@alterapraxis.com>
 Edward O'Callaghan <quasisec@google.com> <funfunctor@folklore1984.net>
 Edward O'Callaghan <quasisec@google.com> <quasisec@chromium.org>
+Elias Souza <eliascontato@protonmail.com>
+Elyes Haouas <ehaouas@noos.fr>
+Eren Peng <peng.eren@inventec.corp-partner.google.com>
 Eric Biederman <ebiederm@xmission.com> <ebiederman@lnxi.com>
 Eric Biederman <ebiederm@xmission.com> Eric W. Biederman <ebiederm@xmission.com>
+EricKY Cheng <ericky_cheng@compal.corp-partner.google.com>
+Eugene Myers <edmyers@tycho.nsa.gov>
 Eugene Myers <edmyers@tycho.nsa.gov> <cedarhouse@comcast.net>
-Evgeny Zinoviev <me@ch1p.io> <me@ch1p.com>
+Evgeny Sorokin <me@ch1p.io>
+Evgeny Sorokin <me@ch1p.io> <me@ch1p.com>
 Felix Durairaj <felixx.durairaj@intel.com>
 Felix Held <felix-coreboot@felixheld.de> <felix-github@felixheld.de>
 Felix Held <felix-coreboot@felixheld.de> <felix.held@amd.corp-partner.google.com>
@@ -119,12 +132,15 @@ G. Pangao <gtk_pangao@mediatek.com> <gtk_pangao@mediatek.corp-partner.google.com
 Gabe Black <gabeblack@chromium.org> <gabeblack@chromium.com>
 Gabe Black <gabeblack@chromium.org> <gabeblack@google.com>
 Gaggery Tsai <gaggery.tsai@intel.com>
+Garmin Chang <garmin.chang@mediatek.com>
 Georg Wicherski <gwicherski@gmail.com> <gw@oxff.net>
 Gomathi Kumar <gomathi.kumar@intel.com>
 Greg V <greg@unrelenting.technology>
 Greg Watson <gwatson@lanl.gov> <jarrah@users.sourceforge.net>
 Hannah Williams <hannah.williams@dell.com> <hannah.williams@intel.com>
 Hao Chou <hao_chou@pegatron.corp-partner.google.com>
+Hao Wang <wanghao11@inspur.com>
+Hari L <haril@qualcomm.corp-partner.google.com>
 Haridhar Kalvala <haridhar.kalvala@intel.com> haridhar <haridhar.kalvala@intel.com>
 Harsha Priya <harshapriya.n@intel.com>
 Harsha Priya <harshapriya.n@intel.com> <harhapriya.n@intel.com>
@@ -132,25 +148,40 @@ Harshit Sharma <harshitsharmajs@gmail.com> harshit <harshitsharmajs@gmail.com>
 Henry C Chen <henryc.chen@mediatek.com> henryc.chen <henryc.chen@mediatek.com>
 Himanshu Sahdev <sahdev.himan@gmail.com> <himanshusah@hcl.com>
 Himanshu Sahdev <sahdev.himan@gmail.com> Himanshu Sahdev aka CunningLearner <sahdev.himan@gmail.com>
+Hsuan Ting Chen <roccochen@chromium.org>
 Hsuan Ting Chen <roccochen@chromium.org> Hsuan-ting Chen <roccochen@google.com>
+Hualin Wei <weihualin@huaqin.corp-partner.google.com>
 Huang Lin <hl@rock-chips.com>
 Huayang Duan <huayang.duan@mediatek.com>
 Huki Huang <huki.huang@intel.com>
 Idwer Vollering <vidwer@gmail.com> <idwer_v@hotmail.com>
 Igor Bagnucki <bagnucki02@gmail.com> <igor.bagnucki@3mdeb.com>
 Indrek Kruusa <indrek.kruusa@artecdesign.ee>  <Indrek Kruusa>
+Irving-CH Lin <irving-ch.lin@mediatek.com>
+Irving-CH Lin <irving-ch.lin@mediatek.corp-partner.google.com>
+Ivi Ballou <iviballou@gmail.com>
 Ivy Jian <ivy_jian@compal.com> <ivy_jian@compal.corp-partner.google.com>
 Jacob Laska <jlaska91@gmail.com> <jlaska@xes-inc.com>
+Jaiganesh Arumugam <jaiganes@qualcomm.corp-partner.google.com>
+Jakub Czapiga <czapiga@google.com>
 Jakub Czapiga <jacz@semihalf.com>
+Jamie Chen <jamie_chen@compal.corp-partner.google.com>
+Jason Chen <Jason-ch.Chen@mediatek.com>
+Jason Nien <finaljason@gmail.com>
 Jason Wang <Qingpei.Wang@amd.com> Jason WangQingpei.wang <Jason WangQingpei.wang@amd.com>
+Jason Z Chen <jason.z.chen@intel.corp-partner.google.com>
+Jason-JH Lin <jason-jh.lin@mediatek.com>
 JasonX Z Chen <jasonx.z.chen@intel.com>
 Jens Kühnel <coreboot@jens.kuehnel.org> Jens Kuehnel <coreboot@jens.kuehnel.org>
 Jens Rottmann <JRottmann@LiPPERTembedded.de> <JRottmann@LiPPERTEmbedded.de>
 Jeremy Compostella  <jeremy.compostella@intel.com> <jeremy.compostella@gmail.com>
 Jeremy Soller <jackpot51@gmail.com> <jeremy@system76.com>
+Jian Tong <tongjian@huaqin.corp-partner.google.com>
+Jianeng Ceng <cengjianeng@huaqin.corp-partner.google.com>
 Jiaxin Yu <jiaxin.yu@mediatek.com>
 Jiazi Yang <Tomato_Yang@asus.com>
 Jim Lai <jim.lai@intel.com>
+Jincheng Li <jincheng.li@intel.com>
 Jingle Hsu <jingle_hsu@wiwynn.com>
 Jinkun Hong <jinkun.hong@rock-chips.com>
 Joe Moore <awokd@danwin1210.me>
@@ -175,6 +206,7 @@ Kane Chen <kane.chen@intel.com> Kane Chenffd <kane_chen@pegatron.corp-partner.go
 Kane Chen <kane.chen@intel.com> kane_chen <kane_chen@pegatron.corp-partner.google.com>
 Kane Chen <kane.chen@intel.com> YanRu Chen <kane_chen@pegatron.corp-partner.google.com>
 Kane Chen <kane.chen@intel.com> YenLu Chen <kane_chen@pegatron.corp-partner.google.com>
+Karthikeyan Ramasubramanian <kramasub@google.com>
 Karthikeyan Ramasubramanian <kramasub@google.com> <kramasub@chromium.org>
 Katie Roberts-Hoffman <katierh@chromium.org>  <katierh@google.com>
 Kerry She <kerry.she@amd.com> <Kerry.she@amd.com>
@@ -185,15 +217,25 @@ Kevin Chiu <kevin.chiu.17802@gmail.com> <kevin.chiu@quantatw.com>
 Kevin Chiu <kevin.chiu.17802@gmail.com> <Kevin.Chiu@quantatw.com>
 Kevin Paul Herbert <kph@platinasystems.com> <kevin@trippers.org>
 Kevin Paul Herbert <kph@platinasystems.com> <kph@meraki.net>
+Kevin Yang <kevin3.yang@lcfc.corp-partner.google.com>
 Kirk Wang <kirk_wang@pegatron.corp-partner.google.com> kirk_wang <kirk_wang@pegatron.corp-partner.google.com>
+Kirubakaran E <kirue@qualcomm.corp-partner.google.com>
 Konstantin Aladyshev <aladyshev22@gmail.com> <aladyshev@nicevt.ru>
+Krishnan Manivannan <krismani@qualcomm.corp-partner.google.com>
+Kun-Yi Chen <kunyi.chen@gmail.com>
 Kyösti Mälkki <kyosti.malkki@gmail.com>
 Kyösti Mälkki <kyosti.malkki@gmail.com> <kyosti.malkki@3mdeb.com>
+Lawrence Chang <lawrence.chang@intel.corp-partner.google.com>
 Lean Sheng Tan <sheng.tan@9elements.com> <lean.sheng.tan@intel.com>
 Lee Leahy <lpleahyjr@gmail.com> <leroy.p.leahy@intel.com>
+Lennart Eichhorn <lennarteichhorn@googlemail.com>
+Leo Chou <leo.chou@lcfc.corp-partner.google.com>
 Li Cheng Sooi <li.cheng.sooi@intel.com>
+Li Feng <li1.feng@intel.com>
 Lijian Zhao <lijian.zhao@intel.com>
 Lin Huang <hl@rock-chips.com>
+Liu Gary <liu.gary@inventec.corp-partner.google.com>
+Luca Lai <luca.lai@lcfc.corp-partner.google.com>
 Maciej Matuszczyk <maccraft123mc@gmail.com>
 Maggie Li <maggie.li@amd.com> <Maggie.li@amd.com>
 Manideep Kurumella <mkurumel@qualcomm.corp-partner.google.com> <mkurumel@codeaurora.org>
@@ -216,6 +258,7 @@ Marshall Dawson <marshalldawson3rd@gmail.com> <marshall.dawson@amd.corp-partner.
 Marshall Dawson <marshalldawson3rd@gmail.com> <marshall.dawson@scarletltd.com>
 Mart Raudsepp <leio@gentoo.org> <mart.raudsepp@artecdesign.ee>
 Martin Kepplinger <martink@posteo.de> <martin.kepplinger@puri.sm>
+Martin Roth <gaumless@gmail.com>
 Martin Roth <gaumless@gmail.com> <martin.roth@se-eng.com>
 Martin Roth <gaumless@gmail.com> <martin@coreboot.org>
 Martin Roth <gaumless@gmail.com> <martinr@coreboot.org>
@@ -226,6 +269,8 @@ Marx Wang <marx.wang@intel.com>
 Mathias Krause <minipli@googlemail.com> <mathias.krause@secunet.com>
 Mathias Krause <minipli@googlemail.com> <Mathias.Krause@secunet.com>
 Mats Erik Andersson <mats.andersson@gisladisker.org> <mats.andersson@gisladisker.se>
+Matt DeVillier <matt.devillier@gmail.com>
+Matt DeVillier <matt.devillier@gmail.com> <matt.devillier@amd.corp-partner.google.com>
 Matt DeVillier <matt.devillier@gmail.com> <matt.devillier@puri.sm>
 Matt Papageorge <matthewpapa07@gmail.com> <matt.papageorge@amd.corp-partner.google.com>
 Matt Ziegelbaum <ziegs@google.com> <ziegs@chromium.org>
@@ -239,7 +284,9 @@ Michael Xie <Michael.Xie@amd.com> <Michael Xie Michael.Xie@amd.com>
 Michele Guerini Rocco <rnhmjoj@inventati.org>
 Mike Banon <mikebdp2@gmail.com> <mike.banon@3mdeb.com>
 Mike Hsieh <Mike_Hsieh@wistron.com> <mike_hsieh@wistron.corp-partner.google.com>
+Mike Lee <mike.lee@lcfc.corp-partner.google.com>
 Mike Loptien <loptienm@gmail.com> <mike.loptien@se-eng.com>
+Moises Garcia <moisesgarcia@google.com>
 Mondrian Nuessle <nuessle@uni-hd.de>
 Mondrian Nuessle <nuessle@uni-hd.de> <nuessle@uni-mannheim.de>
 Motiejus Jakštys <desired.mta@gmail.com>
@@ -258,6 +305,7 @@ Nicolas Boichat <drinkcat@chromium.org> <drinkcat@google.com>
 Nicolas Reinecke <nr@das-labor.org>
 Nils Jacobs <njacobs8@adsltotaal.nl> <njacobs8@hetnet.nl>
 Nina Wu <nina-cm.wu@mediatek.com> <nina-cm.wu@mediatek.corp-partner.google.com>
+NyeonWoo Kim <knw0507@naver.com>
 Oskar Enoksson <enok@lysator.liu.se>
 Oskar Enoksson <enok@lysator.liu.se> <oskeno@foi.se>
 Pablo Moyano <42.pablo.ms@gmail.com> p4block <p4block@users.noreply.github.com>
@@ -279,20 +327,25 @@ Paul Menzel <pmenzel@molgen.mpg.de> <paulepanter@mailbox.org>
 Paul Menzel <pmenzel@molgen.mpg.de> <paulepanter@users.sourceforge.net>
 Peichao Wang <peichao.wang@bitland.corp-partner.google.com>
 Peichao Wang <peichao.wang@bitland.corp-partner.google.com>
+Peng Tang <tangpeng8@huaqin.corp-partner.google.com>
 Philip Chen <philipchen@google.com>
 Philip Chen <philipchen@google.com> <philipchen@chromium.org>
 Philipp Deppenwiese <zaolin.daisuki@gmail.com>
 Philipp Deppenwiese <zaolin.daisuki@gmail.com> <philipp.deppenwiese@9elements.com>
 Philipp Deppenwiese <zaolin.daisuki@gmail.com> <zaolin@das-labor.org>
+Pierce Chou <chou.pierce@inventec.corp-partner.google.com>
 Ping-chung Chen <ping-chung.chen@intel.com>
 Ping-chung Chen <ping-chung.chen@intel.com>
 Piotr Kleinschmidt <piotr.kleinschmidt@3mdeb.com> <piotr.kleins@gmail.com>
 Piotr Szymaniak <szarpaj@grubelek.pl>
 Po Xu <jg_poxu@mediatek.com>
 Po Xu <jg_poxu@mediatek.com> <jg_poxu@mediatek.corp-partner.google.com>
+Poornima Tom <poornima.tom@intel.com>
+Pratikkumar Prajapati <pratikkumar.v.prajapati@intel.com>
 Praveen Hodagatta Pranesh <praveenx.hodagatta.pranesh@intel.com>
 Preetham Chandrian <preetham.chandrian@intel.com>
 Puthikorn Voravootivat <puthik@chromium.org> <puthik@google.com>
+Qinghong Zeng <zengqinghong@huaqin.corp-partner.google.com>
 QingPei Wang <wangqingpei@gmail.com>
 Quan Tran <qeed.quan@gmail.com>
 Rasheed Hsueh <rasheed.hsueh@lcfc.corp-partner.google.com>
@@ -306,6 +359,8 @@ Raymond Danks <raymonddanks@gmail.com> <ray.danks@se-eng.com>
 Reka Norman <rekanorman@google.com> <rekanorman@chromium.org>
 Ren Kuo <ren.kuo@quantatw.com>
 Ren Kuo <ren.kuo@quantatw.com> <ren.kuo@quanta.corp-partner.google.com>
+Rex Chou <rex_chou@compal.corp-partner.google.com>
+Rex-BC Chen <rex-bc.chen@mediatek.com>
 Rex-BC Chen <rex-bc.chen@mediatek.com> <rex-bc.chen@mediatek.corp-partner.google.com>
 Ricardo Ribalda <ribalda@chromium.org> <ricardo.ribalda@gmail.com>
 Richard Spiegel <richard.spiegel@silverbackltd.com> <richard.spiegel@amd.corp-partner.google.com>
@@ -316,6 +371,7 @@ Robbie Zhang <robbie.zhang@intel.com>
 Robert Chen <robert.chen@quanta.corp-partner.google.com>
 Robert Chen <robert.chen@quanta.corp-partner.google.com> = <robert.chen@quanta.corp-partner.google.com>
 Roger Pau Monne <roger.pau@citrix.com>
+Roger Wang <roger2.wang@lcfc.corp-partner.google.com>
 Roman Kononov <kononov@dls.net> <kononov195-lbl@yahoo.com>
 Ron Minnich <rminnich@gmail.com>
 Ron Minnich <rminnich@gmail.com> <Ron Minnich>
@@ -328,8 +384,11 @@ Ron Minnich <rminnich@gmail.com> ronald g. minnich <ronald g. minnich>
 Ron Minnich <rminnich@gmail.com> Ronald G. Minnich <Ronald G. Minnich>
 Ronak Kanabar <ronak.kanabar@intel.com>
 Rudolf Marek <r.marek@assembler.cz> <r.marek@asssembler.cz>
+Rui Zhou <zhourui@huaqin.corp-partner.google.com>
 Ryan Chuang <ryan.chuang@mediatek.com> <ryan.chuang@mediatek.corp-partner.google.com>
+Sai Prudhvi Vishnumolakala <svishnum@qualcomm.corp-partner.google.com>
 Santhosh Janardhana Hassan <sahassan@google.com>
+Sasirekaa Madhesu <smadhesu@qualcomm.corp-partner.google.com>
 Scott Chao <scott_chao@wistron.corp-partner.google.com> <scott.chao@bitland.corp-partner.google.com>
 Scott Duplichan <scott@notabs.org> <sc...@notabs.org>
 Scott Tsai <AT>
@@ -342,13 +401,18 @@ Shawn Chang <citypw@gmail.com>
 Shawn Nematbakhsh <shawnn@google.com> <shawnn@chromium.org>
 Shelley Chen <shchen@google.com> <shchen@chromium.org>
 Sheng-Liang Pan <Sheng-Liang.Pan@quantatw.com> <sheng-liang.pan@quanta.corp-partner.google.com>
+Shon Wang <shon.wang@quanta.corp-partner.google.com>
 Shreesh Chhabbi <shreesh.chhabbi@intel.com> <shreesh.chhabbi@intel.corp-partner.google.com>
 Shunqian Zheng <zhengsq@rock-chips.com>
 Siyuan Wang <wangsiyuanbuaa@gmail.com>
+Song Fan <ot_song.fan@mediatek.corp-partner.google.com>
 Sowmya <v.sowmya@intel.com>
+Sowmya Aralguppe <sowmya.aralguppe@intel.com>
 Sridhar Siricilla <sridhar.siricilla@intel.com>
 Sridhar Siricilla <sridhar.siricilla@intel.com> <sridhar.siricilla@intel.corp-partner.google.com>
+Srijan Chaurasia <srijanc@qualcomm.corp-partner.google.com>
 Srinidhi Kaushik <srinidhi.n.kaushik@intel.com>
+Srinivas Kulkarni <srinivas.kulkarni@intel.com>
 Stanley Wu <stanley1.wu@lcfc.corp-partner.google.com>
 Stefan Ott <stefan@ott.net> <coreboot@desire.ch>
 Stefan Reinauer <stepan@coreboot.org> <reinauer@chromium.org>
@@ -385,26 +449,33 @@ Tobias Diedrich <ranma+coreboot@tdiedrich.de> <ranma+openocd@tdiedrich.de>
 Tracy Wu <tracy.wu@intel.com> <tracy.wu@intel.corp-partner.google.com>
 Tristan Corrick <tristan@corrick.kiwi> <tristancorrick86@gmail.com>
 Tyler Wang <tyler.wang@quanta.corp-partner.google.com> <Tyler.Wang@quanta.corp-partner.google.com>
+Umut Çağan Demirer <umutcagand@protonmail.com>
 Usha P <usha.p@intel.com> <usha.p@intel.corp-partner.google.com>
+Usha P <usha.p@intel.com>
 V Sujith Kumar Reddy <vsujithk@codeaurora.org>
 Vadim Bendebury <vbendeb@chromium.org> <vbendeb@google.com>
 Vaibhav Shankar <vaibhav.shankar@intel.com>
 Van Chen <van_chen@compal.corp-partner.google.com>
+Varshit Pandya <pandyavarshit@gmail.com>
 Varshit Pandya <varshit.b.pandya@intel.com>
 Varshit Pandya <varshit.b.pandya@intel.com> Varshit B Pandya <varshit.b.pandya@intel.com>
 Varun Joshi <varun.joshi@intel.com> <varun.joshi@intel.corp-partner.google.com>
 Vincent Lim <vincent.lim@amd.com>  <Vincent Lim vincent.lim@amd.com>
 Vladimir Serbinenko <phcoder@gmail.com>
 Wayne3 Wang <wayne3_wang@pegatron.corp-partner.google.com> <Wayne3_Wang@pegatron.corp-partner.google.com>
+Weimin Wu <wuweimin@huaqin.corp-partner.google.com>
+Wentao Qin <qinwentao@huaqin.corp-partner.google.com>
 William Wu <wulf@rock-chips.com>
 Wim Vervoorn <wvervoorn@eltan.com>
 Wisley Chen <wisley.chen@quantatw.com>
 Wisley Chen <wisley.chen@quantatw.com> <wisley.chen@quanta.corp-partner.google.com>
+Wu Garen <wu.garen@inventec.corp-partner.google.com>
 Xi Chen <xixi.chen@mediatek.com> <xixi.chen@mediatek.corp-partner.google.com>
 Xiang Wang <merle@hardenedlinux.org> <wxjstz@126.com>
 Xingyu Wu <wuxy@bitland.corp-partner.google.com>
 Xuxin Xiong <xuxinxiong@huaqin.corp-partner.google.com>
 Yang A Fang <yang.a.fang@intel.com>
+Yang Wu <wuyang5@huaqin.corp-partner.google.com>
 Yinghai Lu <yinghailu@gmail.com> <yinghai.lu at amd.com>
 Yinghai Lu <yinghailu@gmail.com> <yinghai.lu@amd.com>
 Yinghai Lu <yinghailu@gmail.com> <yinghai@kernel.org>
@@ -412,14 +483,23 @@ Yongkun Yu <yuyongkun@huaqin.corp-partner.google.com>
 Yongqiang Niu <yongqiang.niu@mediatek.com>
 Youness Alaoui <snifikino@gmail.com> <kakaroto@kakaroto.homelinux.net>
 Youness Alaoui <snifikino@gmail.com> <youness.alaoui@puri.sm>
+Yu Zhao <zhaoyu10@huaqin.corp-partner.google.com>
 Yu-Hsuan Hsu <yuhsuan@google.com>
 Yu-Hsuan Hsu <yuhsuan@google.com> <yuhsuan@chromium.org>
 Yu-Ping Wu <yupingso@google.com> <yupingso@chromium.org>
 Yuanlidingm <yuanliding@huaqin.corp-partner.google.com>
+Yuchen He <yuchenhe126@gmail.com>
 Yuchen Huang <yuchen.huang@mediatek.com> <yuchen.huang@mediatek.corp-partner.google.com>
+Yuchi Chen <yuchi.chen@intel.com>
 Yuji Sasaki <sasakiy@chromium.org> <sasakiy@google.com>
 Zanxi Chen <chenzanxi@huaqin.corp-partner.google.com>
+Zheng Li <lizheng@huaqin.corp-partner.google.com>
+Zhenguo Li <ot_zhenguo.li@mediatek.corp-partner.google.com>
 Zhi Li <lizhi7@huaqin.corp-partner.google.com>
+Zhixing Ma <zhixing.ma@intel.com>
 Zhongze Hu <frankhu@chromium.org> <frankhu@google.com>
 Zhuo-Hao Lee <zhuo-hao.lee@intel.com>
 Zhuohao Lee <zhuohao@chromium.org> <zhuohao@google.com>
+Zilong Guo <guozilong5@huaqin.corp-partner.google.com>
+Zoey Wu <zoey_wu@wistron.corp-partner.google.com>
+Zuyong Jin <zuyong.jin@luxshare.corp-partner.google.com>

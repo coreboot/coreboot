@@ -23,4 +23,6 @@ DefinitionBlock(
 	}
 
 	#include <southbridge/intel/common/acpi/sleepstates.asl>
+
+	#include <ec/lenovo/h8/acpi/queries.asl>
 }

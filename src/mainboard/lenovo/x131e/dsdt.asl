@@ -33,4 +33,6 @@ DefinitionBlock(
 			#include <southbridge/intel/bd82x6x/acpi/pch.asl>
 		}
 	}
+
+	#include <ec/lenovo/h8/acpi/queries.asl>
 }

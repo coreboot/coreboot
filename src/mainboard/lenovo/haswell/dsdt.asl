@@ -29,4 +29,6 @@ DefinitionBlock(
 		#include <drivers/intel/gma/acpi/default_brightness_levels.asl>
 		#include <southbridge/intel/lynxpoint/acpi/pch.asl>
 	}
+
+	#include <ec/lenovo/h8/acpi/queries.asl>
 }

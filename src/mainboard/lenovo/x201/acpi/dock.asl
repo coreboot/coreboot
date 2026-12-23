@@ -36,9 +36,10 @@ Scope (\_SB)
 
 Scope(\_SB.PCI0.LPCB.EC)
 {
+	/* Fn-F9, not a dock event */
 	Method(_Q18, 0, NotSerialized)
 	{
-		Notify(\_SB.DOCK, 3)
+		^HKEY.RHK(0x09)
 	}
 
 	Method(_Q45, 0, NotSerialized)

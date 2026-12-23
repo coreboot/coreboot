@@ -206,15 +206,15 @@ chip soc/intel/pantherlake
 				## Power Limits Control
 				register "controls.power_limits" = "{
 						.pl1 = {
-							.min_power = 25000,
-							.max_power = 25000,
+							.min_power = 15000,
+							.max_power = 15000,
 							.time_window_min = 28 * MSECS_PER_SEC,
 							.time_window_max = 32 * MSECS_PER_SEC,
 							.granularity = 200,
 						},
 						.pl2 = {
-							.min_power = 95000,
-							.max_power = 95000,
+							.min_power = 35000,
+							.max_power = 35000,
 							.time_window_min = 28 * MSECS_PER_SEC,
 							.time_window_max = 32 * MSECS_PER_SEC,
 							.granularity = 1000,

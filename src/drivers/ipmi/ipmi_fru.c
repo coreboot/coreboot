@@ -57,7 +57,12 @@ static enum cb_err ipmi_read_fru(const int port, struct ipmi_read_fru_data_req *
 			break;
 		}
 		retry_count = 0;
-		memcpy(fru_data + offset, rsp.data, rsp.count);
+		if (!memcpy_checked(fru_data + offset, total_size, rsp.data, sizeof(rsp.data),
+				    rsp.count)) {
+			printk(BIOS_ERR, "IPMI: %s invalid FRU response count %u\n", __func__,
+			       rsp.count);
+			return CB_ERR;
+		}
 		offset += rsp.count;
 		total_size -= rsp.count;
 		req->fru_offset += rsp.count;

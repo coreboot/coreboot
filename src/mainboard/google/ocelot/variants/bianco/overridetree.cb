@@ -27,8 +27,13 @@ fw_config
 		option WIFI_INTERFACE_CNVI	1
 	end
 	field TRACKPAD 32 34
-		option TRACKPAD_UNKNOWN	0
-		option TRACKPAD_PCT4802QR	1
+		option TRACKPAD_UNKNOWN			0
+		option TRACKPAD_ELAN			1
+		option TRACKPAD_FOCAL			2
+	end
+	field TRACKPAD_SOC_INTERFACE 37 38
+		option TRACKPAD_SOC_INTERFACE_I2C_THC	0
+		option TRACKPAD_SOC_INTERFACE_I2C_LPSS	1
 	end
 	field KB_BACKLIGHT 43 43
 		option KB_BACKLIGHT_ABSENT	0
@@ -83,6 +88,7 @@ chip soc/intel/pantherlake
 	register "serial_io_i2c_mode" = "{
 		[PchSerialIoIndexI2C0]  = PchSerialIoPci,
 		[PchSerialIoIndexI2C1]  = PchSerialIoPci,
+		[PchSerialIoIndexI2C4]  = PchSerialIoPci,
 	}"
 
 	# Intel Common SoC Config
@@ -90,6 +96,7 @@ chip soc/intel/pantherlake
 	#| Field             |  Value                    |
 	#+-------------------+---------------------------+
 	#| I2C1              | TPM(cr50)                 |
+	#| I2C4              | Touchpad (LPSS)           |
 	#+-------------------+---------------------------+
 	register "common_soc_config" = "{
 		.chipset_lockdown = CHIPSET_LOCKDOWN_COREBOOT,
@@ -375,20 +382,47 @@ chip soc/intel/pantherlake
 			chip drivers/intel/touch
 				register "name" = "INTEL_THC0_NAME"
 				register "mode" = "THC_HID_I2C_MODE"
-				register "dev_hidi2c.intf.hidi2c.addr" = "0x15"
-				register "dev_hidi2c.intf.hidi2c.descriptor_address" = "0x01"
+				register "dev_hidi2c.cid" = ""PNP0C50""
+				register "dev_hidi2c.intf.hidi2c.addr" = "0x38"
+				register "dev_hidi2c.intf.hidi2c.descriptor_address" = "0x0020"
 				register "dev_hidi2c.intf.hidi2c.interrupt_delay_value" = "100"
 				register "dev_hidi2c.intf.hidi2c.max_frame_size_value" = "128"
 				register "soc_hidi2c.fm_scl_low_period" = "160"
 				register "soc_hidi2c.fm_scl_high_period" = "146"
 				register "wake_on_touch" = "true"
+				# Focaltech FT3437U: edge-triggered, active low
+				register "wake_gpio" = "ACPI_GPIO_IRQ_EDGE_LOW_WAKE(GPP_VGPIO3_THC0)"
+				register "active_ltr" = "1"
+				register "idle_ltr" = "0"
+				register "connected_device" = "TH_SENSOR_GENERIC"
+				register "add_acpi_dma_property" = "true"
+				device generic 0 alias thc0_touchpad_focal on
+					probe TRACKPAD_SOC_INTERFACE TRACKPAD_SOC_INTERFACE_I2C_THC
+				end
+			end
+			chip drivers/intel/touch
+				register "name" = "INTEL_THC0_NAME"
+				register "mode" = "THC_HID_I2C_MODE"
+				register "dev_hidi2c.cid" = ""PNP0C50""
+				register "dev_hidi2c.intf.hidi2c.addr" = "0x15"
+				register "dev_hidi2c.intf.hidi2c.descriptor_address" = "0x0001"
+				register "dev_hidi2c.intf.hidi2c.interrupt_delay_value" = "100"
+				register "dev_hidi2c.intf.hidi2c.max_frame_size_value" = "128"
+				register "soc_hidi2c.fm_scl_low_period" = "160"
+				register "soc_hidi2c.fm_scl_high_period" = "146"
+				register "wake_on_touch" = "true"
+				# ELAN touchpad: level-triggered, active low.
 				# NOTE: Use GpioInt() in _CRS and does not use GPE.
 				register "wake_gpio" = "ACPI_GPIO_IRQ_LEVEL_LOW_WAKE(GPP_VGPIO3_THC0)"
 				register "active_ltr" = "1"
 				register "idle_ltr" = "0"
 				register "connected_device" = "TH_SENSOR_GENERIC"
 				register "add_acpi_dma_property" = "true"
-				device generic 0 on end
+				device generic 0 alias thc0_touchpad_elan on
+					probe TRACKPAD TRACKPAD_ELAN
+					probe TRACKPAD TRACKPAD_UNKNOWN
+					probe unprovisioned
+				end
 			end
 		end #Trackpad
 		device ref thc1 on
@@ -449,5 +483,29 @@ chip soc/intel/pantherlake
 				device i2c 50 on end
 			end
 		end
+		device ref i2c4 on
+			chip drivers/i2c/generic
+				register "hid" = ""ELAN0000""
+				register "desc" = ""ELAN Touchpad""
+				register "irq" = "ACPI_IRQ_WAKE_LEVEL_LOW(GPP_E18_IRQ)"
+				register "detect" = "1"
+				register "wake" = "GPE0_DW2_18"
+				device i2c 15 alias i2c4_touchpad on
+					probe TRACKPAD TRACKPAD_ELAN
+					probe TRACKPAD TRACKPAD_UNKNOWN
+				end
+			end
+			chip drivers/i2c/hid
+				register "generic.hid" = ""PNP0C50""
+				register "generic.desc" = ""FOCAL Touchpad""
+				register "generic.irq" = "ACPI_IRQ_WAKE_LEVEL_LOW(GPP_E18_IRQ)"
+				register "generic.wake" = "GPE0_DW2_18"
+				register "generic.detect" = "1"
+				register "hid_desc_reg_offset" = "0x20"
+				device i2c 38 alias i2c4_touchpad_focal on
+					probe TRACKPAD TRACKPAD_FOCAL
+				end
+			end
+		end # I2C4
 	end
 end

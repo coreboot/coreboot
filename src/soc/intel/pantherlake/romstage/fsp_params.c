@@ -16,6 +16,7 @@
 #include <soc/msr.h>
 #include <soc/pcie.h>
 #include <soc/romstage.h>
+#include <soc/tcss.h>
 #include <tdp.h>
 #include <static.h>
 
@@ -275,6 +276,34 @@ static void fill_fspm_ish_params(FSP_M_CONFIG *m_cfg,
 	m_cfg->PchIshEnable = is_devfn_enabled(PCI_DEVFN_ISH);
 }
 
+static uint8_t tcss_port_cap_policy(const struct soc_intel_pantherlake_config *config,
+				    unsigned int port)
+{
+	uint8_t policy = config->tcss_cap_policy[port];
+
+	if (port >= CONFIG_MAX_TBT_ROOT_PORTS)
+		return TCSS_TYPE_C_PORT_DISABLE;
+
+	if (policy == TCSS_TYPE_C_PORT_FULL_FUN &&
+	    (!is_devfn_enabled(PCI_DEVFN_TBT(port)) ||
+	     !is_devfn_enabled(PCI_DEVFN_TCSS_DMA(port / 2)))) {
+		printk(BIOS_INFO,
+		       "TCSS port %u: policy %u -> %u (TBT RP or DMA disabled)\n",
+		       port, policy, TCSS_TYPE_C_PORT_NO_TBT);
+		return TCSS_TYPE_C_PORT_NO_TBT;
+	}
+
+	if (policy == TCSS_TYPE_C_PORT_NO_PCIE &&
+	    !is_devfn_enabled(PCI_DEVFN_TCSS_DMA(port / 2))) {
+		printk(BIOS_INFO,
+		       "TCSS port %u: policy %u -> %u (TCSS DMA disabled)\n",
+		       port, policy, TCSS_TYPE_C_PORT_NO_TBT);
+		return TCSS_TYPE_C_PORT_NO_TBT;
+	}
+
+	return policy;
+}
+
 static void fill_fspm_tcss_params(FSP_M_CONFIG *m_cfg,
 				  const struct soc_intel_pantherlake_config *config)
 {
@@ -282,10 +311,10 @@ static void fill_fspm_tcss_params(FSP_M_CONFIG *m_cfg,
 	m_cfg->TcssXhciEn = is_devfn_enabled(PCI_DEVFN_TCSS_XHCI);
 
 	/* Enable TCSS port */
-	m_cfg->TcssPort0 = config->tcss_cap_policy[0];
-	m_cfg->TcssPort1 = config->tcss_cap_policy[1];
-	m_cfg->TcssPort2 = config->tcss_cap_policy[2];
-	m_cfg->TcssPort3 = config->tcss_cap_policy[3];
+	m_cfg->TcssPort0 = tcss_port_cap_policy(config, 0);
+	m_cfg->TcssPort1 = tcss_port_cap_policy(config, 1);
+	m_cfg->TcssPort2 = tcss_port_cap_policy(config, 2);
+	m_cfg->TcssPort3 = tcss_port_cap_policy(config, 3);
 
 	m_cfg->TcssAuxOri = tcss_get_aux_orientation(config->tcss_ports);
 }

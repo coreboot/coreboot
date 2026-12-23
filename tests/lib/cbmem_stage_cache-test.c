@@ -115,6 +115,20 @@ void test_stage_cache_add_raw(void **state)
 	free(data);
 }
 
+static void test_stage_cache_add_raw_existing_entry_too_small(void **state)
+{
+	const int id = STAGE_S3_DATA;
+	const uint8_t expected[] = { 1, 2, 3 };
+	const uint8_t larger[] = { 4, 5, 6, 7 };
+
+	stage_cache_add_raw(id, expected, sizeof(expected));
+	const void *cached = cbmem_find(CBMEM_ID_STAGEx_RAW + id);
+	assert_non_null(cached);
+
+	/* The existing entry is too small, so the copy must be rejected. */
+	stage_cache_add_raw(id, larger, sizeof(larger));
+	assert_memory_equal(cached, expected, sizeof(expected));
+}
 
 /* This test checks if stage_cache_get_raw() correctly extracts base and size of previously
    added entry.  */
@@ -184,6 +198,8 @@ int main(void)
 						teardown_test),
 		cmocka_unit_test_setup_teardown(test_stage_cache_add_raw, setup_test,
 						teardown_test),
+		cmocka_unit_test_setup_teardown(test_stage_cache_add_raw_existing_entry_too_small,
+						setup_test, teardown_test),
 		cmocka_unit_test_setup_teardown(test_stage_cache_get_raw, setup_test,
 						teardown_test),
 		cmocka_unit_test_setup_teardown(test_stage_cache_load_stage, setup_test,

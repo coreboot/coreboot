@@ -40,16 +40,18 @@ void stage_cache_add(int stage_id, const struct prog *stage)
 
 void stage_cache_add_raw(int stage_id, const void *base, const size_t size)
 {
+	const u32 id = CBMEM_ID_STAGEx_RAW + stage_id;
 	void *c;
 
-	c = cbmem_add(CBMEM_ID_STAGEx_RAW + stage_id, size);
+	c = cbmem_add(id, size);
 	if (c == NULL) {
-		printk(BIOS_DEBUG, "Error: Can't add %x raw data to cbmem\n",
-				CBMEM_ID_STAGEx_RAW + stage_id);
+		printk(BIOS_DEBUG, "Error: Can't add %x raw data to cbmem\n", id);
 		return;
 	}
 
-	memcpy(c, base, size);
+	/* CBMEM returns an existing entry as is, so it may be smaller than size. */
+	if (!memcpy_checked(c, cbmem_entry_size(cbmem_entry_find(id)), base, size, size))
+		printk(BIOS_ERR, "Error: Can't copy %x raw data to cbmem\n", id);
 }
 
 void stage_cache_get_raw(int stage_id, void **base, size_t *size)

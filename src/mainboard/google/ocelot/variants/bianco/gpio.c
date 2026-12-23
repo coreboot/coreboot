@@ -323,7 +323,7 @@ static const struct pad_config gpio_table[] = {
 	/* GPP_V02:     EC_SOC_WAKE_ODL */
 	PAD_CFG_NF(GPP_V02, NONE, DEEP, NF1),
 	/* GPP_V03:     EC_SOC_PWR_BTN_ODL */
-	PAD_CFG_NF(GPP_V03, NONE, DEEP, NF1),
+	PAD_CFG_NF(GPP_V03, UP_20K, DEEP, NF1),
 	/* GPP_V04:     SLP_S3_L */
 	PAD_CFG_NF(GPP_V04, NONE, DEEP, NF1),
 	/* GPP_V05:     SLP_S4_L */

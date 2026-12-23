@@ -294,7 +294,11 @@ size_t crb_tpm_process_command(const void *tpm2_command, size_t command_size,
 		return 1;
 
 	// Copy Response
-	memcpy(tpm2_response, control_area.response_bfr, length);
+	if (!memcpy_checked(tpm2_response, max_response, control_area.response_bfr,
+			    control_area.response_size, length)) {
+		printk(BIOS_ERR, "TPM: Invalid response length %u\n", length);
+		return -1;
+	}
 
 	rc = crb_switch_to_ready();
 	if (rc) {

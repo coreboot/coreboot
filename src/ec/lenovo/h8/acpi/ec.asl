@@ -190,6 +190,12 @@ Device(EC)
 		Notify(^LID, 0x80)
 	}
 
+	/* Hardware radio kill switch toggled */
+	Method (_Q41, 0, NotSerialized)
+	{
+		^HKEY.MHKQ (0x7000)
+	}
+
 
 	/* IBM proprietary buttons.  */
 

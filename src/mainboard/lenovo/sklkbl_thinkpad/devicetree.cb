@@ -56,7 +56,7 @@ chip soc/intel/skylake
 				register "event2_enable" = "0xff"
 				register "event3_enable" = "0xff"
 				register "event4_enable" = "0xd0"
-				register "event5_enable" = "0x3c"
+				register "event5_enable" = "0xbc"
 				register "event7_enable" = "0x01"
 				register "event8_enable" = "0x7b"
 				register "event9_enable" = "0xff"

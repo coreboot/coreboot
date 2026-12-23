@@ -154,5 +154,12 @@ chip soc/intel/skylake
 			register "PcieRpLtrEnable[4]"			= "true"
 			device pci 00.0 on end
 		end
+		device ref lpc_espi on
+			chip ec/lenovo/h8
+				device ref lenovo_ec on end
+				# No query 0x2f (battery capacity change)
+				register "event5_enable" = "0x3c"
+			end
+		end
 	end
 end

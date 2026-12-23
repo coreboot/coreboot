@@ -24,5 +24,9 @@ DefinitionBlock(
 
 	#include <southbridge/intel/common/acpi/sleepstates.asl>
 
+#if CONFIG(BOARD_LENOVO_T560)
 	#include <ec/lenovo/h8/acpi/queries.asl>
+#else
+	#include <ec/lenovo/h8/acpi/queries_usbc.asl>
+#endif
 }

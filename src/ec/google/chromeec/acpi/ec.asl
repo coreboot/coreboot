@@ -47,7 +47,7 @@ Device (EC0)
 	Name (TBAD, EC_TEMP_SENSOR_ERROR)
 	Name (TNPR, EC_TEMP_SENSOR_NOT_PRESENT)
 	Name (DWRN, 15)		// Battery capacity warning at 15%
-	Name (DLOW, 10)		// Battery capacity low at 10%
+	Name (DLOW, 3)		// Battery capacity low at 3%
 
 	OperationRegion (ERAM, EmbeddedControl, 0x00, EC_ACPI_MEM_MAPPED_BEGIN)
 	Field (ERAM, ByteAcc, Lock, Preserve)

@@ -43,6 +43,7 @@ Alexander Goncharov
 Alexandru Gagniuc
 Alexey Buyanov
 Alexey Vazhnov
+Alexis Calin
 Alice Sell
 Alicja Michalska
 Allen-KH Cheng
@@ -50,8 +51,8 @@ Alok Agarwal
 Alper Nebi Yasak
 Amanda Hwang
 American Megatrends International, LLC
-Amersel
 Amit Caleechurn
+Ampere Computing LLC
 Ana Carolina Cabral
 Analog Devices Inc.
 Analogix Semiconductor
@@ -63,11 +64,12 @@ Andre Heider
 Andrew McRae
 Andrew SH Cheng
 Andrey Pronin
+Andrii Salivon
 Andriy Gapon
 Andy
 Andy Fleming
 Andy Pont
-Andy-ld Lu
+Andy-LD Lu
 Angel Pons
 Angela Czubak
 Anil Kumar K
@@ -104,11 +106,13 @@ Ben Zhang
 Benjamin Doron
 Bernardo Perez Priego
 Bhanu Prakash Maiya
+Bhargav Rathod
 Bill Xie
 Bin Meng
 Bincai Liu
 Bitland Tech Inc.
 Bob Moragues
+Bohdan Tkachenko
 Bora Guvendik
 Boris Barbulovski
 Boris Mittelberg
@@ -127,6 +131,7 @@ Cavium Inc.
 Chao Gui
 Chen-Tsung Hsieh
 Chen. Gang C
+Cheng Li
 Chia-Ling Hou
 Chien-Chih Tseng
 Chou Pierce
@@ -136,12 +141,13 @@ Christian Schrötter
 Christian Walter
 Christoph Grenz
 Christopher Meis
-Chuangwei Technology Co., Ltd
+Chuangwei Technology Co., Ltd.
 Chun-Jie Chen
 Cindy Lu
 Cirrus Logic, Inc.
 CK HU
 Clay Daniels
+Clement Calmels
 Cliff Huang
 Code Aurora Forum
 Compal Electronics, Inc.
@@ -173,9 +179,11 @@ David Greenman
 David Hendricks
 David Li
 David Lin
+David Manouchehri
 David Milosevic
 David Mosberger-Tang
 David Mueller
+David Ruth
 David S. Peterson
 David Wu
 Dawei Chien
@@ -189,6 +197,7 @@ Deomid 'rojer' Ryabkov
 Derek Basehore
 Derek Huang
 Derek Waldner
+Dhatrisri Anumula
 Digital Design Corporation
 Dinesh Gehlot
 Divya S Sasidharan
@@ -214,6 +223,7 @@ Edward O'Callaghan
 Edward-JW Yang
 Egbert Eich
 Elias Souza
+Elitegroup Computer Systems Co., Ltd.
 Elmo Lan
 Eloy Degen
 ELSOFT AG
@@ -234,8 +244,7 @@ Eswar Nallusamy
 Ethan Tsao
 Eugene Myers
 Evan Green
-Evgeny Zinoviev
-Evie (Ivi) Ballou
+Evgeny Sorokin
 Fabian Groffen
 Fabian Kunkel
 Fabian Meyer
@@ -256,6 +265,7 @@ Filip Lewiński
 Flora Fu
 Florian Jung
 Florian Laufenböck
+Framework Computer Inc.
 Francois Toguo Fotso
 Frank Chu
 Frank Wu
@@ -291,7 +301,7 @@ Hal Martin
 Hao Chou
 Hao Wang
 HardenedLinux
-Haril
+Hari L
 Harrie Paijmans
 Harsha B R
 Harshit Sharma
@@ -307,7 +317,7 @@ Hsin-Hsiung Wang
 Hsin-Te Yuan
 Hsuan Ting Chen
 Hualin Wei
-Huaqin Technology Co., Ltd
+Huaqin Technology Co., Ltd.
 Huaqin Telecom Inc.
 Hui Liu
 Huijuan Xie
@@ -323,9 +333,9 @@ Imagination Technologies
 Infineon Technologies
 Ingo Reitz
 InKi Dae
-INSPUR Co., Ltd
+INSPUR Co., Ltd.
 Intel Corporation
-Inventec Corp
+Inventec Corp.
 Iru Cai
 Irving-CH Lin
 Isaac Lee
@@ -333,11 +343,13 @@ Isaku Yamahata
 Ivan Chen
 Ivan Kuzneczov
 Ivan Vatlin
+Ivi Ballou
 Ivy Jian
 Jack Rosenthal
 Jacob Garber
-Jaiganes
+Jaiganesh Arumugam
 Jairaj Arava
+Jakob Zupančič
 Jakub Czapiga
 James Chao
 James Lo
@@ -350,12 +362,12 @@ Jan Philipp Groß
 Jan Samek
 Jan Tatje
 Jarried Lin
+Jason Chen
 Jason Glenesk
 Jason Nein
 Jason V Le
 Jason Z Chen
 Jason Zhao
-Jason-CH Chen
 Jason-JH Lin
 Jay Patel
 Jayvik Desai
@@ -365,6 +377,8 @@ Jeff Chase
 Jeff Daly
 Jeff Li
 Jeff Xu
+Jens Mölzer
+Jeremy Bettis
 Jérémy Compostella
 Jeremy Soller
 Jes Klinke
@@ -418,27 +432,32 @@ Julian Schroeder
 Julian Stecklina
 Julien Viard de Galbert
 Julius Werner
+Justin Wu
 Justin Yeh
 Kacper Stojek
 Kai-Chun Huang
 Kaiyen Chang
 Kane Chen
+Kang Kang
 Kangheui Won
 KangMin Wang
 Kapil Porwal
 Karol Zmyslowski
-Karthik Ramasubramanian
+Karthikeyan Ramasubramanian
 Ke Zheng
 Kei Hiroyoshi
 Keith Hui
 Keith Packard
+Keith Short
 Kenneth Chan
+Kevin Bowling
 Kevin Chang
 Kevin Cheng
 Kevin Chiu
 Kevin Chowski
 Kevin Cody-Little
 Kevin Keijzer
+Kevin Klug
 Kevin O'Connor
 Kevin Yang
 Kevin3 Yang
@@ -463,15 +482,16 @@ Kun Liu
 KunYi Chen
 Kyle Lin
 Kyösti Mälkki
+Kyoung Kim
 Lai Kaiden
-Lance Zhao
 Lawrence Chang
+LCFC (Hefei) Electronics Technology Co., Ltd.
 Leah Rowe
 Lean Sheng Tan
 Lei Cao
 Lei Wen
 Lennart Eichhorn
-Lenovo Group Ltd
+Lenovo Group Ltd.
 Leo Chou
 Li-Ta Lo
 Li1 Feng
@@ -489,8 +509,9 @@ Linux Networx, Inc.
 LiPPERT ADLINK Technology GmbH
 Liu Liu
 Liu Gary
+liurb
 Liya Li
-lizheng
+Lorenz Brun
 Lu Tang
 Lu. Pen-ChunX
 Lubomir Rintel
@@ -498,6 +519,7 @@ Luc Verhaegen
 Luca Lai
 Lucas Chen
 Lukas Wunner
+Luxshare Precision Industry Co., Ltd.
 Mac Chiang
 Maciej Matuszczyk
 Maciej Pijanowski
@@ -548,15 +570,17 @@ Maximilian Brune
 MediaTek Inc.
 Meera Ravindranath
 Megha Verma
-Melongmelong
 Meng-Huan Yu
 Mengqi Zhang
-Meta Platforms, Inc
+Meta Platforms, Inc.
 mgabryelski1
 Mice Lin
 Michael Brunner
 Michael Büchler
+Michael Gleba
+Michael Gogiashvili
 Michael Niewöhner
+Michael Pesa
 Michael Schroeder
 Michael Strosche
 Michael Walle
@@ -565,11 +589,13 @@ Michal Suchanek
 Michał Zieliński
 Michał Żygowski
 Micro-Star INT'L CO., LTD.
+Miguel Quintero
 Mika Westerberg
 Mike Banon
 Mike Lin
 Mike Shih
 Mike Lee
+Mingjie Wang
 Mingjin Ge
 Miriam Polzer
 mkurumel
@@ -582,7 +608,6 @@ MontaVista Software, Inc.
 Morgan Jang
 Moritz Fischer
 Morris Hsu
-mturney mturney
 Musse Abdullahi
 Myles Watson
 Nancy Lin
@@ -615,18 +640,20 @@ Nokia Corporation
 Norman Bintang
 Nuvoton Technology Corporation
 NVIDIA Corporation
+NyeonWoo Kim
 Olivier Langlois
 Ollie Lo
 Omar Pakker
 Online SAS
 Opal Voravootivat
 Orion Technologies, LLC
+Oscar Liu
 Ot_chhao Chang
 Ot_hao.han
 ot_ryanw Wang
 Ot_song Fan
-Pablo
 Pablo Ceballos
+Pablo Moyano
 Pablo Stebler
 Padmanabhan Komanduru
 Pan Gao
@@ -636,16 +663,20 @@ Patrick Rudolph
 Patrik Tesarik
 Pattrick Hueper
 Paul Fagerburg
+Paul Grimes
 Paul Menzel
 Paul2 Huang
 Paulo Alcantara
+Paulo Oliveira
 Pavan Holla
 Pavel Sayekat
+Pawel Radomychelski
 Payne Lin
 Paz Zcharya
 PC Engines GmbH
-Pegatron Corp
+Pegatron Corp.
 Peichao Li
+Peng Tang
 Per Odlund
 Peter Korsgaard
 Peter Lemenkov
@@ -658,6 +689,7 @@ Philipp Degler
 Philipp Deppenwiese
 Philipp Hug
 Pierce Chou
+Ping Bao
 Piotr Kleinschmidt
 Po Xu
 Poornima Tom
@@ -673,10 +705,11 @@ Purism, SPC
 Qii Wang
 Qinghong Zeng
 Qualcomm Technologies, Inc.
-Quanta Computer INC
+Quanta Computer Inc.
 Raihow Shi
 Rajat Jain
 Rajesh Patil
+Ramprasath Rajagopal
 Raphaël Mélotte
 Raptor Engineering, LLC
 Rasheed Hsueh
@@ -689,7 +722,7 @@ Ray Han Lim Ng
 Raymond Chung
 Raymond Sun
 Reagan
-Red Hat, Inc
+Red Hat, Inc.
 ReddestDream
 Rehan Ghori
 Reinhard Meyer
@@ -703,8 +736,10 @@ Ricardo Quesada
 Ricardo Ribalda
 Richard Spiegel
 Richard Woodruff
+Rick Kaplan
 Rick Lee
 Ricky Chang
+Rifat Nabi
 Riku Viitanen
 Rishika Raj
 Ritul Guru
@@ -728,7 +763,6 @@ Ron Minnich
 Ron Nazarov
 Ronak Kanabar
 Ronald Claveau
-Ronald G. Minnich
 Rory Liu
 Rudolf Marek
 Rui Zhou
@@ -740,6 +774,7 @@ Ruwen Liu
 Ryan Chuang
 Ryan Lin
 Sage Electronic Engineering, LLC
+Sai Prudhvi Vishnumolakala
 Sajida Bhanu
 Sam Lewis
 Sam McNally
@@ -747,6 +782,7 @@ Sam Ravnborg
 Samsung Electronics
 Samuel Holland
 Sandeep Maheswaram
+Sangwhan Moon
 Sasirekaa Madhesu
 Sathya Prakash M R
 Satya Priya Kakitapalli
@@ -755,19 +791,20 @@ Saurabh Mishra
 Schumi Chu
 SciTech Software, Inc.
 Scott Chao
-SDC Systems Ltd
+SDC Systems Ltd.
 Sean Rhodes
 Sebastian 'Swift Geek' Grzywna
+Sebastian Müller
 secunet Security Networks AG
 Selma Bensaid
 Semihalf
 Sen Chu
-Sencore Inc
+Sencore Inc.
 Sergej Ivanov
 Sergii Dmytruk
 Serin Yeh
+Seunghwan Kim
 Seven Lee
-SH Kim
 Shahina Shaik
 Shaik Sameeruddin
 Shaocheng Wang
@@ -776,6 +813,7 @@ Shaunak Saha
 Shelley Chen
 Shelly Chang
 Sheng-Liang Pan
+shfil
 Shiyu Sun
 Shon Wang
 Shou-Chieh Hsu
@@ -783,7 +821,7 @@ Shreesh Chhabbi
 Shunxi Zhang
 Shuo Liu
 Siemens AG
-SiFive, Inc
+SiFive, Inc.
 Silicom Ltd.
 Silicon Integrated System Corporation
 Silverback Ltd.
@@ -791,8 +829,10 @@ Simon Glass
 Simon Yang
 Simon Zhou
 Sindhoor Tilak
+Sivasubramanian Palanikumar
 Solomon Alan-Dei
 Song Fan
+Sophiel Zhou
 Sowmya Aralguppe
 Sridhar Siricilla
 Srijan Chaurasia
@@ -801,7 +841,7 @@ Srinivasa Rao Mandadapu
 ST Microelectronics
 Stanisław Kardach
 Stanley Wu
-Star Labs Online Ltd
+Star Labs Online Ltd.
 Stefan Binding
 Stefan Ott
 Stefan Reinauer
@@ -826,6 +866,7 @@ Tangjiankai
 TangYiwei
 Taniya Das
 Tao Xia
+Tapani Utriainen
 Tarun Tuli
 Teddy Shih
 Terry Chen
@@ -853,6 +894,7 @@ Tommie Lin
 Tongtong Pan
 Tony Huang
 Tracy Wu
+Travis Pell
 Trevor Wu
 Tristan Corrick
 Tungsten Graphics, Inc.
@@ -864,6 +906,7 @@ U.S. National Security Agency
 ucRobotics Inc.
 Uday Bhat
 Ulysse Ballesteros
+Umut Çağan Demirer
 University of Heidelberg
 Usha P
 Uwe Hermann
@@ -880,13 +923,14 @@ Veerabhadrarao Badiganti
 Venkat Thogaru
 Venkata Krishna Nimmagadda
 Venkateshwar S
-VIA Technologies, Inc
+VIA Technologies, Inc.
 Victor Ding
 Victor Shih
 Vidya Gopalakrishnan
 Vikram Narayanan
 Vikrant L Jadeja
 Vince Liu
+Vincent Mailhol
 Vinod Polimera
 Vipin Kumar
 Vitaly Rodionov
@@ -909,12 +953,13 @@ Wentao Qin
 Wenzhen Yu
 Werner Zeh
 Wilbert Duijvenvoorde
+Wilhelmina Asante
 William Wei
 Wilson Chou
 Wim Vervoorn
 Win Enterprises
 Wisley Chen
-Wistron Corp
+Wistron Corp.
 Wiwynn Corporation
 Wizard Shen
 Wojciech Macek
@@ -923,6 +968,7 @@ Won Chung
 Wonkyu Kim
 Wuxy
 Xiandong Wang
+Xiang Niu
 Xiang W
 Xin Ji
 Xiwen Shao
@@ -938,7 +984,9 @@ Yanqiong Huang
 Yaroslav Kurlaev
 YH Lin
 Yidi Lin
+Yihuan Lai
 Yilin Yang
+Yimin Cheng
 Yinghai Lu
 Yolk Shih
 Yong Zhi
@@ -946,7 +994,8 @@ Yongkun Yu
 Yongqiang Niu
 Yoshihisa Harada
 Youwen Huang
-Yu-hsuan Hsu
+Yu Zhao
+Yu-Hsuan Hsu
 Yu-Ping Wu
 Yuanliding
 Yuchen He
@@ -954,9 +1003,10 @@ Yuchen Huang
 Yuchiche
 Yunlong Jia
 Yuval Peress
+Zachary Ellis
 Zachary Yedidia
+Zak Brighton Knight
 Zanxi Chen
-Zebreus
 Zengqinghong
 Zeroway Lin
 Zexin Wang
@@ -965,6 +1015,7 @@ Zhaoming Luo
 Zhaoqing Jiu
 Zhaoxiong Lv
 Zheng Bao
+Zheng Li
 Zhenguo Li
 Zhi7 Li
 Zhigang Qin
@@ -974,8 +1025,10 @@ Zhiyong Tao
 Zhongtian Wu
 Zhuohao Lee
 Ziang Wang
+Zilong Guo
 Zoey Wu
 Zoltan Baldaszti
+Zuyong Jin
 一颗小土豆
 小田喜陽彦
 忧郁沙茶

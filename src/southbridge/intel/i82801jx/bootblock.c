@@ -11,7 +11,7 @@ void bootblock_early_southbridge_init(void)
 	i82801jx_setup_bars();
 
 	/* Enable upper 128bytes of CMOS. */
-	RCBA32(0x3400) = (1 << 2);
+	RCBA32(0x3400) |= (1 << 2);
 
 	i82801jx_lpc_setup();
 }

@@ -22,9 +22,9 @@ void acpi_fill_fadt(acpi_fadt_t *fadt)
 	fadt->pm_tmr_len = 4;
 	fadt->gpe0_blk_len = 16;
 	fadt->p_lvl2_lat = 1;
-	fadt->p_lvl3_lat = 0;	/* FIXME: Is this correct? */
+	fadt->p_lvl3_lat = 0x39;
 	fadt->duty_offset = 1;
-	fadt->duty_width = 0;
+	fadt->duty_width = 3;
 
 	fill_fadt_extended_pm_io(fadt);
 

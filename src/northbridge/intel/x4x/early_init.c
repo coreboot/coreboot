@@ -238,8 +238,7 @@ static void init_dmi(void)
 	/* ASPM on DMI */
 	dmibar_clrbits32(0x200, 3 << 26);
 	dmibar_clrsetbits16(0x210, 0xff09, 0x0109);
-	dmibar_clrbits32(DMILCTL, 3);
-	dmibar_setbits32(DMILCTL, 3);
+	dmibar_clrbits16(DMILCTL, 3);
 	/* FIXME: Do we need to read RCBA16(DMILCTL)? Probably not. */
 	dmibar_read16(DMILCTL);
 

@@ -46,11 +46,6 @@ static void i82801jx_pcie_init(const config_t *const info)
 		pci_write_config8(pciePort[i], 0x324, 0x40);
 	}
 
-	for (i = 5; (i >= 0) && !pciePort[i]->enabled; --i) {
-		/* Only for the top disabled ports. */
-		pci_or_config32(pciePort[i], 0x300, 0x3 << 16);
-	}
-
 	/* Set slot implemented, slot number and slot power limits. */
 	for (i = 0; i < 6; ++i) {
 		struct device *const dev = pciePort[i];

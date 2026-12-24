@@ -318,8 +318,8 @@ static void enable_clock_gating(void)
 	reg32 |= (1 << 27) | (1 << 26) | (1 << 25) | (1 << 24);
 	reg32 |= (1 << 23);	/* LAN static clock gating (if LAN disabled) */
 	reg32 |= (1 << 22);	/* HD audio dynamic clock gating */
-	reg32 &= ~(1 << 21);	/* No HD audio static clock gating */
-	reg32 &= ~(1 << 20);	/* No USB EHCI static clock gating */
+	reg32 |= (1 << 21);	/* HD audio static clock gating */
+	reg32 |= (1 << 20);	/* USB EHCI static clock gating */
 	reg32 |= (1 << 19);	/* USB EHCI dynamic clock gating */
 	/* More SATA dynamic clock gating [4-5]: */
 	reg32 |= (1 << 18) | (1 << 17);

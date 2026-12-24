@@ -9,6 +9,7 @@
 #include <pc80/isa-dma.h>
 #include <pc80/i8259.h>
 #include <arch/io.h>
+#include <device/mmio.h>
 #include <device/pci_ops.h>
 #include <arch/ioapic.h>
 #include <acpi/acpi.h>
@@ -332,6 +333,27 @@ static void enable_clock_gating(void)
 	RCBA32(0x38c0) |= 7;
 }
 
+static void i82801jx_gbe_init(void)
+{
+	struct device *gbe = pcidev_on_root(0x19, 0);
+	if (!gbe || !gbe->enabled || (RCBA32(RCBA_BUC) & BUC_LAND))
+		return;
+
+	struct resource *res = probe_resource(gbe, PCI_BASE_ADDRESS_0);
+	if (!res || !(res->flags & IORESOURCE_ASSIGNED) || res->size < 0x3028)
+		return;
+
+	u8 *mbara = res2mmio(res, 0, 0);
+	u16 cmd = pci_read_config16(gbe, PCI_COMMAND);
+	if (!(cmd & PCI_COMMAND_MEMORY))
+		pci_write_config16(gbe, PCI_COMMAND, cmd | PCI_COMMAND_MEMORY);
+
+	setbits32(mbara + 0x3024, 1 << 16);
+
+	if (!(cmd & PCI_COMMAND_MEMORY))
+		pci_write_config16(gbe, PCI_COMMAND, cmd);
+}
+
 static void i82801jx_set_acpi_mode(struct device *dev)
 {
 	if (!acpi_is_wakeup_s3()) {
@@ -373,6 +395,8 @@ static void lpc_init(struct device *dev)
 	/* The OS should do this? */
 	/* Interrupt 9 should be level triggered (SCI) */
 	i8259_configure_irq_trigger(9, 1);
+
+	i82801jx_gbe_init();
 
 	i82801jx_set_acpi_mode(dev);
 }

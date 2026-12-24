@@ -118,6 +118,7 @@ static void init_egress(void)
 	epbar_clrsetbits32(EPLE1D, 0x00ff0001, 0x00010001);
 	epbar_write32(EPLE1A, CONFIG_FIXED_DMIBAR_MMIO_BASE);
 	epbar_clrsetbits32(EPLE2D, 0x00ff0001, 0x00010001);
+	epbar_clrsetbits32(0x0070, 0x00ff0001, 0x00010001);
 
 	printk(BIOS_DEBUG, "Done Egress Port\n");
 }
@@ -127,6 +128,15 @@ static void init_dmi(void)
 	u32 reg32;
 
 	/* Assume IGD present */
+
+	dmibar_write32(DMIVCPRCTL, 0x86000000);
+	dmibar_clrsetbits32(0x01b0, 0x00ff0000, 0x00400000);
+	for (int timeout = 4000;
+	     (dmibar_read16(DMIVCPRSTS) & VCPNP) && timeout;
+	     timeout--)
+		;
+	dmibar_clrbits32(0x0204, 0x00000c00);
+	dmibar_clrsetbits32(0x00f0, 0x00003000, 0x00002000);
 
 	/* Clear error status */
 	dmibar_write32(DMIUESTS, 0xffffffff);
@@ -214,6 +224,17 @@ static void init_dmi(void)
 		;
 	printk(BIOS_DEBUG, "Done DMI setup\n");
 
+	dmibar_setbits32(DMILCAP, 0x00000c00);
+	dmibar_clrbits32(0x0e00, 0x00a00001);
+	dmibar_clrbits32(0x0e40, 0x00a00001);
+	dmibar_clrsetbits32(0x0c28, 0x0000003e, 0x0000000e);
+	dmibar_setbits16(0x0c2e, 0x0020);
+	dmibar_clrsetbits32(0x0c30, 0x00000700, 0x00000100);
+	dmibar_clrsetbits32(0x0c34, 0x000003f0, 0x00000070);
+	dmibar_setbits32(0x0c34, 0x00000001);
+	dmibar_clrsetbits32(0x0c30, 0x0e000000, 0x02000000);
+	dmibar_setbits32(0x0c30, 0x00000080);
+
 	/* ASPM on DMI */
 	dmibar_clrbits32(0x200, 3 << 26);
 	dmibar_clrsetbits16(0x210, 0xff09, 0x0109);
@@ -228,6 +249,14 @@ static void init_dmi(void)
 	dmibar_write32(DMILE1A, CONFIG_FIXED_RCBA_MMIO_BASE);
 	dmibar_clrsetbits32(DMILE2D, 0x00ff0001, 0x00010001);
 	dmibar_write32(DMILE2A, CONFIG_FIXED_EPBAR_MMIO_BASE);
+
+	/* Lock R/WO DMI capability registers */
+	dmibar_write32(0x0308, dmibar_read32(0x0308));
+	dmibar_write32(0x0314, dmibar_read32(0x0314));
+	dmibar_write32(0x0324, dmibar_read32(0x0324));
+	dmibar_write32(0x0328, dmibar_read32(0x0328));
+	dmibar_write32(0x0334, dmibar_read32(0x0334));
+	dmibar_write32(0x0338, dmibar_read32(0x0338));
 }
 
 void x4x_late_init(void)

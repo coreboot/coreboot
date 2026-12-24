@@ -113,6 +113,12 @@ static void init_egress(void)
 	while ((epbar_read8(EPVC1RSTS) & (1 << 1)) != 0)
 		;
 
+	/* Program Egress Port RCRB topology descriptors */
+	epbar_clrsetbits32(EPESD, 0x00ff0000, 0x00010000);
+	epbar_clrsetbits32(EPLE1D, 0x00ff0001, 0x00010001);
+	epbar_write32(EPLE1A, CONFIG_FIXED_DMIBAR_MMIO_BASE);
+	epbar_clrsetbits32(EPLE2D, 0x00ff0001, 0x00010001);
+
 	printk(BIOS_DEBUG, "Done Egress Port\n");
 }
 
@@ -215,6 +221,13 @@ static void init_dmi(void)
 	dmibar_setbits32(DMILCTL, 3);
 	/* FIXME: Do we need to read RCBA16(DMILCTL)? Probably not. */
 	dmibar_read16(DMILCTL);
+
+	/* Program DMI RCRB topology descriptors */
+	dmibar_clrsetbits32(DMIESD, 0x00ff0000, 0x00010000);
+	dmibar_clrsetbits32(DMILE1D, 0xffff0001, 0x00020001);
+	dmibar_write32(DMILE1A, CONFIG_FIXED_RCBA_MMIO_BASE);
+	dmibar_clrsetbits32(DMILE2D, 0x00ff0001, 0x00010001);
+	dmibar_write32(DMILE2A, CONFIG_FIXED_EPBAR_MMIO_BASE);
 }
 
 void x4x_late_init(void)

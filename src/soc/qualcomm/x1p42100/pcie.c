@@ -197,7 +197,8 @@ static pcie_cntlr_cfg_t pcie_host = {
 	.io.phys_start  = PCIE6A_GEN1X4_PCIE_DBI + PCIE_IO_SPACE_OFFSET,
 	.io.size        = PCIE_IO_SPACE_SIZE,
 	.mem.phys_start = PCIE6A_GEN1X4_PCIE_DBI + PCIE_MMIO_SPACE_OFFSET,
-	.mem.size       = PCIE6A_SPACE_END_ADDR,
+	.mem.size       = PCIE_MMIO_SPACE_SIZE(PCIE6A_GEN1X4_PCIE_DBI,
+					       PCIE6A_SPACE_END_ADDR),
 };
 
 static pcie_qmp_phy_cfg_t pcie6a_qmp_phy_1x4 = {

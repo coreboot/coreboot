@@ -13,7 +13,6 @@
 #include <soc/pcie.h>
 #include <timer.h>
 
-#define ROOT_PORT_BDF		0x0
 #define ATU_CTRL2		PCIE_ATU_UNR_REGION_CTRL2
 
 #if CONFIG(QMP_PHY_PCIE5_1X4)
@@ -588,7 +587,8 @@ static void qcom_dw_pcie_setup_rc(struct qcom_pcie_cntlr_t *pcie)
 	qcom_dw_pcie_prog_outbound_atu(PCIE_ATU_REGION_INDEX0,
 				       PCIE_ATU_TYPE_MEM,
 				       pcierc->mem.phys_start,
-				       ROOT_PORT_BDF, pcierc->mem.size);
+				       pcierc->mem.phys_start,
+				       pcierc->mem.size);
 
 	/* Program correct class for RC */
 	write16(pcierc->dbi_base + PCI_CLASS_DEVICE, PCI_CLASS_BRIDGE_PCI);
@@ -881,13 +881,13 @@ void qcom_pci_domain_read_resources(struct device *dev)
 	/* Initialize the system-wide I/O space constraints. */
 	res = new_resource(dev, IOINDEX_SUBTRACTIVE(0, 0));
 	res->base = pcierc->io.phys_start;
-	res->limit = pcierc->io.size - 1;
+	res->limit = pcierc->io.phys_start + pcierc->io.size - 1;
 	res->flags = IORESOURCE_IO | IORESOURCE_SUBTRACTIVE | IORESOURCE_ASSIGNED;
 
 	/* Initialize the system-wide memory resources constraints. */
 	res = new_resource(dev, IOINDEX_SUBTRACTIVE(1, 0));
 	res->base = pcierc->mem.phys_start;
-	res->limit = pcierc->mem.size - 1;
+	res->limit = pcierc->mem.phys_start + pcierc->mem.size - 1;
 	res->flags = IORESOURCE_MEM | IORESOURCE_SUBTRACTIVE | IORESOURCE_ASSIGNED;
 }
 

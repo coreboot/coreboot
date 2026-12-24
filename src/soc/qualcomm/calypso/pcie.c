@@ -485,7 +485,8 @@ static pcie_cntlr_cfg_t pcie_host = {
 	.io.phys_start  = PCIE5_GEN1X4_PCIE_DBI + PCIE_IO_SPACE_OFFSET,
 	.io.size        = PCIE_IO_SPACE_SIZE,
 	.mem.phys_start = PCIE5_GEN1X4_PCIE_DBI + PCIE_MMIO_SPACE_OFFSET,
-	.mem.size       = PCIE5_SPACE_END_ADDR,
+	.mem.size       = PCIE_MMIO_SPACE_SIZE(PCIE5_GEN1X4_PCIE_DBI,
+					       PCIE5_SPACE_END_ADDR),
 };
 
 static pcie_qmp_phy_cfg_t pcie5_qmp_phy_1x4 = {

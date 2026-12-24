@@ -21,6 +21,7 @@
 #define PCIE_IO_SPACE_OFFSET		0x200000
 #define PCIE_IO_SPACE_SIZE		0x100000
 #define PCIE_MMIO_SPACE_OFFSET		0x300000
+#define PCIE_MMIO_SPACE_SIZE(dbi, end)	((end) - ((dbi) + PCIE_MMIO_SPACE_OFFSET))
 
 /* Parf Registers */
 #define PCIE_PARF_SYS_CTRL		0x00

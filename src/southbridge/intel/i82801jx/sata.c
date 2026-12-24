@@ -65,63 +65,67 @@ static void sata_program_indexed(struct device *const dev)
 {
 	u32 reg32;
 
-	pci_write_config8(dev, D31F2_SIDX, 0x18);
-	reg32 = pci_read_config32(dev, D31F2_SDAT);
-	reg32 &= ~((7 << 6) | (7 << 3) | (7 << 0));
-	reg32 |= (3 << 3) | (3 << 0);
-	pci_write_config32(dev, D31F2_SDAT, reg32);
-
-	pci_write_config8(dev, D31F2_SIDX, 0x28);
-	pci_write_config32(dev, D31F2_SDAT, 0x00cc2080);
-
 	pci_write_config8(dev, D31F2_SIDX, 0x40);
 	pci_write_config8(dev, D31F2_SDAT + 2, 0x22);
 
 	pci_write_config8(dev, D31F2_SIDX, 0x78);
 	pci_write_config8(dev, D31F2_SDAT + 2, 0x22);
 
-	pci_write_config8(dev, D31F2_SIDX, 0x84);
-	reg32 = pci_read_config32(dev, D31F2_SDAT);
-	reg32 &= ~((7 << 3) | (7 << 0));
-	reg32 |= (3 << 3) | (3 << 0);
-	pci_write_config32(dev, D31F2_SDAT, reg32);
+	pci_write_config8(dev, D31F2_SIDX, 0x94);
+	pci_write_config8(dev, D31F2_SDAT, 0x22);
 
 	pci_write_config8(dev, D31F2_SIDX, 0x88);
 	reg32 = pci_read_config32(dev, D31F2_SDAT);
-	reg32 &= ~((7 << 27) | (7 << 24) | (7 << 11) | (7 << 8));
-	reg32 &= ~((7 << 19) | (7 << 16) | (7 <<  3) | (7 << 0));
-	reg32 |= (4 << 27) | (4 << 24) | (2 << 11) | (2 << 8);
-	reg32 |= (4 << 19) | (4 << 16) | (2 <<  3) | (2 << 0);
+	reg32 = (reg32 & 0xe4e4e4e4) | 0x24242424;
 	pci_write_config32(dev, D31F2_SDAT, reg32);
 
 	pci_write_config8(dev, D31F2_SIDX, 0x8c);
 	reg32 = pci_read_config32(dev, D31F2_SDAT);
-	reg32 &= ~((7 << 27) | (7 << 24));
-	reg32 &= ~((7 << 19) | (7 << 16) | 0xffff);
-	reg32 |= (2 << 27) | (2 << 24);
-	reg32 |= (2 << 19) | (2 << 16) | 0x00aa;
-	pci_write_config32(dev, D31F2_SDAT, reg32);
-
-	pci_write_config8(dev, D31F2_SIDX, 0x94);
-	pci_write_config32(dev, D31F2_SDAT, 0x00000022);
-
-	pci_write_config8(dev, D31F2_SIDX, 0xa0);
-	reg32 = pci_read_config32(dev, D31F2_SDAT);
-	reg32 &= ~((7 << 3) | (7 << 0));
-	reg32 |= (3 << 3) | (3 << 0);
+	reg32 = (reg32 & 0xc9c9ffaa) | 0x090900aa;
 	pci_write_config32(dev, D31F2_SDAT, reg32);
 
 	pci_write_config8(dev, D31F2_SIDX, 0xa8);
 	reg32 = pci_read_config32(dev, D31F2_SDAT);
-	reg32 &= ~((7 << 19) | (7 << 16) | (7 << 3) | (7 << 0));
-	reg32 |= (4 << 19) | (4 << 16) | (2 << 3) | (2 << 0);
+	reg32 = (reg32 & 0xffe4ffe4) | 0x00240024;
 	pci_write_config32(dev, D31F2_SDAT, reg32);
 
 	pci_write_config8(dev, D31F2_SIDX, 0xac);
 	reg32 = pci_read_config32(dev, D31F2_SDAT);
-	reg32 &= ~((7 << 19) | (7 << 16) | 0xffff);
-	reg32 |= (2 << 19) | (2 << 16) | 0x000a;
+	reg32 = (reg32 & 0xffc9fffa) | 0x0009000a;
 	pci_write_config32(dev, D31F2_SDAT, reg32);
+
+	pci_write_config8(dev, D31F2_SIDX, 0x18);
+	reg32 = pci_read_config32(dev, D31F2_SDAT);
+	reg32 = (reg32 & 0xfffffe1b) | 0x0000001b;
+	pci_write_config32(dev, D31F2_SDAT, reg32);
+
+	pci_write_config8(dev, D31F2_SIDX, 0x28);
+	reg32 = pci_read_config32(dev, D31F2_SDAT);
+	reg32 |= 0x000c0000;
+	pci_write_config32(dev, D31F2_SDAT, reg32);
+
+	pci_write_config8(dev, D31F2_SIDX, 0x84);
+	reg32 = pci_read_config32(dev, D31F2_SDAT);
+	reg32 = (reg32 & 0xfffffc1b) | 0x0000001b;
+	pci_write_config32(dev, D31F2_SDAT, reg32);
+
+	pci_write_config8(dev, D31F2_SIDX, 0xa0);
+	reg32 = pci_read_config32(dev, D31F2_SDAT);
+	reg32 = (reg32 & 0xfffffc1b) | 0x0000001b;
+	pci_write_config32(dev, D31F2_SDAT, reg32);
+
+}
+
+static void sata_program_indexed_post(struct device *const dev)
+{
+	pci_write_config8(dev, D31F2_SIDX, 0x8c);
+	pci_write_config8(dev, D31F2_SDAT + 2, 0x12);
+	pci_write_config8(dev, D31F2_SIDX, 0x88);
+	pci_write_config8(dev, D31F2_SDAT + 0, 0x12);
+	pci_write_config8(dev, D31F2_SIDX, 0x8c);
+	pci_write_config8(dev, D31F2_SDAT + 3, 0x12);
+	pci_write_config8(dev, D31F2_SIDX, 0x88);
+	pci_write_config8(dev, D31F2_SDAT + 1, 0x12);
 }
 
 static void sata_init(struct device *const dev)
@@ -172,6 +176,8 @@ static void sata_init(struct device *const dev)
 	pci_write_config16(dev, D31F2_IDE_TIM_PRI, (1 << 15));
 	pci_write_config16(dev, D31F2_IDE_TIM_SEC, (1 << 15));
 
+	sata_program_indexed(dev);
+
 	/* Port enable. For AHCI, it's managed in memory mapped space. */
 	reg16 = pci_read_config16(dev, 0x92);
 	reg16 &= ~0x3f;
@@ -192,7 +198,7 @@ static void sata_init(struct device *const dev)
 	if (sata_mode == 0)
 		sata_enable_ahci_mmap(dev, config->sata_port_map);
 
-	sata_program_indexed(dev);
+	sata_program_indexed_post(dev);
 }
 
 static void sata_enable(struct device *dev)

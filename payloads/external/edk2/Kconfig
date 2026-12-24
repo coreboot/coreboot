@@ -264,9 +264,10 @@ config EDK2_LOAD_OPTION_ROMS
 
 config EDK2_PS2_SUPPORT
 	bool "Support PS/2 Keyboards"
-	default y
+	default y if !SYSTEM_TYPE_MINIPC
 	help
-	  Include support for PS/2 keyboards
+	  Include support for PS/2 keyboards. Enabled by default except
+	  on Mini PCs. Mini PCs can still turn this option on.
 
 config EDK2_SD_MMC_TIMEOUT
 	int "Timeout in ms for initializing SD and eMMC devices"

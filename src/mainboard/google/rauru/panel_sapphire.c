@@ -2,6 +2,7 @@
 
 #include <baseboard/gpio.h>
 #include <baseboard/panel.h>
+#include <bootsplash.h>
 #include <console/console.h>
 #include <delay.h>
 #include <gpio.h>
@@ -52,4 +53,10 @@ struct panel_description *get_panel_description(void)
 		return NULL;
 
 	return &sapphire_panels[id];
+}
+
+/* Sapphire uses a single splash logo asset. */
+const char *mainboard_bmp_logo_filename(void)
+{
+	return "cb_logo.bmp";
 }

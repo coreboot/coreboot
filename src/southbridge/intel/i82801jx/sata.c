@@ -186,7 +186,7 @@ static void sata_init(struct device *const dev)
 	/* Disable unused ports. */
 	sclkcg |= ((~config->sata_port_map) & 0x3f) << 24;
 	/* Must be programmed. */
-	sclkcg |= 0x193;
+	sclkcg |= i82801jx_is_corporate() ? 0x183 : 0x193;
 	pci_write_config32(dev, 0x94, sclkcg);
 
 	if (sata_mode == 0)

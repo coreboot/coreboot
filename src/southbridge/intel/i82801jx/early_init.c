@@ -92,7 +92,13 @@ void i82801jx_early_init(void)
 
 	const bool is_corp = i82801jx_is_corporate();
 	RCBA32(RCBA_CIR1) = 0x00109000;
+	if (is_corp)
+		RCBA32_AND_OR(0x01b0, ~(1 << 6), 1 << 0);
+	else
+		RCBA32(0x01b0) |= 1 << 0;
 	RCBA32(RCBA_CIR2) = is_corp ? 0x86000000 : 0x86000040;
+	if (is_corp)
+		RCBA32(0x01b0) |= 1 << 22;
 	RCBA16(RCBA_CIR3) = is_corp ? 0x0e0b : 0x060b;
 	RCBA32_AND_OR(RCBA_BCR, ~0xff, 0x45);
 	RCBA32(RCBA_CIR6) &= ~(1 << 7);

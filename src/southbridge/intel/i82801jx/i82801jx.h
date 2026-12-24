@@ -131,7 +131,15 @@
 
 #ifndef __ACPI__
 
+#include <device/pci_def.h>
 #include <device/pci_ops.h>
+#include <stdbool.h>
+
+static inline bool i82801jx_is_corporate(void)
+{
+	const u16 devid = pci_s_read_config16(PCI_DEV(0, 0x1f, 0), PCI_DEVICE_ID);
+	return devid == 0x3a10 || devid == 0x3a14 || devid == 0x3a1a;
+}
 
 void i82801jx_lpc_setup(void);
 void i82801jx_setup_bars(void);

@@ -90,6 +90,16 @@ void i82801jx_early_init(void)
 	RCBA8(OIC) = 0x3;
 	RCBA8(OIC);
 
+	const bool is_corp = i82801jx_is_corporate();
+	RCBA32(RCBA_CIR1) = 0x00109000;
+	RCBA32(RCBA_CIR2) = is_corp ? 0x86000000 : 0x86000040;
+	RCBA16(RCBA_CIR3) = is_corp ? 0x0e0b : 0x060b;
+	RCBA32_AND_OR(RCBA_BCR, ~0xff, 0x45);
+	RCBA32(RCBA_CIR6) &= ~(1 << 7);
+	RCBA32_AND_OR(RCBA_ULD, 0x0000ffff, 0x01010000);
+	RCBA32(RCBA_ULBA) = CONFIG_FIXED_DMIBAR_MMIO_BASE;
+	RCBA32(RCBA_DMC) |= (1 << 19);
+
 	/* Initialize power management initialization
 	   register early as it affects reboot behavior. */
 	pci_or_config32(d31f0, 0xac, (1 << 30) | (3 << 8));

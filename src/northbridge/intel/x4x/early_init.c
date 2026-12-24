@@ -140,11 +140,14 @@ static void init_dmi(void)
 
 	dmibar_write32(DMIVC1RCTL, reg32);
 
-	/* Set up VCs in southbridge RCBA */
-	RCBA8(0x3022) &= ~1;
+	/* Set up VCs in southbridge RCBA (ICH7 only) */
+	if (CONFIG(SOUTHBRIDGE_INTEL_I82801GX)) {
+		RCBA8(0x3022) &= ~1;
 
-	reg32 = (0x5 << 28) | (1 << 6); /* PCIe x4 */
-	RCBA32(0x2020) = (RCBA32(0x2020) & ~((0xf << 28) | (0x7 << 6))) | reg32;
+		reg32 = (0x5 << 28) | (1 << 6); /* PCIe x4 */
+		RCBA32(0x2020) = (RCBA32(0x2020) &
+				  ~((0xf << 28) | (0x7 << 6))) | reg32;
+	}
 
 	/* Assign VC1 id 1 */
 	RCBA32(0x20) = (RCBA32(0x20) & ~(0x7 << 24)) | (1 << 24);
@@ -207,7 +210,7 @@ static void init_dmi(void)
 
 	/* ASPM on DMI */
 	dmibar_clrbits32(0x200, 3 << 26);
-	dmibar_clrsetbits16(0x210, 0xff7, 0x101);
+	dmibar_clrsetbits16(0x210, 0xff09, 0x0109);
 	dmibar_clrbits32(DMILCTL, 3);
 	dmibar_setbits32(DMILCTL, 3);
 	/* FIXME: Do we need to read RCBA16(DMILCTL)? Probably not. */

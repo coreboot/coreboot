@@ -8,11 +8,13 @@
 #include <cbmem.h>
 #include <commonlib/coreboot_tables.h>
 #include <delay.h>
+#include <device/mmio.h>
 #include <ec/google/chromeec/ec.h>
 #include <elog.h>
 #include <gpio.h>
 #include <reset.h>
 #include <security/vboot/vboot_common.h>
+#include <soc/addressmap.h>
 #include <soc/aop_common.h>
 #include <soc/hyp_ac_config.h>
 #include <soc/pcie.h>
@@ -371,6 +373,14 @@ void platform_romstage_main(void)
 		       "Ramdump mode detected even without QC_RAMDUMP_ENABLE "
 		       "Kconfig being set. Issuing board reset to avoid hung state.\n");
 
+		do_board_reset();
+	}
+
+	if (chipset_dload_mode_active && qclib_shrm_load_required()) {
+		printk(BIOS_WARNING,
+		       "Download mode active but SDI Pass 1 did not retain DDR; "
+		       "clearing dload cookie and issuing cold reset.\n");
+		clrbits32((void *)TCSR_BOOT_MISC_DETECT, DLOAD_BOTH);
 		do_board_reset();
 	}
 

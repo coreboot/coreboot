@@ -28,7 +28,7 @@ static void pci_init(struct device *dev)
 	pci_or_config32(dev, 0xd8, 1 << 7);
 
 	/* Enable Backbone Clock Gating */
-	pci_or_config32(dev, 0xe1, (1 << 3) | (1 << 2) | (1 << 1) | (1 << 0));
+	pci_or_config8(dev, 0xe1, (1 << 3) | (1 << 2) | (1 << 1) | (1 << 0));
 
 	/* Set VC0 transaction class */
 	pci_update_config32(dev, 0x114, ~0x000000ff, 1);

@@ -374,7 +374,7 @@ void platform_romstage_main(void)
 		do_board_reset();
 	}
 
-	if (!chipset_dload_mode_active)
+	if (qclib_shrm_load_required())
 		shrm_fw_load_reset();
 
 	/* QCLib: DDR init & train */

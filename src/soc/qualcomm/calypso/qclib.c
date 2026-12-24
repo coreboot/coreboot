@@ -72,6 +72,32 @@ bool qclib_check_dload_mode(void)
 	return false;
 }
 
+bool qclib_shrm_load_required(void)
+{
+	if (!qclib_check_dload_mode())
+		return true;
+
+	bool fp_complete = !!(read32((void *)AOSS_CC_RESET_FSM_CTRL) &
+			      AOSS_CC_RESET_FSM_CTRL_FIRST_PASS_COMPLETE);
+	bool alt_ares = !!(read32((void *)AOSS_CC_ALT_RESET_ENABLE) &
+			   AOSS_CC_ALT_RESET_ENABLE_ALLOW_BIMC_ALT_ARES);
+	bool fp_expire = !!(read32((void *)AOSS_CC_RESET_FSM_STATUS) &
+			    AOSS_CC_RESET_FSM_STATUS_FIRST_PASS_EXPIRE);
+
+	/*
+	 * If SDI Pass 1 failed (BIMC_ALT_ARES set), expired, or did not run, QcLib falls
+	 * back to full HAL_DDR_FW_Init() which requires shrm.elf to run.
+	 */
+	bool required = (fp_complete && alt_ares) || fp_expire || !fp_complete;
+
+	if (required)
+		printk(BIOS_INFO, "SHRM reload required in dload mode "
+		       "(fp_complete=%d, alt_ares=%d, fp_expire=%d)\n",
+		       fp_complete, alt_ares, fp_expire);
+
+	return required;
+}
+
 int qclib_soc_override(struct qclib_cb_if_table *table)
 {
 	size_t data_size;
@@ -100,7 +126,7 @@ int qclib_soc_override(struct qclib_cb_if_table *table)
 	}
 	qclib_add_if_table_entry(QCLIB_TE_CPR_SETTINGS, _cpr_settings, data_size, 0);
 
-	if (!qclib_check_dload_mode()) {
+	if (qclib_shrm_load_required()) {
 		/* Attempt to load shrm_meta Blob */
 		data_size = cbfs_load(qclib_file(QCLIB_CBFS_SHRM_META),
 				_qc_blob_meta, REGION_SIZE(qc_blob_meta));

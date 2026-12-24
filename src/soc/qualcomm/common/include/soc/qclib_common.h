@@ -103,6 +103,7 @@ int  qclib_soc_override(struct qclib_cb_if_table *table);
 const char *qclib_override_soc_file(enum qclib_cbfs_file file);
 int  qclib_mainboard_override(struct qclib_cb_if_table *table);
 bool qclib_check_dload_mode(void);
+bool qclib_shrm_load_required(void);
 void qupv3_fw_load(void);
 void smem_wipe(void);
 bool qclib_do_load_soccp_fw(void);

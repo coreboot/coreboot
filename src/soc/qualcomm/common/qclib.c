@@ -344,6 +344,11 @@ __weak bool qclib_check_dload_mode(void)
 	return false;
 }
 
+__weak bool qclib_shrm_load_required(void)
+{
+	return !qclib_check_dload_mode();
+}
+
 static bool qclib_debug_log_level(void)
 {
 	return get_uint_option("qclib_debug_level", 1);

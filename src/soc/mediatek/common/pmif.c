@@ -123,9 +123,11 @@ u32 pmif_spmi_read_field(struct pmif *arb, u32 slvid, u32 reg, u32 mask, u32 shi
 void pmif_spmi_write_field(struct pmif *arb, u32 slvid, u32 reg,
 			   u32 val, u32 mask, u32 shift)
 {
-	u8 old, new;
+	u8 old = 0, new;
 
-	pmif_spmi_read8(arb, slvid, reg, &old);
+	/* No need to read back the register if all 8 bits are overwritten. */
+	if ((u8)(mask << shift) != UINT8_MAX)
+		pmif_spmi_read8(arb, slvid, reg, &old);
 	new = old & ~(mask << shift);
 	new |= (u8)((val & mask) << shift);
 	pmif_spmi_write8(arb, slvid, reg, new);

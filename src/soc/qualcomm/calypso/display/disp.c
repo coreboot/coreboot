@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 
 #include <device/device.h>
+#include <device/mmio.h>
 #include <console/console.h>
 #include <timer.h>
 #include <soc/addressmap.h>
@@ -48,12 +49,14 @@ void enable_mdss_clk(void)
 	 */
 	mdss_clock_enable(GCC_DISP_AHB_CBCR);
 	clock_enable_disp_gdsc(DISP_CC_CORE_GDSC);
+	write32(&disp_cc->mdss_core_int2_gdscr, 0x0fa22f800);
 	mdss_clock_enable(GCC_DISP_HF_AXI_CBCR);
 	disp_pll_init_and_set(apss_disp_pll0, L_VAL_1800MHz, DISP_PLL0_ALPHA_VAL);
 	disp_pll_init_and_set(apss_disp_pll1, L_VAL_600MHz, DISP_PLL1_ALPHA_VAL);
 	clock_configure(&disp_cc->mdss_ahb_rcg,
 		disp_cc_mdss_ahb_cfg, SRC_XO_HZ, ARRAY_SIZE(disp_cc_mdss_ahb_cfg));
 	mdss_clock_enable(DISP_CC_MDSS_AHB_CBCR);
+	clock_enable(&disp_cc->mdss_ahb1_cbcr);
 	clock_configure(&disp_cc->mdss_mdp_rcg,
 		disp_cc_mdss_mdp_cfg, CLK_600MHZ, ARRAY_SIZE(disp_cc_mdss_mdp_cfg));
 	mdss_clock_enable(DISP_CC_MDSS_MDP_CBCR);

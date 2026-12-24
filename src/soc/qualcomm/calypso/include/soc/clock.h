@@ -432,12 +432,16 @@ struct calypso_disp_cc {
 	struct clock_rcg mdss_ahb_rcg;
 	uint8_t	 _res10[0x0C98];
 	uint32_t mdss_core_gdscr;
-	uint8_t	 _res11[0x3004];
+	uint8_t _res11[0x2028 - 0x1004];
+	uint32_t mdss_ahb1_cbcr;
+	uint8_t _res12[0x3000 - 0x202C];
+	uint32_t mdss_core_int2_gdscr;
+	uint8_t _res13[0x4008 - 0x3004];
 	uint32_t mdss_rscc_vsync_cbcr;
 	uint32_t mdss_rscc_ahb_cbcr;
-	uint8_t _res12[0x2034];
+	uint8_t _res14[0x2034];
 	struct clock_rcg xo_rcg;
-	uint8_t _res13[0x010];
+	uint8_t _res15[0x010];
 	uint32_t xo_cbcr;
 };
 
@@ -456,6 +460,8 @@ check_member(calypso_disp_cc, mdss_dptx3_link_rcg,	0x00032C);
 check_member(calypso_disp_cc, mdss_dptx3_aux_rcg,	0x000348);
 check_member(calypso_disp_cc, mdss_ahb_rcg,		0x000360);
 check_member(calypso_disp_cc, mdss_core_gdscr,		0x0001000);
+check_member(calypso_disp_cc, mdss_ahb1_cbcr,		0x0002028);
+check_member(calypso_disp_cc, mdss_core_int2_gdscr,	0x0003000);
 check_member(calypso_disp_cc, mdss_rscc_vsync_cbcr,	0x0004008);
 check_member(calypso_disp_cc, mdss_rscc_ahb_cbcr,	0x000400C);
 check_member(calypso_disp_cc, xo_rcg,			0x0006044);

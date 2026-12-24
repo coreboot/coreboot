@@ -82,16 +82,10 @@ static void i82801jx_ehci_init(void)
 	if (!pciEHCI2)
 		die("EHCI controller (00:1a.7) not listed in devicetree.\n");
 
-	u32 reg32;
-
 	/* TODO: Maybe we have to save and
 		 restore these settings across S3. */
-	reg32 = pci_read_config32(pciEHCI1, 0xfc);
-	pci_write_config32(pciEHCI1, 0xfc, (reg32 & ~(3 << 2)) |
-					   (1 << 29) | (1 << 17) | (2 << 2));
-	reg32 = pci_read_config32(pciEHCI2, 0xfc);
-	pci_write_config32(pciEHCI2, 0xfc, (reg32 & ~(3 << 2)) |
-					   (1 << 29) | (1 << 17) | (2 << 2));
+	pci_update_config32(pciEHCI1, 0xfc, 0xfffff3fb, 0x20020308);
+	pci_update_config32(pciEHCI2, 0xfc, 0xfffff3fb, 0x20020308);
 }
 
 static int i82801jx_function_disabled(const unsigned int devfn)

@@ -96,7 +96,7 @@
 #define D28IP		0x310c	/* 32bit */
 #define D27IP		0x3110	/* 32bit */
 #define D26IP		0x3114  /* 32bit */
-#define D25IP		0x3114  /* 32bit */
+#define D25IP		0x3118  /* 32bit */
 
 #define D31IR		0x3140	/* 16bit */
 #define D30IR		0x3142	/* 16bit R0: does not generate interrupt */

@@ -38,7 +38,7 @@ static tpm_result_t crb_tpm_sendrecv(const uint8_t *sendbuf, size_t sbuf_size, u
 {
 	int len = crb_tpm_process_command(sendbuf, sbuf_size, recvbuf, *rbuf_len);
 
-	if (len == 0)
+	if (len <= 0)
 		return TPM_CB_FAIL;
 
 	*rbuf_len = len;

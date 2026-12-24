@@ -291,7 +291,7 @@ size_t crb_tpm_process_command(const void *tpm2_command, size_t command_size,
 
 	/* Response has to have at least 6 bytes */
 	if (length < 6)
-		return 1;
+		return -1;
 
 	// Copy Response
 	if (!memcpy_checked(tpm2_response, max_response, control_area.response_bfr,

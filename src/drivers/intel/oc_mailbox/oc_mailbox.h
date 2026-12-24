@@ -19,9 +19,9 @@ union oc_mailbox_interface {
 	uint32_t raw;
 };
 
-int oc_mailbox_ready(void);
+enum cb_err oc_mailbox_ready(void);
 u32 oc_mailbox_read(const union oc_mailbox_interface command);
-int oc_mailbox_write(const union oc_mailbox_interface command, u32 data);
+enum cb_err oc_mailbox_write(const union oc_mailbox_interface command, u32 data);
 
 void program_oc_mailbox(void);
 

@@ -61,7 +61,7 @@ static const char *const plane_log_names[OC_PLANE_MAX] = {
 	[OC_PLANE_DIGITAL_IO]	= "digital_io",
 };
 
-int oc_mailbox_ready(void)
+enum cb_err oc_mailbox_ready(void)
 {
 	int wait_count;
 	const int delay_step = 10;
@@ -70,17 +70,17 @@ int oc_mailbox_ready(void)
 	do {
 		const union oc_mailbox_msr oc_mbox = { .msr = rdmsr(MSR_OC_MAILBOX) };
 		if (oc_mbox.interface.run_busy == 0)
-			return 0;
+			return CB_SUCCESS;
 		wait_count += delay_step;
 		udelay(delay_step);
 	} while (wait_count < 1000);
 
-	return -1;
+	return CB_ERR;
 }
 
 u32 oc_mailbox_read(const union oc_mailbox_interface command)
 {
-	if (oc_mailbox_ready() < 0) {
+	if (oc_mailbox_ready() != CB_SUCCESS) {
 		printk(BIOS_ERR, "OC mailbox: timeout on wait ready\n");
 		return 0;
 	}
@@ -92,7 +92,7 @@ u32 oc_mailbox_read(const union oc_mailbox_interface command)
 	wr.interface.run_busy = 1;
 	wrmsr(MSR_OC_MAILBOX, wr.msr);
 
-	if (oc_mailbox_ready() < 0) {
+	if (oc_mailbox_ready() != CB_SUCCESS) {
 		printk(BIOS_ERR, "OC mailbox: timeout on completion\n");
 		return 0;
 	}
@@ -106,11 +106,11 @@ u32 oc_mailbox_read(const union oc_mailbox_interface command)
 	return rd.data;
 }
 
-int oc_mailbox_write(const union oc_mailbox_interface command, u32 data)
+enum cb_err oc_mailbox_write(const union oc_mailbox_interface command, u32 data)
 {
-	if (oc_mailbox_ready() < 0) {
+	if (oc_mailbox_ready() != CB_SUCCESS) {
 		printk(BIOS_ERR, "OC mailbox: timeout on wait ready\n");
-		return -1;
+		return CB_ERR;
 	}
 
 	union oc_mailbox_msr wr = {
@@ -120,19 +120,19 @@ int oc_mailbox_write(const union oc_mailbox_interface command, u32 data)
 	wr.interface.run_busy = 1;
 	wrmsr(MSR_OC_MAILBOX, wr.msr);
 
-	if (oc_mailbox_ready() < 0) {
+	if (oc_mailbox_ready() != CB_SUCCESS) {
 		printk(BIOS_ERR, "OC mailbox: timeout on completion\n");
-		return -1;
+		return CB_ERR;
 	}
 
 	const union oc_mailbox_msr rd = { .msr = rdmsr(MSR_OC_MAILBOX) };
 	if (rd.interface.cmd_code != 0) {
 		printk(BIOS_ERR, "OC mailbox: command failed with error 0x%02x\n",
 			rd.interface.cmd_code);
-		return -1;
+		return CB_ERR;
 	}
 
-	return 0;
+	return CB_SUCCESS;
 }
 
 /*
@@ -152,10 +152,10 @@ static int encode_voltage(const int in_mv)
 	return DIV_ROUND_CLOSEST(abs_mv * 1024, 1000) * sign;
 }
 
-static bool set_plane_undervolt(enum oc_mailbox_plane plane, unsigned int undervolt_mv)
+static enum cb_err set_plane_undervolt(enum oc_mailbox_plane plane, unsigned int undervolt_mv)
 {
 	if (plane >= OC_PLANE_MAX)
-		return false;
+		return CB_ERR_ARG;
 
 	printk(BIOS_INFO, "OC mailbox: setting plane %s undervolt to %u mV\n",
 	       plane_log_names[plane], undervolt_mv);
@@ -169,8 +169,8 @@ static bool set_plane_undervolt(enum oc_mailbox_plane plane, unsigned int underv
 		.param1 = plane,
 	};
 
-	if (oc_mailbox_write(command_wr, data.raw) < 0)
-		return false;
+	if (oc_mailbox_write(command_wr, data.raw) != CB_SUCCESS)
+		return CB_ERR;
 
 	const union oc_mailbox_interface command_rd = {
 		.cmd_code = OC_MBOX_CMD_VOLTAGE_FREQ_OVR_READ,
@@ -182,9 +182,9 @@ static bool set_plane_undervolt(enum oc_mailbox_plane plane, unsigned int underv
 		printk(BIOS_WARNING,
 		       "OC mailbox: plane %s verify failed (expected 0x%08x got 0x%08x)\n",
 		       plane_log_names[plane], data.raw, readback);
-		return false;
+		return CB_ERR;
 	}
-	return true;
+	return CB_SUCCESS;
 }
 
 /* HSW/BDW expose 6 planes; SKL-CML expose 5 (no digital_io plane). */
@@ -206,7 +206,7 @@ static void oc_mailbox_undervolt(void)
 	 */
 	for (enum oc_mailbox_plane i = 0; i <= last_plane; i++) {
 		const unsigned int undervolt_mv = get_uint_option(plane_opt_names[i], 0);
-		if (set_plane_undervolt(i, undervolt_mv))
+		if (set_plane_undervolt(i, undervolt_mv) != CB_SUCCESS)
 			status |= 1 << i;
 	}
 	if (status == 0)

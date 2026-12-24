@@ -164,9 +164,6 @@ static void i82801jx_power_options(struct device *dev)
 	/* Get the chip configuration */
 	config_t *config = dev->chip_info;
 
-	/* BIOS must program... */
-	pci_or_config32(dev, 0xac, (1 << 30) | (3 << 8));
-
 	/* Which state do we want to goto after g3 (power restored)?
 	 * 0 == S0 Full On
 	 * 1 == S5 Soft Off

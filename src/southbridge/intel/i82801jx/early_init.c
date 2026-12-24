@@ -92,14 +92,7 @@ void i82801jx_early_init(void)
 
 	/* Initialize power management initialization
 	   register early as it affects reboot behavior. */
-	/* Bit 20 activates global reset of host and ME on cf9 writes of 0x6
-	   and 0xe (required if ME is disabled but present), bit 31 locks it.
-	   The other bits are 'must write'. */
-	u8 reg8 = pci_read_config8(d31f0, 0xac);
-
-	/* FIXME: It's a 8-bit variable!!! */
-	reg8 |= (1 << 31) | (1 << 30) | (1 << 20) | (3 << 8);
-	pci_write_config8(d31f0, 0xac, reg8);
+	pci_or_config32(d31f0, 0xac, (1 << 30) | (3 << 8));
 
 	/* TODO: If RTC power failed, reset RTC state machine
 		(set, then reset RTC 0x0b bit7) */

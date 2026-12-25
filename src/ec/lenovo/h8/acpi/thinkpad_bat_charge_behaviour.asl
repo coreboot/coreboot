@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 
 /* Charge behaviour control */
-#define DISABLE_INHIBITCHARGE    0x1
-#define ENABLE_INHIBITCHARGE     0x2
-#define DISABLE_FORCEDISCHARGE   0x3
+#define DISABLE_INHIBITCHARGE    0x1 /* affects all batteries */
+#define ENABLE_INHIBITCHARGE     0x5 /* only the battery of the register written */
+#define DISABLE_FORCEDISCHARGE   0x3 /* affects all batteries */
 #define ENABLE_FORCEDISCHARGE    0x6 /* implicit ENABLE_INHIBITCHARGE included */
 
 /* Return values for BDSG method */

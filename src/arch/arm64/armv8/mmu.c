@@ -19,6 +19,24 @@
  * value on stage transition, so we still need to check it for UNUSED_DESC. */
 static uint64_t *next_free_table = (void *)_ttb;
 
+/*
+ * In romstage, _ttb/_ettb remain linked to _preram_ttb/_epreram_ttb even
+ * after mmu_relocate_ttb() moves TTBR0 to _postram_ttb. Switch to the
+ * post-RAM bounds once relocated; in ramstage ENV_ROMSTAGE_OR_BEFORE is 0
+ * so _ttb/_ettb already alias _postram_ttb/_epostram_ttb.
+ */
+static bool ttb_relocated;
+
+static inline u8 *active_ttb(void)
+{
+	return (ENV_ROMSTAGE_OR_BEFORE && ttb_relocated) ? _postram_ttb : _ttb;
+}
+
+static inline u8 *active_ettb(void)
+{
+	return (ENV_ROMSTAGE_OR_BEFORE && ttb_relocated) ? _epostram_ttb : _ettb;
+}
+
 static void print_tag(int level, uint64_t tag)
 {
 	printk(level, tag & MA_MEM_NC ? "non-cacheable | " :
@@ -93,7 +111,7 @@ static int init_next_free_table(void *start, void *end)
  */
 static uint64_t *setup_new_table(uint64_t desc, size_t xlat_size)
 {
-	if (init_next_free_table(_ttb, _ettb))
+	if (init_next_free_table(active_ttb(), active_ettb()))
 		die("Ran out of page table space!");
 
 	void *frame_base = (void *)(desc & XLAT_ADDR_MASK);
@@ -152,7 +170,7 @@ static uint64_t init_xlat_table(uint64_t base_addr,
 	uint64_t l1_index = (base_addr & L1_ADDR_MASK) >> L1_ADDR_SHIFT;
 	uint64_t l2_index = (base_addr & L2_ADDR_MASK) >> L2_ADDR_SHIFT;
 	uint64_t l3_index = (base_addr & L3_ADDR_MASK) >> L3_ADDR_SHIFT;
-	uint64_t *table = (uint64_t *)_ttb;
+	uint64_t *table = (uint64_t *)active_ttb();
 	uint64_t desc;
 	uint64_t attr = get_block_attr(tag);
 
@@ -211,7 +229,7 @@ static void sanity_check(uint64_t addr, uint64_t size)
 static uint64_t get_pte(void *addr)
 {
 	int shift = L0_ADDR_SHIFT;
-	uint64_t *pte = (uint64_t *)_ttb;
+	uint64_t *pte = (uint64_t *)active_ttb();
 
 	while (1) {
 		int index = ((uintptr_t)addr >> shift) &
@@ -332,7 +350,7 @@ static void print_mmu_range(uint64_t base_addr, size_t size)
 
 	while (current_addr < end_addr) {
 		int shift = L0_ADDR_SHIFT;
-		uint64_t *pte_ptr = (uint64_t *)_ttb;
+		uint64_t *pte_ptr = (uint64_t *)active_ttb();
 		uint64_t pte = 0;
 		uint64_t mapped_size = 0;
 		const char *desc_type = "UNKNOWN";
@@ -417,7 +435,7 @@ void mmu_config_range(void *start, size_t size, uint64_t tag)
 	print_tag(BIOS_INFO, tag);
 
 	sanity_check(base_addr, temp_size);
-	assert(raw_read_ttbr0() == (uint64_t)_ttb);
+	assert(raw_read_ttbr0() == (uintptr_t)active_ttb());
 
 	while (temp_size)
 		temp_size -= init_xlat_table(base_addr + (size - temp_size),
@@ -481,7 +499,7 @@ void mmu_restore_context(const struct mmu_context *mmu_context)
 	assert(mmu_context);
 
 	/* Restore TTBR */
-	raw_write_ttbr0((uintptr_t)_ttb);
+	raw_write_ttbr0((uintptr_t)active_ttb());
 
 	/* Restore MAIR indices */
 	raw_write_mair(mmu_context->mair);
@@ -495,8 +513,8 @@ void mmu_restore_context(const struct mmu_context *mmu_context)
 
 void mmu_enable(void)
 {
-	assert_correct_ttb_mapping(_ttb);
-	assert_correct_ttb_mapping((void *)((uintptr_t)_ettb - 1));
+	assert_correct_ttb_mapping(active_ttb());
+	assert_correct_ttb_mapping((void *)((uintptr_t)active_ettb() - 1));
 
 	uint32_t sctlr = raw_read_sctlr();
 	raw_write_sctlr(sctlr | SCTLR_C | SCTLR_M | SCTLR_I);
@@ -518,6 +536,9 @@ void mmu_relocate_ttb(void)
 	const uintptr_t offset = new_base - old_base;
 
 	ASSERT_MSG(offset, "TTB relocation is not required.\n");
+	assert(raw_read_ttbr0() == old_base);
+	assert_correct_ttb_mapping(_postram_ttb);
+	assert_correct_ttb_mapping((void *)((uintptr_t)_epostram_ttb - 1));
 
 	/* Ensure that next_free_table pointer is correct. */
 	init_next_free_table(_preram_ttb, _epreram_ttb);
@@ -561,6 +582,9 @@ void mmu_relocate_ttb(void)
 	tlb_invalidate_all();
 	dsb();
 	isb();
+
+	ttb_relocated = true;
+	next_free_table = end;
 
 	printk(BIOS_INFO, "TTB relocation is complete.\n");
 	print_mmu_range(0, 1UL << BITS_PER_VA);

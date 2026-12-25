@@ -71,6 +71,10 @@ void qc_mmu_dram_config_post_dram_init(size_t ddr_size)
 			mmu_config_range((void *)config[i].offset, config[i].size, CACHED_RAM);
 	}
 
+	/* Relocate TTB to DRAM once DRAM is mapped so post-RAM mappings use POSTRAM_TTB. */
+	if (_preram_ttb != _postram_ttb)
+		mmu_relocate_ttb();
+
 	mmu_config_range((void *)_aop_code_ram, REGION_SIZE(aop_code_ram),
 							CACHED_RAM);
 	mmu_config_range((void *)_aop_data_ram, REGION_SIZE(aop_data_ram),
@@ -96,8 +100,4 @@ void qc_mmu_dram_config_post_dram_init(size_t ddr_size)
 		mmu_config_range((void *)_framebuffer, REGION_SIZE(framebuffer), UNCACHED_RAM);
 
 	qc_mmu_dram_config_post_dram_init_soc();
-
-	/* Do not call mmu_config_range() after this point. */
-	if (_preram_ttb != _postram_ttb)
-		mmu_relocate_ttb();
 }

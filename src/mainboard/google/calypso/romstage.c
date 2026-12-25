@@ -368,13 +368,6 @@ void platform_romstage_main(void)
 	mainboard_setup_peripherals_early();
 	chipset_dload_mode_active = qclib_check_dload_mode();
 
-	if (!CONFIG(QC_RAMDUMP_ENABLE) && chipset_dload_mode_active) {
-		printk(BIOS_INFO,
-		       "Ramdump mode detected even without QC_RAMDUMP_ENABLE "
-		       "Kconfig being set. Issuing board reset to avoid hung state.\n");
-
-		do_board_reset();
-	}
 
 	if (chipset_dload_mode_active && qclib_shrm_load_required()) {
 		printk(BIOS_WARNING,

@@ -2,7 +2,6 @@
 
 #define BRIGHTNESS_UP \_SB.PCI0.GFX0.INCB
 #define BRIGHTNESS_DOWN \_SB.PCI0.GFX0.DECB
-#define EC_LENOVO_H8_ALT_FN_F2F3_LAYOUT 1
 
 #include "ec.h"
 
@@ -30,5 +29,5 @@ DefinitionBlock(
 		#include <southbridge/intel/lynxpoint/acpi/pch.asl>
 	}
 
-	#include <ec/lenovo/h8/acpi/queries.asl>
+	#include <ec/lenovo/h8/acpi/queries_alt_fn_f2f3_layout.asl>
 }

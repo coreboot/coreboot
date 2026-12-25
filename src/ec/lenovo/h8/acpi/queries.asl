@@ -1,8 +1,9 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 
 /*
- * Query (_Qxx) handlers of the ThinkPad H8 EC, for all generations from
- * the T60 to the T560 (Skylake).
+ * Query (_Qxx) handlers of the ThinkPad H8 EC, for the boards with the
+ * older Fn-F2/Fn-F3 layout: all generations from the T60 to the Sandy
+ * Bridge generation (T420, X220), and the X131e.
  *
  * The mainboard's DSDT includes it after the EC device, which comes from
  * ec/lenovo/h8/acpi/ec.asl.
@@ -84,36 +85,17 @@ Scope (\_SB.PCI0.LPCB.EC)
 		^HKEY.RHK (0x01)
 	}
 
-	/*
-	 * Alternative layout (like in the Thinkpad X1 Carbon 1st generation):
-	 *  * Fn-F2 (_Q11) -> not mapped
-	 *  * Fn-F3 (_Q12) -> scancode 0x01 (KEY_COFFEE)
-	 *
-	 * Default layout (like in the Thinkpad X220):
-	 *  * Fn-F2 (_Q11) -> scancode 0x01 (KEY_COFFEE)
-	 *  * Fn-F3 (_Q12) -> scancode 0x02 (KEY_BATTERY)
-	 */
-#ifdef EC_LENOVO_H8_ALT_FN_F2F3_LAYOUT
-	Method (_Q11, 0, NotSerialized)
-	{
-		// Not mapped
-	}
-
-	Method (_Q12, 0, NotSerialized)
-	{
-		^HKEY.RHK (0x02)
-	}
-#else
+	/* Fn-F2: scancode 0x01 (KEY_COFFEE) */
 	Method (_Q11, 0, NotSerialized)
 	{
 		^HKEY.RHK (0x02)
 	}
 
+	/* Fn-F3: scancode 0x02 (KEY_BATTERY) */
 	Method (_Q12, 0, NotSerialized)
 	{
 		^HKEY.RHK (0x03)
 	}
-#endif
 
 	Method (_Q64, 0, NotSerialized)
 	{

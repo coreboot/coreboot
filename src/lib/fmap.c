@@ -52,8 +52,8 @@ static int verify_fmap(const struct fmap *fmap)
 
 static void report(const struct fmap *fmap)
 {
-	print_once(BIOS_DEBUG, "FMAP: Found \"%s\" version %d.%d at %#x.\n",
-	       fmap->name, fmap->ver_major, fmap->ver_minor, FMAP_OFFSET);
+	print_once(BIOS_DEBUG, "FMAP: Found @ %p \"%s\" version %d.%d at %#x.\n",
+	       fmap, fmap->name, fmap->ver_major, fmap->ver_minor, FMAP_OFFSET);
 	print_once(BIOS_DEBUG, "FMAP: base = %#llx size = %#x #areas = %d\n",
 	       (long long)le64toh(fmap->base), le32toh(fmap->size),
 	       le16toh(fmap->nareas));
@@ -86,7 +86,7 @@ static void setup_preram_cache(struct region_device *cache_rdev)
 			goto register_cache;
 
 		/* This shouldn't happen, so no point providing a fallback path here. */
-		die("FMAP cache corrupted?!\n");
+		die("FMAP cache @ %p corrupted?!\n", fmap);
 	}
 
 	/* In case we fail below, make sure the cache is invalid. */

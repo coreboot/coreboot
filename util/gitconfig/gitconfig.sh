@@ -11,7 +11,32 @@ then
 	echo "Error: Not in root of a git repository"
 	exit 1
 fi
-coreboot_hooks=$(git rev-parse --git-path hooks)
+
+# Print the directory for the hooks of the repository in $1. If core.hooksPath
+# is set for all repositories of the user, git would use that directory, and
+# our hooks would run everywhere. Override it for this repository then.
+hooks_dir() {
+	(
+		cd "$1" || exit 1
+		if git config --local core.hooksPath >/dev/null || \
+			! git config core.hooksPath >/dev/null
+		then
+			dir=$(git rev-parse --git-path hooks)
+			case "${dir}" in
+			/*) echo "${dir}" ;;
+			*) echo "$(pwd)/${dir}" ;;
+			esac
+			exit 0
+		fi
+		dir=$(cd "$(git rev-parse --git-common-dir)" && pwd)/hooks
+		echo "Note: Using ${dir} instead of" \
+			"$(git config core.hooksPath) for git hooks in $1" >&2
+		git config --local core.hooksPath "${dir}"
+		echo "${dir}"
+	)
+}
+
+coreboot_hooks=$(hooks_dir .)
 mkdir -p "${coreboot_hooks}"
 for hook in commit-msg pre-commit ; do
 	if [ util/gitconfig/${hook} -nt "${coreboot_hooks}/${hook}" ] \
@@ -24,8 +49,8 @@ for hook in commit-msg pre-commit ; do
 done
 # Now set up the hooks for 3rdparty/
 for submodule in 3rdparty/blobs libhwbase libgfxinit; do
-	hooks=$(git -C "$(git config --file .gitmodules --get \
-		submodule.${submodule}.path)" rev-parse --git-path hooks)
+	hooks=$(hooks_dir "$(git config --file .gitmodules --get \
+		submodule.${submodule}.path)")
 	if [ -d "${hooks}" ]; then
 		if [ util/gitconfig/commit-msg -nt "${hooks}/commit-msg" ] \
 			|| [ ! -x "${hooks}/commit-msg" ]

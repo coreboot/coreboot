@@ -22,7 +22,6 @@ entries
 # coreboot config options: southbridge
 407	1	e	1	nmi
 408	2	e	7	power_on_after_fail
-410	2	e	11	sata_mode
 
 # coreboot config options: additional mainboard options
 412	4	e	10	systemp_type
@@ -89,9 +88,6 @@ enumerations
 10	2	LM75@90
 10	3	GPIO16
 10	4	LM75@9e
-11	0	AHCI
-11	1	Compatible
-11	2	Legacy
 12	0	32M
 12	1	64M
 12	2	96M

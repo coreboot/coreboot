@@ -21,7 +21,6 @@ entries
 
 # coreboot config options: southbridge
 408	1	e	1	nmi
-411	1	e	8	sata_mode
 
 # coreboot config options: cpu
 412	1	e	1	hyper_threading
@@ -30,7 +29,6 @@ entries
 416	424	s	0	boot_devices
 840	8	h	0	boot_default
 848	1	e	7	cmos_defaults_loaded
-
 
 # coreboot config options: mainboard specific options
 
@@ -65,8 +63,6 @@ enumerations
 6	2	Keep
 7	0	No
 7	1	Yes
-8	0	AHCI
-8	1	Compatible
 9	0	32M
 9	1	64M
 9	2	96M

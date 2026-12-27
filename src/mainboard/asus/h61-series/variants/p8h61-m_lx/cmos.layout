@@ -20,7 +20,6 @@ entries
 # coreboot config options: southbridge
 408	1	e	1	nmi
 409	2	e	5	power_on_after_fail
-411	1	e	6	sata_mode
 
 # coreboot config options: northbridge
 412	3	e	7	gfx_uma_size
@@ -58,9 +57,6 @@ enumerations
 5	0	Disable
 5	1	Enable
 5	2	Keep
-
-6	0	AHCI
-6	1	Compatible
 
 7	0	32M
 7	1	64M

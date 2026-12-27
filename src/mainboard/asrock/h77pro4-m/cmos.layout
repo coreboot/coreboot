@@ -19,7 +19,6 @@ entries
 408	1	e	1	nmi
 
 409	2	e	4	power_on_after_fail
-411	2	e	5	sata_mode
 
 # coreboot config options: northbridge
 416	5	e	6	gfx_uma_size
@@ -61,11 +60,6 @@ enumerations
 4	0	Disable
 4	1	Enable
 4	2	Keep
-
-# sata_mode
-5	0	AHCI
-5	1	Compatible
-5	2	Legacy
 
 # gfx_uma_size (Intel IGP Video RAM size)
 6	0	32M

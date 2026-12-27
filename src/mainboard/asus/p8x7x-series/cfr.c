@@ -92,7 +92,6 @@ static const struct sm_object ps2_port_role = SM_DECLARE_ENUM({
 static struct sm_obj_form onboard_devices = {
 	.ui_name = "Onboard Devices Configuration",
 	.obj_list = (const struct sm_object *[]) {
-		&sata_mode,
 		&audio_panel_type,
 #if CONFIG(BOARD_ASUS_P8Z77_V_LE_PLUS)
 		&spdif_dest,

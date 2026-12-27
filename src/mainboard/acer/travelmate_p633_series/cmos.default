@@ -7,4 +7,3 @@ hyper_threading=Enable
 me_state=Normal
 nmi=Enable
 power_on_after_fail=Disable
-sata_mode=AHCI

@@ -10,7 +10,7 @@ static struct sm_obj_form system = {
 	.ui_name = "System",
 	.obj_list = (const struct sm_object *[]){&gfx_uma_size,
 						 &nmi,
-						 &hyper_threading, &sata_mode,
+						 &hyper_threading,
 						 NULL},
 };
 

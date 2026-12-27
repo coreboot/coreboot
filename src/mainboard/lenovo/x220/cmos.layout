@@ -31,7 +31,6 @@ entries
 417	1	e	1	fn_ctrl_swap
 418	1	e	1	sticky_fn
 419	1	e	1	power_management_beeps
-421	1	e	9	sata_mode
 422	2	e	12	usb_always_on
 
 # coreboot config options: ME
@@ -81,8 +80,6 @@ enumerations
 7	2	Keep
 8	0	Secondary
 8	1	Primary
-9	0	AHCI
-9	1	Compatible
 10	0	Both
 10	1	Keyboard only
 10	2	Thinklight only

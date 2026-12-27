@@ -146,7 +146,7 @@ flashrom -p ch341a_spi -w cb8m.rom -c "MX25L6406E/MX25L6408E"
 - iPXE (EDK2 only: built-in LAN & ExpressCard/34 Realtek Gb LAN)
 - SeaBIOS 1.17.0
 - CMOS (debug_level / hyper_threading / power_on_after_fail)
-- CFR (debug_level / hyper_threading / sata_mode / power_on_after_fail)
+- CFR (debug_level / hyper_threading / power_on_after_fail)
 - libgfxinit textmode (SeaBIOS) / framebuffer (EDK2)
 - HDMI / LVDS / VGA working during POST, BOOT and OS
 - Display (built-in screen, dimming and can be put to sleep)

@@ -10,7 +10,6 @@ static struct sm_obj_form system = {
 	.obj_list = (const struct sm_object *[]) {
 		&gfx_uma_size,
 		&nmi,
-		&sata_mode,
 		NULL
 	},
 };

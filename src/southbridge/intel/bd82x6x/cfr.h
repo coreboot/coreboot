@@ -33,25 +33,6 @@ static const struct sm_object power_on_after_fail = SM_DECLARE_ENUM({
 });
 
 enum {
-	SATA_MODE_AHCI,
-	SATA_MODE_IDE_COMPAT,
-	SATA_MODE_IDE_LEGACY,
-};
-
-/* SATA controller mode */
-static const struct sm_object sata_mode = SM_DECLARE_ENUM({
-	.opt_name	= "sata_mode",
-	.ui_name	= "SATA Mode",
-	.ui_helptext	= "Specify mode of the SATA controller",
-	.default_value	= SATA_MODE_AHCI,
-	.values		= (const struct sm_enum_value[]) {
-				{ "AHCI",		SATA_MODE_AHCI		},
-				{ "IDE (compatible)",	SATA_MODE_IDE_COMPAT	},
-				{ "IDE (legacy)",	SATA_MODE_IDE_LEGACY	},
-				SM_ENUM_VALUE_END				},
-});
-
-enum {
 	NMI_OFF,
 	NMI_ON,
 };

@@ -5,5 +5,4 @@ debug_level=Debug
 gfx_uma_size=64M
 nmi=Enable
 power_on_after_fail=Disable
-sata_mode=AHCI
 hyper_threading=Enable

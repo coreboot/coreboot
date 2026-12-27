@@ -4,7 +4,6 @@ boot_option=Fallback
 debug_level=Debug
 gfx_uma_size=224M
 nmi=Enable
-sata_mode=AHCI
 #usb3_xxxx options are only used with MRC blob, ignored else
 usb3_mode=Enable
 usb3_drv=Enable

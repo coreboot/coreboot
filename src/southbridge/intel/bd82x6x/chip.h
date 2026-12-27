@@ -38,7 +38,7 @@ struct southbridge_intel_bd82x6x_config {
 	uint32_t gpe0_en;
 	uint16_t alt_gp_smi_en;
 
-	/* IDE configuration */
+	/* SATA configuration */
 	uint8_t sata_port_map;
 	uint8_t sata_hotplug_map;
 	uint32_t sata_port0_gen3_tx;

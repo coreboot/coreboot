@@ -19,8 +19,6 @@ entries
 408	1	e	1	nmi
 409	2	e	7	power_on_after_fail
 
-421	2	e	9	sata_mode
-
 # coreboot config options: ME
 425	1	e	13	me_state
 426	2	h	0	me_state_prev
@@ -55,9 +53,6 @@ enumerations
 7	0	Disable
 7	1	Enable
 7	2	Keep
-9	0	AHCI
-9	1	Compatible
-9	2	Legacy
 11	0	32M
 11	1	64M
 11	2	96M

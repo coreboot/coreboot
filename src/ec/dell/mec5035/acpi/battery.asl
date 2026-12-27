@@ -88,13 +88,15 @@ Method(BBST, 1, NotSerialized)
 
 	Local0[0] = BAST
 
-	// Return negative discharge rate if charging
-	Local1 = BAST && 0x2
-	If (Local1) {
-		Local0[1] = 0x10000 - BAPR
-	} Else {
-		Local0[1] = BAPR
+	/*
+	 * The EC reports a signed current, which is negative while discharging.
+	 * ACPI expects the absolute value for both directions.
+	 */
+	Local1 = BAPR
+	If (Local1 & 0x8000) {
+		Local1 = 0x10000 - Local1
 	}
+	Local0[1] = Local1
 
 	Local0[2] = BARC
 	Local0[3] = BAVO

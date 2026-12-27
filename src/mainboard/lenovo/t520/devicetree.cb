@@ -46,6 +46,10 @@ chip northbridge/intel/sandybridge
 			# Set max SATA speed to 6.0 Gb/s
 			register "sata_interface_speed_support" = "0x3"
 
+			# SATA Gen3 TX settings: hardware default with bits 13:8 set to 0xa, as the vendor firmware does
+			register "sata_port0_gen3_tx" = "0x00aa0a7f"
+			register "sata_port1_gen3_tx" = "0x00aa0a7f"
+
 			register "gen1_dec" = "LPC_IO(0x1600, 0x80)"
 			register "gen2_dec" = "LPC_IO(0x15e0, 0x10)"
 			register "gen4_dec" = "LPC_IO(0x6a0, 0x10)"

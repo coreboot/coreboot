@@ -18,6 +18,10 @@ chip northbridge/intel/sandybridge
 				{ 1, 3, -1 }, /* P12: wlan, no OC - disabled in vendor bios*/
 				{ 1, 1, -1 }, /* P13: camera, no OC */
 			}"
+
+			# SATA Gen3 TX settings as the vendor firmware sets them
+			register "sata_port0_gen3_tx" = "0x00880a7f"
+			register "sata_port1_gen3_tx" = "0x0088037f"
 			device ref lpc on
 				chip ec/lenovo/h8
 					device ref lenovo_ec on end

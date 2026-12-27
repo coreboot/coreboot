@@ -197,7 +197,7 @@ static void sata_init(struct device *dev)
 
 	/* Additional Programming Requirements */
 	sir_write(dev, 0x04, 0x00001600);
-	sir_write(dev, 0x28, 0xa0000033);
+	sir_write(dev, 0x28, 0x0a000033);
 	reg32 = sir_read(dev, 0x54);
 	reg32 &= 0xff000000;
 	reg32 |= 0x5555aa;

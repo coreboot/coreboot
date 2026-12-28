@@ -108,9 +108,21 @@ config CHROMEOS_LOGO_PATH
 	depends on CHROMEOS_FW_SPLASH_SCREEN
 	default "3rdparty/blobs/mainboard/\$(MAINBOARDDIR)/logo.bmp"
 
+config CHROMEBOOK_PLUS_LOGO
+	bool "Show the Chromebook Plus logo on Chromebook Plus devices"
+	depends on CHROMEOS_FW_SPLASH_SCREEN
+	default n if SPLASH_SCREEN_FOOTER
+	default y
+	help
+	  Add cb_plus_logo.bmp to CBFS and show it instead of cb_logo.bmp on
+	  devices branded as Chromebook Plus. Disable this on devices that
+	  never show the Chromebook Plus logo. This also skips the branding
+	  checks, which may need to read from the GSC. It is disabled by
+	  default with SPLASH_SCREEN_FOOTER, which only shows the main logo.
+
 config CHROMEBOOK_PLUS_LOGO_PATH
 	string "Path to Chromebook Plus logo file"
-	depends on CHROMEOS_FW_SPLASH_SCREEN
+	depends on CHROMEBOOK_PLUS_LOGO
 	default "3rdparty/blobs/mainboard/\$(MAINBOARDDIR)/logo.bmp"
 
 config CHROMEOS_ENABLE_ESOL

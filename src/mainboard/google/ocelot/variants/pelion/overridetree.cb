@@ -420,6 +420,11 @@ chip soc/intel/pantherlake
 				device i2c 2c on end
 			end
 		end # I2C4
+		# THC0 is function 0; hence it needs to be enabled when THC1 is to be enabled.
+		device ref thc0 on
+			register "thc_wake_on_touch[0]" = "false"
+			register "thc_mode[0]" = "THC_HID_I2C_MODE"
+		end
 		device ref thc1 on
 			register "thc_wake_on_touch[1]" = "false"
 			register "thc_mode[1]" = "THC_HID_I2C_MODE"

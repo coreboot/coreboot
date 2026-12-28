@@ -246,6 +246,19 @@ static void pch_power_options(struct device *dev)
 	RCBA32(0x3f02) = reg32;
 }
 
+static void pch_sata_port_power_gating(struct device *dev)
+{
+	const config_t *config = dev->chip_info;
+	const u8 map = config ? config->sata_port_map : 0;
+
+	if (!(map & (BIT(1) | BIT(0))))
+		RCBA32_OR(CIR28, BIT(18));	/* SATA 0/1 disabled */
+	if (!(map & (BIT(3) | BIT(2))))
+		RCBA32_OR(CIR28, BIT(24));	/* SATA 2/3 disabled */
+	if (!(map & (BIT(5) | BIT(4))))
+		RCBA32_OR(CIR29, BIT(0));	/* SATA 4/5 disabled */
+}
+
 /* CougarPoint PCH Power Management init */
 static void cpt_pm_init(struct device *dev)
 {
@@ -279,8 +292,7 @@ static void cpt_pm_init(struct device *dev)
 	RCBA32(CIR25) = 0x01010404;
 	RCBA32(CIR27) = 0x01041041;
 	RCBA32_AND_OR(CIR28, ~0x0000ffff, 0x00001001);
-	RCBA32_AND_OR(CIR28, ~0UL, (1 << 24)); /* SATA 2/3 disabled */
-	RCBA32_AND_OR(CIR29, ~0UL, (1 << 0));  /* SATA 4/5 disabled */
+	pch_sata_port_power_gating(dev);
 	RCBA32(CIR26) = 0x00000001;
 	RCBA32_AND_OR(0x2344, 0x00ffff00, 0xff00000c);
 	RCBA32_AND_OR(0x80c, ~(0xff << 20), 0x11 << 20);
@@ -321,8 +333,7 @@ static void ppt_pm_init(struct device *dev)
 	RCBA32(CIR25) = 0x01010404;
 	RCBA32(CIR27) = 0x01040000;
 	RCBA32_AND_OR(CIR28, ~0x0000ffff, 0x00001001);
-	RCBA32_AND_OR(CIR28, ~0UL, (1 << 24)); /* SATA 2/3 disabled */
-	RCBA32_AND_OR(CIR29, ~0UL, (1 << 0));  /* SATA 4/5 disabled */
+	pch_sata_port_power_gating(dev);
 	RCBA32(CIR26) = 0x00000001;
 	RCBA32_AND_OR(0x2344, 0x00ffff00, 0xff00000c);
 	RCBA32_AND_OR(0x80c, ~(0xff << 20), 0x11 << 20);

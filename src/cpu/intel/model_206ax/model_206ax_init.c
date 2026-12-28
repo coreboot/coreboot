@@ -425,6 +425,20 @@ unsigned int smbios_processor_external_clock(void)
 	return SANDYBRIDGE_BCLK;
 }
 
+unsigned int smbios_cache_error_correction_type(u8 level)
+{
+	if (level == 1)
+		return SMBIOS_CACHE_ERROR_CORRECTION_PARITY;
+	return SMBIOS_CACHE_ERROR_CORRECTION_MULTI_BIT;
+}
+
+unsigned int smbios_cache_conf_operation_mode(u8 level)
+{
+	if (level == 3)
+		return SMBIOS_CACHE_OP_MODE_WRITE_BACK;
+	return SMBIOS_CACHE_OP_MODE_WRITE_THROUGH;
+}
+
 static void model_206ax_report(void)
 {
 	static const char *const mode[] = {"NOT ", ""};

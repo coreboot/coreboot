@@ -1711,7 +1711,8 @@ static unsigned long write_acpi_tables(const unsigned long start)
 	memset((void *)start, 0, current - start);
 
 	acpi_write_rsdp(rsdp, rsdt, xsdt, oem_id);
-	acpi_write_rsdt(rsdt, oem_id, oem_table_id);
+	if (rsdt)
+		acpi_write_rsdt(rsdt, oem_id, oem_table_id);
 	acpi_write_xsdt(xsdt, oem_id, oem_table_id);
 
 	if (ENV_X86) {

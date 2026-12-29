@@ -32,7 +32,7 @@ uint16_t ipchksum(const void *data, size_t size)
 		  [wsum] "+r" (wide_sum),
 		  [p8] "+r" (p8),
 		  [size16] "+r" (size16)
-		:: "cc"
+		:: "cc", "memory"
 		);
 	}
 #elif defined(__i386__) || defined(__x86_64__)	/* __aarch64__ */
@@ -56,7 +56,7 @@ uint16_t ipchksum(const void *data, size_t size)
 	: [wsum] "+r" (wide_sum),
 	  [p8] "+r" (p8),
 	  [size8] "+c" (size8)		/* put size in ECX so we can JECXZ */
-	:: "cc"
+	:: "cc", "memory"
 	);
 #else	/* __i386__ || __x86_64__ */
 	size_t aligned_size = ALIGN_DOWN(size, sizeof(unsigned long));

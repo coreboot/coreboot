@@ -240,7 +240,7 @@ void cbmem_sysfs_foreach_cbmem_entry(cbmem_iterator_callback cb, void *data, boo
 
 		uint64_t addr = 0;
 		size_t size = 0;
-		uint8_t *buf;
+		uint8_t *buf = NULL;
 
 		/* If entry was not found or previously matched directory
 		   does not contain necessary files, then omit the entry. */

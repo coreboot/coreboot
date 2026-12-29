@@ -16,6 +16,7 @@
 #include <libgen.h>
 #include <assert.h>
 #include <regex.h>
+#include <time.h>
 #include <commonlib/bsd/cbmem_id.h>
 #include <commonlib/bsd/helpers.h>
 #include <commonlib/bsd/tpm_log_defs.h>
@@ -37,11 +38,55 @@
 int cbmem_util_verbose;
 
 #if defined(linux) && (defined(__i386__) || defined(__x86_64__))
+/* Check if the TSC runs at a fixed rate, independent of the core clock. */
+static bool tsc_is_constant(void)
+{
+	FILE *f = fopen("/proc/cpuinfo", "r");
+	char *line = NULL;
+	size_t len = 0;
+	bool constant = false;
+
+	if (!f)
+		return false;
+
+	while (!constant && getline(&line, &len, f) != -1)
+		constant = !strncmp(line, "flags", 5) && strstr(line, " constant_tsc");
+
+	free(line);
+	fclose(f);
+	return constant;
+}
+
+static uint64_t monotonic_ns(void)
+{
+	struct timespec ts;
+
+	if (clock_gettime(CLOCK_MONOTONIC_RAW, &ts))
+		die("Could not read the monotonic clock: %s\n", strerror(errno));
+
+	return ts.tv_sec * 1000000000ULL + ts.tv_nsec;
+}
+
+/* Measure the TSC rate in MHz against the monotonic clock of the kernel. */
+static unsigned long measure_tsc_mhz(void)
+{
+	const struct timespec delay = { .tv_nsec = 100 * 1000 * 1000 };
+	const uint64_t start_ns = monotonic_ns();
+	const uint64_t start_tsc = __rdtsc();
+
+	nanosleep(&delay, NULL);
+
+	const uint64_t ns = monotonic_ns() - start_ns;
+	const uint64_t ticks = __rdtsc() - start_tsc;
+
+	return (ticks * 1000 + ns / 2) / ns;
+}
+
 /*
- * read CPU frequency from a sysfs file, return an frequency in Megahertz as
- * an int or exit on any error.
+ * Read the maximum CPU frequency from a sysfs file. Return the frequency in
+ * Megahertz, 0 if the file does not exist, or exit on any other error.
  */
-static unsigned long arch_tick_frequency(void)
+static unsigned long cpufreq_max_mhz(void)
 {
 	FILE *cpuf;
 	char freqs[100];
@@ -54,9 +99,8 @@ static unsigned long arch_tick_frequency(void)
 
 	cpuf = fopen(freq_file, "r");
 	if (!cpuf) {
-		fprintf(stderr, "Could not open %s: %s\n",
-			freq_file, strerror(errno));
-		exit(1);
+		debug("Could not open %s: %s\n", freq_file, strerror(errno));
+		return 0;
 	}
 
 	memset(freqs, 0, sizeof(freqs));
@@ -75,6 +119,20 @@ static unsigned long arch_tick_frequency(void)
 	fprintf(stderr, "Wrong formatted value ^%s^ read from %s\n",
 		freqs, freq_file);
 	exit(1);
+}
+
+static unsigned long arch_tick_frequency(void)
+{
+	unsigned long mhz = 0;
+
+	/*
+	 * Without a constant rate the TSC follows the core clock, and firmware
+	 * most likely ran at the maximum frequency.
+	 */
+	if (!tsc_is_constant())
+		mhz = cpufreq_max_mhz();
+
+	return mhz ? mhz : measure_tsc_mhz();
 }
 #elif defined(__OpenBSD__) && (defined(__i386__) || defined(__x86_64__))
 static unsigned long arch_tick_frequency(void)

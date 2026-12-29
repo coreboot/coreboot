@@ -26,6 +26,10 @@ LinuxBoot, step 2 and 3 have done by LinuxBoot.
 2. Build a FIT image with a DTB
 3. Add a FIT image to coreboot.rom
 
+As the payload is added after the build, select *Don't add a payload*
+(`CONFIG_PAYLOAD_NONE`) and *FIT support* (`CONFIG_PAYLOAD_FIT_SUPPORT`)
+in the *Payload* menu of `make menuconfig` before building coreboot.
+
 ### 1. Get a DTB
 You can get the DTB from QEMU with the following command.
 ```

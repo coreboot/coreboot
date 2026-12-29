@@ -43,6 +43,11 @@ config MAINBOARD_PART_NUMBER
 config CBFS_SIZE
 	default 0x600000
 
+# Chrome EC LPC COM1 has a one-byte TX holding register.
+config EDK2_CUSTOM_BUILD_PARAMS
+	string
+	default "-D SERIAL_FIFO_CONTROL=0" if EDK2_SERIAL_SUPPORT
+
 config SYSTEM_SMBIOS_MANUFACTURER
 	string
 	default "GOOGLE"

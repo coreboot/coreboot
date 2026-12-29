@@ -15,6 +15,7 @@
 #include <soc/msr.h>
 #include <soc/pcie.h>
 #include <soc/romstage.h>
+#include <soc/tcss.h>
 #include <tdp.h>
 #include <static.h>
 
@@ -254,6 +255,34 @@ static void fill_fspm_ish_params(FSP_M_CONFIG *m_cfg, const config_t *config)
 	m_cfg->PchIshEnable = is_devfn_enabled(PCI_DEVFN_ISH);
 }
 
+static uint8_t tcss_port_cap_policy(const config_t *config, unsigned int port)
+{
+	if (port >= CONFIG_MAX_TBT_ROOT_PORTS)
+		return TCSS_TYPE_C_PORT_DISABLE;
+
+	uint8_t policy = config->tcss_cap_policy[port];
+
+	if (policy == TCSS_TYPE_C_PORT_FULL_FUN &&
+	    (!is_devfn_enabled(PCI_DEVFN_TBT(port)) ||
+	     !is_devfn_enabled(PCI_DEVFN_TCSS_DMA0))) {
+		printk(BIOS_INFO,
+		       "TCSS port %u: policy 0x%x -> 0x%x (TBT RP or DMA disabled)\n",
+		       port, policy, TCSS_TYPE_C_PORT_USBC);
+		return TCSS_TYPE_C_PORT_USBC;
+	}
+
+	if ((policy == TCSS_TYPE_C_PORT_NO_PCIE ||
+	     policy == TCSS_TYPE_C_PORT_DP_ONLY) &&
+	    !is_devfn_enabled(PCI_DEVFN_TCSS_DMA0)) {
+		printk(BIOS_INFO,
+		       "TCSS port %u: policy 0x%x -> 0x%x (TCSS DMA disabled)\n",
+		       port, policy, TCSS_TYPE_C_PORT_USBC);
+		return TCSS_TYPE_C_PORT_USBC;
+	}
+
+	return policy;
+}
+
 static void fill_fspm_tcss_params(FSP_M_CONFIG *m_cfg, const config_t *config)
 {
 	/* Tcss USB */
@@ -261,7 +290,7 @@ static void fill_fspm_tcss_params(FSP_M_CONFIG *m_cfg, const config_t *config)
 
 	/* Enable TCSS port */
 	for (size_t i = 0; i < CONFIG_MAX_TCSS_PORTS; i++) {
-		m_cfg->TcssCapPolicy[i] = config->tcss_cap_policy[i];
+		m_cfg->TcssCapPolicy[i] = tcss_port_cap_policy(config, i);
 		m_cfg->Usb4v2Enable[i] = 0;
 	}
 }

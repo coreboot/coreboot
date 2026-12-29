@@ -151,7 +151,7 @@ static void fetch_cbmem_entry(const uint32_t id, const size_t size, uint8_t **bu
 		    id, path, strerror(errno));
 
 	*buf_out = malloc(size);
-	if (!buf_out)
+	if (!*buf_out)
 		die("Unable to allocate memory for CBMEM entry id: %#" PRIx32
 		    " of size: %zuB.\n",
 		    id, size);

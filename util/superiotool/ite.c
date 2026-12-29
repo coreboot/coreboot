@@ -7,8 +7,8 @@
 #define CHIP_VERSION_REG	0x22
 #define ISA_PNP_ADDR		0x279
 
-/* IT8613 EC SMI# Mask Register 3 (06h): BANK_SEL[6-5] */
-#define IT8613_EC_BANK_SEL(bank) 			\
+/* IT8603/IT8613 EC SMI# Mask Register 3 (06h): BANK_SEL[6-5] */
+#define ITE_EC_BANK_SEL(bank) 			\
 	{						\
 		.idx = 0x06,				\
 		.mask = 0x60,				\
@@ -375,6 +375,43 @@ static const struct superio_registers reg_table[] = {
 		{0x19, "Power Channel 5",
 			{0x30,0x60,0x61,0x62,0x63,0x70,0x71,EOT},
 			{0x00,0x00,0x7a,0x00,0x7c,0x01,0x01,EOT}},
+		{EOT}}},
+	{0x8603, "IT8603E", {
+		/* PnP resources from src/superio/ite/it8603e/superio.c */
+		{NOLDN, NULL,
+			{0x20,0x21,0x22,EOT},
+			{0x86,0x03,MISC,EOT}},
+		{0x0, "Floppy",
+			{0x30,0x60,0x61,0x70,0x74,EOT},
+			{NANA,NANA,NANA,NANA,NANA,EOT}},
+		{0x1, "COM1",
+			{0x30,0x60,0x61,0x70,EOT},
+			{NANA,NANA,NANA,NANA,EOT}},
+		{0x2, "COM2",
+			{0x30,0x60,0x61,0x70,EOT},
+			{NANA,NANA,NANA,NANA,EOT}},
+		{0x3, "Parallel port",
+			{0x30,0x60,0x61,0x70,0x74,EOT},
+			{NANA,NANA,NANA,NANA,NANA,EOT}},
+		{0x4, "Environment controller",
+			{0x30,0x60,0x61,0x62,0x63,0x70,0xf0,0xf1,0xf2,0xf3,
+			 0xf4,0xf5,0xf6,EOT},
+			{NANA,NANA,NANA,NANA,NANA,NANA,NANA,NANA,NANA,NANA,
+			 NANA,NANA,NANA,EOT}},
+		{0x5, "Keyboard",
+			{0x30,0x60,0x61,0x62,0x63,0x70,EOT},
+			{NANA,NANA,NANA,NANA,NANA,NANA,EOT}},
+		{0x6, "Mouse",
+			{0x30,0x70,EOT},
+			{NANA,NANA,EOT}},
+		{0x7, "GPIO",
+			{0x25,0x26,0x27,0x28,0x29,0x2a,0x2c,0x30,0x60,0x61,
+			 0x62,0x63,0x70,EOT},
+			{NANA,NANA,NANA,NANA,NANA,NANA,NANA,NANA,NANA,NANA,
+			 NANA,NANA,NANA,EOT}},
+		{0xa, "Consumer IR",
+			{0x30,0x60,0x61,0x70,EOT},
+			{NANA,NANA,NANA,NANA,EOT}},
 		{EOT}}},
 	{0x8613, "IT8613E", {
 		{NOLDN, NULL,
@@ -1428,6 +1465,31 @@ static const struct superio_registers reg_table[] = {
 };
 
 static const struct superio_registers ec_table[] = {
+	{0x8603, "IT8603E", {
+		{NOLDN, "BANK0: temperature and FAN1 control",
+			{0x00,0x0c,0x13,0x14,0x15,0x29,0x2a,0x2b,
+			 0x50,0x51,0x55,0x56,0x57,0x59,0x5c,0x60,0x61,0x62,
+			 0x63,0x64,0x65,EOT},
+			{NANA,NANA,NANA,NANA,NANA,NANA,NANA,NANA,
+			 NANA,NANA,NANA,NANA,NANA,NANA,NANA,NANA,NANA,NANA,
+			 NANA,NANA,NANA,EOT},
+			 ITE_EC_BANK_SEL(0)},
+		{NOLDN, "BANK2: temperature source select",
+			{0x1d,0x1e,EOT},
+			{NANA,NANA,EOT},
+			 ITE_EC_BANK_SEL(2)},
+		{EOT}}},
+	{0x8623, "IT8623E", {
+		{NOLDN, "Temperature and FAN1/FAN2 (current bank)",
+			{0x00,0x06,0x0a,0x0b,0x0c,0x0d,0x13,0x14,0x15,0x16,0x18,0x19,
+			 0x29,0x2a,0x2b,0x50,0x51,0x55,0x56,0x57,0x59,0x5c,
+			 0x60,0x61,0x62,0x63,0x64,0x65,
+			 0x68,0x69,0x6a,0x6b,0x6c,0x6d,EOT},
+			{NANA,NANA,NANA,NANA,NANA,NANA,NANA,NANA,NANA,NANA,NANA,NANA,
+			 NANA,NANA,NANA,NANA,NANA,NANA,NANA,NANA,NANA,NANA,
+			 NANA,NANA,NANA,NANA,NANA,NANA,
+			 NANA,NANA,NANA,NANA,NANA,NANA,EOT}},
+		{EOT}}},
 	{0x8613, "IT8613E", {
 		{NOLDN, "BANK0",
 			{0x00,0x01,0x02,0x03,0x04,0x05,0x06,0x07,0x08,0x09,
@@ -1458,7 +1520,7 @@ static const struct superio_registers ec_table[] = {
 			 0x00,MISC,0x00,0x00,0x00,0x00,0x00,NANA,0x00,NANA,
 			 0x7f,0x7f,0x7f,0x00,0x00,0x7f,0x0f,NANA,NANA,NANA,
 			 NANA,NANA,NANA,EOT},
-			 IT8613_EC_BANK_SEL(0)},
+			 ITE_EC_BANK_SEL(0)},
 		{NOLDN, "BANK1",
 			{0xc0,0xc1,0xc2,0xd0,0xd1,0xd2,0xd3,0xd4,0xd5,0xd6,
 			 0xd7,0xd8,0xd9,0xda,0xdb,0xdc,0xe0,0xe1,0xe2,0xe3,
@@ -1470,7 +1532,7 @@ static const struct superio_registers ec_table[] = {
 			 NANA,NANA,NANA,NANA,NANA,NANA,NANA,NANA,NANA,NANA,
 			 NANA,NANA,NANA,NANA,NANA,NANA,NANA,NANA,NANA,NANA,
 			 NANA,NANA,NANA,NANA,NANA,NANA,NANA,NANA,EOT},
-			 IT8613_EC_BANK_SEL(1)},
+			 ITE_EC_BANK_SEL(1)},
 		{NOLDN, "BANK2",
 			{0x1d,0x1e,0x1f,0x20,0x21,0x22,0x23,0x24,0x25,0x26,
 			 0x27,0x28,0x29,0x2a,0x2b,0x2c,0x30,0x31,0x32,0x33,
@@ -1488,7 +1550,7 @@ static const struct superio_registers ec_table[] = {
 			 NANA,NANA,NANA,NANA,NANA,NANA,NANA,0x00,0x00,0x00,
 			 0x00,0x00,0x00,NANA,NANA,0x00,NANA,NANA,NANA,NANA,
 			 EOT},
-			 IT8613_EC_BANK_SEL(2)},
+			 ITE_EC_BANK_SEL(2)},
 		{EOT}}},
 	{0x8625, "IT8625E", {
 		{NOLDN, NULL,
@@ -2003,6 +2065,22 @@ static void probe_idregs_ite_helper(const char *init, uint16_t port)
 
 		printf("Environment controller (0x%04x)\n", ecport);
 		dump_superio("ITE-EC", ec_table, ecport, id, LDN_SEL);
+		if (id == 0x8623 && dump && ecport > 5) {
+			/* Probe the IT8603-style source selectors without changing routing. */
+			uint8_t saved = regval(ecport, 0x06);
+			uint8_t bank2 = (saved & ~0x60) | 0x40;
+			regwrite(ecport, 0x06, bank2);
+			if (regval(ecport, 0x06) == bank2) {
+				uint8_t r1d = regval(ecport, 0x1d);
+				uint8_t r1e = regval(ecport, 0x1e);
+				printf("IT8623E bank-2 probe: 1d=%02x 1e=%02x\n", r1d, r1e);
+			} else {
+				printf("IT8623E bank-2 selector did not read back\n");
+			}
+			regwrite(ecport, 0x06, saved);
+			if (regval(ecport, 0x06) != saved)
+				printf("WARNING: EC selector did not restore to %02x\n", saved);
+		}
 
 		regwrite(port, LDN_SEL, 0x10); /* Select LDN 16 (BRAM). */
 		/* Get EC base address (stored in LDN 16, index 0x62/0x63). */

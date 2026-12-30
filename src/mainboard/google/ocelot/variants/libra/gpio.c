@@ -87,9 +87,9 @@ static const struct pad_config gpio_table[] = {
 	/* GPP_C02:     NC */
 	PAD_NC(GPP_C02, NONE),
 	/* GPP_C03:     TCP_LAN_SML0_SCL_R */
-	PAD_CFG_NF(GPP_C03, NONE, DEEP, NF1),
+	PAD_NC(GPP_C03, NONE),
 	/* GPP_C04:     TCP_LAN_SML0_SDA_R */
-	PAD_CFG_NF(GPP_C04, NONE, DEEP, NF1),
+	PAD_NC(GPP_C04, NONE),
 	/* GPP_C05:     NC */
 	PAD_NC(GPP_C05, NONE),
 	/* GPP_C06:     NC */

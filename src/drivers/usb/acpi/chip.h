@@ -100,6 +100,11 @@ void acpi_device_intel_bt(const struct acpi_gpio *enable_gpio,
 			  bool audio_offload,
 			  bool cnvi_bluetooth);
 
+/*
+ * Emit the shared Intel Bluetooth objects under \_SB.PCI0: mutex CNMT
+ * and methods SBTE, GBTE, BTRK, GBTR. Safe to call for every Intel
+ * Bluetooth USB port; the objects are written only on the first call.
+ */
 void acpi_device_intel_bt_common(const struct acpi_gpio *enable_gpio,
 				 const struct acpi_gpio *reset_gpio);
 

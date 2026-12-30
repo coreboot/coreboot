@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 
 #include <acpi/acpigen.h>
+#include <console/console.h>
 #include "chip.h"
 
 /*
@@ -343,9 +344,45 @@ void acpi_device_intel_bt(const struct acpi_gpio *enable_gpio,
 	acpigen_pop_len();
 }
 
+static bool intel_bt_gpio_same(const struct acpi_gpio *a,
+			       const struct acpi_gpio *b)
+{
+	if (a->pin_count != b->pin_count)
+		return false;
+	if (!a->pin_count)
+		return true;
+
+	return a->pins[0] == b->pins[0] &&
+	       a->active_low == b->active_low &&
+	       a->type == b->type;
+}
+
 void acpi_device_intel_bt_common(const struct acpi_gpio *enable_gpio,
 				 const struct acpi_gpio *reset_gpio)
 {
+	static bool written;
+	static const struct acpi_gpio *written_enable_gpio;
+	static const struct acpi_gpio *written_reset_gpio;
+
+	/*
+	 * CNMT, SBTE, GBTE, BTRK and GBTR live under \_SB.PCI0 and are
+	 * shared by every Intel Bluetooth USB port. Boards that describe
+	 * more than one such port (for SKU-dependent WLAN/BT) must still
+	 * emit each name only once, or ACPI load fails with
+	 * AE_ALREADY_EXISTS.
+	 */
+	if (written) {
+		if (!intel_bt_gpio_same(written_enable_gpio, enable_gpio) ||
+		    !intel_bt_gpio_same(written_reset_gpio, reset_gpio))
+			printk(BIOS_WARNING,
+			       "Intel BT common methods already emitted with different GPIOs\n");
+		return;
+	}
+
+	written = true;
+	written_enable_gpio = enable_gpio;
+	written_reset_gpio = reset_gpio;
+
 	acpigen_write_scope("\\_SB.PCI0");
 /*
  *	Mutex (CNMT, 0)

@@ -221,6 +221,12 @@ static void edp_configure_gpios(void)
 	gpio_input(GPIO_PANEL_HPD);
 }
 
+static void edp_disable_gpios(void)
+{
+	gpio_output(GPIO_PANEL_BACKLIGHT_EN, 0);
+	gpio_output(GPIO_PANEL_POWER_ON, 0);
+}
+
 static void mainboard_setup_peripherals_early(void)
 {
 	configure_gpios_defaults();
@@ -263,6 +269,13 @@ static void mainboard_setup_peripherals_late(int mode)
 		if (mode == LB_BOOT_MODE_NORMAL || mode == LB_BOOT_MODE_NO_BATTERY)
 			gpio_output(GPIO_EN_FP_RAILS, 1);
 	}
+
+	/*
+	 * RTC wake never initializes the display; power off panel GPIOs early
+	 * so they do not stay energized during off-mode charging or power-off.
+	 */
+	if (mode == LB_BOOT_MODE_RTC_WAKE)
+		edp_disable_gpios();
 }
 
 /*

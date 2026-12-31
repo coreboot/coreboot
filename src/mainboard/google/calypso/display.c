@@ -64,8 +64,16 @@ void display_stop(void)
 {
 	printk(BIOS_INFO, "Inside %s\n", __func__);
 
-	if (!get_lb_framebuffer())
+	if (!get_lb_framebuffer()) {
+		/*
+		 * romstage asserts panel power and backlight-enable GPIOs early
+		 * before boot_mode and lid state are evaluated. Drive them low
+		 * even when display init is skipped or fails.
+		 */
+		gpio_output(GPIO_PANEL_BACKLIGHT_EN, 0);
+		gpio_output(GPIO_PANEL_POWER_ON, 0);
 		return;
+	}
 
 	pmic_gpio_output(BACKLIGHT_PWM_PMIC_SID, BACKLIGHT_PWM_PMIC_GPIO, false);
 	gpio_output(GPIO_PANEL_BACKLIGHT_EN, 0);

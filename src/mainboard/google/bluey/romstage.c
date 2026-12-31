@@ -194,6 +194,17 @@ static void display_configure_gpios(void)
 		gpio_input(GPIO_PANEL_HPD);
 }
 
+static void display_disable_gpios(void)
+{
+	if (CONFIG_MAINBOARD_GPIO_PIN_FOR_PANEL_AUX_POWER)
+		gpio_output(GPIO_PANEL_AUX_POWER_ON, 0);
+
+	gpio_output(GPIO_PANEL_POWER_ON, 0);
+
+	if (CONFIG_MAINBOARD_GPIO_PIN_FOR_TOUCHSCREEN_POWER)
+		gpio_output(GPIO_TS_POWER_EN, 0);
+}
+
 /*
  * Check if the current battery voltage is at or below the trickle-charge
  * threshold (CONFIG_BATTERY_TRICKLE_VOLTAGE_MV).
@@ -361,6 +372,14 @@ static void mainboard_setup_peripherals_late(int mode)
 		if (mode == LB_BOOT_MODE_NORMAL || mode == LB_BOOT_MODE_NO_BATTERY)
 			gpio_output(GPIO_EN_FP_RAILS, 1);
 	}
+
+	/*
+	 * RTC wake never initializes the display; power off panel and
+	 * touchscreen rails early so they do not stay energized during
+	 * off-mode charging or early power-off.
+	 */
+	if (mode == LB_BOOT_MODE_RTC_WAKE)
+		display_disable_gpios();
 }
 
 /*

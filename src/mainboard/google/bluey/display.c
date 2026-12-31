@@ -36,6 +36,7 @@
 static struct stopwatch splash_sw;
 static struct stopwatch panel_bias_sw;
 static bool panel_bias_prepared;
+static bool panel_powered_on;
 static enum cb_err panel_bias_status;
 
 /* Threshold for selecting lower-resolution assets */
@@ -272,7 +273,24 @@ static enum cb_err panel_power_on(void)
 	if (CONFIG_MAINBOARD_GPIO_PIN_FOR_TOUCHSCREEN_RESET)
 		gpio_output(GPIO_TS_RESET_L, 1);
 
+	panel_powered_on = true;
+
 	return CB_SUCCESS;
+}
+
+static void panel_power_off_gpios(void)
+{
+	if (CONFIG_MAINBOARD_GPIO_PIN_FOR_PANEL_AUX_POWER)
+		gpio_output(GPIO_PANEL_AUX_POWER_ON, 0);
+
+	/* Panel power off */
+	gpio_output(GPIO_PANEL_POWER_ON, 0);
+
+	/* Disable power for Touchscreen if available */
+	if (CONFIG_MAINBOARD_GPIO_PIN_FOR_TOUCHSCREEN_POWER)
+		gpio_output(GPIO_TS_POWER_EN, 0);
+
+	panel_powered_on = false;
 }
 
 static void panel_power_off(void)
@@ -292,15 +310,7 @@ static void panel_power_off(void)
 		panel_bias_prepared = false;
 	}
 
-	if (CONFIG_MAINBOARD_GPIO_PIN_FOR_PANEL_AUX_POWER)
-		gpio_output(GPIO_PANEL_AUX_POWER_ON, 0);
-
-	/* Panel power off */
-	gpio_output(GPIO_PANEL_POWER_ON, 0);
-
-	/* Disable power for Touchscreen if available */
-	if (CONFIG_MAINBOARD_GPIO_PIN_FOR_TOUCHSCREEN_POWER)
-		gpio_output(GPIO_TS_POWER_EN, 0);
+	panel_power_off_gpios();
 }
 
 static void qcom_mdss_edp_init(struct edid *edid, uintptr_t fb_addr)
@@ -407,8 +417,19 @@ static enum cb_err qcom_mdp_start(void)
 
 void display_stop(void)
 {
-	if (!get_lb_framebuffer())
+	if (!get_lb_framebuffer()) {
+		/*
+		 * romstage asserts panel and touchscreen power GPIOs early
+		 * before boot_mode and lid state are evaluated. Ensure those
+		 * rails are powered off even when display init is skipped or
+		 * fails before registering a framebuffer.
+		 */
+		if (panel_powered_on || panel_bias_prepared)
+			panel_power_off();
+		else
+			panel_power_off_gpios();
 		return;
+	}
 
 	while (!stopwatch_expired(&splash_sw))
 		mdelay(100);
